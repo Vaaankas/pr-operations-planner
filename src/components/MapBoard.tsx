@@ -1847,23 +1847,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 ) : (
                   <IconGlyph icon="flag" color={color} size={w} x={0} y={0} />
                 )}
-                {ui.showLabels && (
-                  <Text
-                    text={cp.name}
-                    fontSize={10.5 * iconScale * iconSize}
-                    fontFamily="Inter, Segoe UI, sans-serif"
-                    fontStyle="bold"
-                    fill={MAP_TEXT_FILL}
-                    stroke={MAP_TEXT_OUTLINE}
-                    strokeWidth={MAP_TEXT_OUTLINE_PX * iconScale * iconSize}
-                    fillAfterStrokeEnabled
-                    y={w * 0.55 - 10.5 * iconScale * iconSize}
-                    width={180 * iconScale * iconSize}
-                    align="center"
-                    x={-90 * iconScale * iconSize}
-                    listening={false}
-                  />
-                )}
+
               </Group>
             )
           })}
@@ -2159,6 +2143,32 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             )
           })()}
         </Layer>
+        <Layer listening={false}>
+          {ui.showFlags && ui.showLabels && activeCps.map((cp) => {
+            if (!cp || ui.hiddenCps.includes(cp.id)) return null
+            const p = worldToDisplayNorm(cp.x, cp.z, layer.world)
+            const w = FLAG_ICON_PX * iconScale * iconSize
+            return (
+              <Text
+                key={`flag-label-${cp.id}`}
+                text={cp.name}
+                fontSize={10.5 * iconScale * iconSize}
+                fontFamily="Inter, Segoe UI, sans-serif"
+                fontStyle="bold"
+                fill={MAP_TEXT_FILL}
+                stroke={MAP_TEXT_OUTLINE}
+                strokeWidth={MAP_TEXT_OUTLINE_PX * iconScale * iconSize}
+                fillAfterStrokeEnabled
+                y={p.y * mapH + w * 0.55 - 10.5 * iconScale * iconSize}
+                width={180 * iconScale * iconSize}
+                align="center"
+                x={p.x * mapW - 90 * iconScale * iconSize}
+                listening={false}
+              />
+            )
+          })}
+        </Layer>
+
       </Stage>
 
       {!preview && (() => {
