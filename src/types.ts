@@ -57,6 +57,7 @@ export interface VehicleSpawn {
   id: string
   template: string
   label: string
+  variantLabel?: string
   category: VehicleCategory
   icon: string
   team: Team | null

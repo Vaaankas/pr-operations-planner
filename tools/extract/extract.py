@@ -193,6 +193,7 @@ def load_vehicle_names() -> dict[str, str]:
 VEHICLE_VARIANTS = {
     "pkp": "PKP",
     "m240b": "M240B",
+    "m240d": "M240D",
     "m2": "M2 HMG",
     "pkm": "PKM HMG",
     "mk19": "Mk 19 AGL",
@@ -200,12 +201,34 @@ VEHICLE_VARIANTS = {
     "l7a2": "L7A2 GPMG",
     "mg3": "MG3",
     "anf1": "ANF1",
+    "gatling": "Gatling",
+    "hmg": "HMG",
+    "gpmg": "GPMG",
     "unarmed": "Unarmed",
 }
 
+VEHICLE_VARIANT_MODIFIERS = {
+    "alt", "cage", "uparmored", "medevac", "militia",
+    "black", "blue", "red", "white",
+}
+
+
+def _normalize_label(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def vehicle_variant_token(template: str) -> str:
+    parts = template.lower().split("_")
+    while parts and parts[-1] in VEHICLE_VARIANT_MODIFIERS:
+        parts.pop()
+    for token in reversed(parts):
+        if token in VEHICLE_VARIANTS:
+            return token
+    return ""
+
 
 def vehicle_variant_label(template: str) -> str:
-    return VEHICLE_VARIANTS.get(template.rsplit("_", 1)[-1].lower(), "")
+    return VEHICLE_VARIANTS.get(vehicle_variant_token(template), "")
 
 
 def classify(template: str) -> str:
@@ -788,12 +811,15 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         # start for its spawn delay. Default (field absent) is on the pad.
         at_start = not tpl.get("atStart", False)
         base_label = vehicle_names.get(obj.lower()) or prettify_template(obj)
-        variant = vehicle_variant_label(obj)
-        label = f"{base_label} {variant}" if variant and variant.lower() not in base_label.lower() else base_label
+        variant_token = vehicle_variant_token(obj)
+        variant = VEHICLE_VARIANTS.get(variant_token, "")
+        append_variant = bool(variant) and _normalize_label(variant_token) not in _normalize_label(base_label)
+        label = f"{base_label} {variant}" if append_variant else base_label
         vehicles.append({
             "id": f"{inst['name']}",
             "template": obj,
             "label": label,
+            "variantLabel": variant if append_variant else "",
             "category": cat,
             "icon": vehicle_icon_key(cat, obj),
             "team": team,
