@@ -57,7 +57,7 @@ export function Timeline({ plan, stage }: { plan: Plan; stage: Stage }) {
                 active ? 'border-amber-400/70 bg-[#221b07]' : overId === s.id ? 'border-amber-400/60 bg-amber-400/10' : 'border-white/10 bg-[#0c130f] hover:border-white/25'
               } ${draggingId === s.id ? 'opacity-50' : ''}`}
             >
-              <span className="flex h-full min-w-0 items-baseline gap-1.5">
+              <span className="flex h-full min-w-0 items-center gap-1.5">
                 <span
                   draggable
                   onDragStart={(e) => {
