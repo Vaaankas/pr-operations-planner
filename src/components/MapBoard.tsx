@@ -2004,6 +2004,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             if (dragNewTurn?.vehicleId === v.id && dragNewTurn.index >= routeTurns.length) {
               routeTurns.push({ x: dragNewTurn.x, z: dragNewTurn.z })
             }
+            const displayedTurns = routeTurns
             const route = (move || drag) && endpoint
               ? [base, ...routeTurns, endpoint].map((q) => {
                   const d = worldToDisplayNorm(q.x, q.z, layer.world)
@@ -2062,7 +2063,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     }}
                   />
                 )}
-                {selected && ui.showVehiclePaths && !ui.hiddenVehiclePaths.includes(v.id) && turns.map((turn, i) => {
+                {selected && ui.showVehiclePaths && !ui.hiddenVehiclePaths.includes(v.id) && displayedTurns.map((turn, i) => {
                   const d = worldToDisplayNorm(turn.x, turn.z, layer.world)
                   return (
                     <Circle
