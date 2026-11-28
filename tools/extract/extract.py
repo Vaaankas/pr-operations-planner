@@ -307,6 +307,7 @@ def vehicle_icon_key(cat: str, template: str) -> str:
 
 TEMPLATE_LABEL_OVERRIDES = {
     "insrg_bipod": "PKM Bipod",
+    "gb_bipod": "L108A1 Bipod",
 }
 
 TOKEN_NAMES = {
@@ -872,8 +873,8 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         # start for its spawn delay. Default (field absent) is on the pad.
         at_start = not tpl.get("atStart", False)
         base_label = (
-            "PKM Bipod" if obj.lower() == "insrg_bipod"
-            else kit_label(obj) if cat == "kit"
+            TEMPLATE_LABEL_OVERRIDES.get(obj.lower())
+            or kit_label(obj) if cat == "kit"
             else (vehicle_names.get(obj.lower()) or prettify_template(obj))
         )
         variant_token = "" if cat == "kit" else vehicle_variant_token(obj)
