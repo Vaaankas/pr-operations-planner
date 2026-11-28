@@ -605,6 +605,10 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   }
 
   const onStageMove = (e: KonvaEventObject<MouseEvent>) => {
+    if (!preview && ui.tool === 'select' && !panStart.current && !pendingRef.current && !draft) {
+      const hit = vehicleAt(e.evt.clientX, e.evt.clientY)
+      ui.setHoveredVehicle(hit?.id ?? null, 'map')
+    }
     if (erasing.current) {
       eraseAtPointer()
       return
@@ -927,6 +931,30 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const iconSize = iconSizeOverride ?? ui.iconSize
   const iconScale = (1 / view.scale) * screenScale
   const strokeScale = screenScale / Math.sqrt(Math.max(view.scale, 0.01))
+  function vehicleAt(clientX: number, clientY: number): VehicleSpawn | null {
+    const p = mapCoords(clientX, clientY)
+    let best: VehicleSpawn | null = null
+    let bestDistance = Number.POSITIVE_INFINITY
+    let bestDepth = -1
+    for (const vehicle of layer.vehicles.filter(vehicleVisible)) {
+      const pos = vehiclePosition(vehicle)
+      const d = worldToDisplayNorm(pos.x, pos.z, layer.world)
+      const s = vehicleIconPx(vehicle.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (vehicle.category === 'kit' ? 0.5 : 1)
+      const dx = p.x - d.x * mapW
+      const dy = p.y - d.y * mapH
+      const distance = Math.hypot(dx, dy)
+      const radius = Math.max(6 / view.scale, s * 0.55)
+      if (distance > radius) continue
+      const depth = d.y * mapW + d.x
+      if (distance < bestDistance - 0.5 || (Math.abs(distance - bestDistance) <= 0.5 && depth > bestDepth)) {
+        best = vehicle
+        bestDistance = distance
+        bestDepth = depth
+      }
+    }
+    return best
+  }
+
   const stageCursor = panning ? 'grabbing' : ui.tool === 'select' ? 'default' : 'crosshair'
 
   const commitElementTransform = (node: Konva.Node, el: DrawElement) => {
@@ -1622,12 +1650,27 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         onMouseUp={onStageUp}
         onClick={(e) => {
           if (preview || ui.tool !== 'select') return
-          if (e.target !== stageRef.current) return
-          useUI.getState().setSelected(null, null)
+          const st = stageRef.current
+          let node: Konva.Node | null = e.target
+          let vehicleNode = false
+          while (node && node !== st) {
+            if (node.id().startsWith('veh_')) { vehicleNode = true; break }
+            node = node.getParent()
+          }
+          if (vehicleNode) {
+            const hit = vehicleAt(e.evt.clientX, e.evt.clientY)
+            if (hit) {
+              useUI.getState().setSelected(`veh_${hit.id}`, 'vehicle')
+              useUI.getState().setRightTab('assets')
+              return
+            }
+          }
+          if (e.target === st) useUI.getState().setSelected(null, null)
         }}
         onMouseLeave={() => {
           erasing.current = false
           stopPanning()
+          ui.setHoveredVehicle(null, null)
         }}
         onContextMenu={(e) => {
           e.evt.preventDefault()
@@ -2060,7 +2103,6 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               <Group
                 key={v.id}
                 onMouseEnter={() => {
-                  ui.setHoveredVehicle(v.id, 'map')
                   const pointer = stageRef.current?.getPointerPosition()
                   if (pointer) setHoverCrew({ id: v.id, x: pointer.x, y: pointer.y })
                 }}
@@ -2069,7 +2111,6 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   if (pointer) setHoverCrew({ id: v.id, x: pointer.x, y: pointer.y })
                 }}
                 onMouseLeave={() => {
-                  ui.setHoveredVehicle(null, null)
                   setHoverCrew(null)
                 }}
                 onContextMenu={(e) => {
@@ -2144,14 +2185,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   listening={ui.tool === 'select' || ui.tool === 'erase'}
                   opacity={1}
                   onClick={(e) => {
-                    e.cancelBubble = true
                     if (ui.tool === 'erase') {
+                      e.cancelBubble = true
                       planner.clearVehicleMove(v.id)
-                      return
-                    }
-                    if (ui.tool === 'select') {
-                      useUI.getState().setSelected(nodeId, 'vehicle')
-                      useUI.getState().setRightTab('assets')
                     }
                   }}
                   onDragStart={() => planner.checkpoint()}
