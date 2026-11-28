@@ -6,8 +6,9 @@ export const SQUAD_HARD_CAP = 20
 export const isHiddenVehicle = (template: string): boolean =>
   /artillery_team[12]|mortar_team[12]|deployable_commandpost|(^|_)acv(_|$)|ship|shp|carrier|uss_/i.test(template)
 
-export function isStaticAssetVehicle(v: { static?: boolean; category: string }): boolean {
-  return Boolean(v.static) || ['asset', 'crate', 'emplacement', 'kit'].includes(v.category)
+export function isStaticAssetVehicle(v: { template: string; category: string }): boolean {
+  if (['asset', 'crate', 'emplacement', 'kit'].includes(v.category)) return true
+  return v.category === 'aa' && /(stinger|deployable|fixed|static|tow|igla|djigit)/i.test(v.template)
 }
 
 export function isVehicleInBounds(vehicle: { x: number; z: number }, world: number): boolean {
