@@ -926,6 +926,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
 
   const iconSize = iconSizeOverride ?? ui.iconSize
   const iconScale = (1 / view.scale) * screenScale
+  const strokeScale = screenScale / Math.sqrt(Math.max(view.scale, 0.01))
   const stageCursor = panning ? 'grabbing' : ui.tool === 'select' ? 'default' : 'crosshair'
 
   const commitElementTransform = (node: Konva.Node, el: DrawElement) => {
@@ -992,7 +993,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const drawElementNode = (el: DrawElement) => {
     const selected = !preview && ui.selectedId === el.id
     const color = selected ? '#fbbf24' : el.color
-    const sw = Math.max(0.25, el.width)
+    const sw = Math.max(0.25, el.width * strokeScale)
     const common = {
       id: el.id,
       draggable: ui.tool === 'select',
@@ -1088,8 +1089,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             stroke={color}
             fill={color}
             strokeWidth={sw}
-            pointerLength={el.arrow === 'none' ? 0 : el.width * 5}
-            pointerWidth={el.arrow === 'none' ? 0 : el.width * 4.4}
+            pointerLength={el.arrow === 'none' ? 0 : el.width * 5 * strokeScale}
+            pointerWidth={el.arrow === 'none' ? 0 : el.width * 4.4 * strokeScale}
             pointerAtBeginning={el.arrow === 'both'}
             pointerAtEnding={el.arrow !== 'none'}
             dash={el.dash ? [sw * 3, sw * 2.4] : undefined}
@@ -1103,8 +1104,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         const dx = b.x - a.x
         const dy = b.y - a.y
         const len = Math.hypot(dx, dy) || 1
-        const nx = (-dy / len) * 7
-        const ny = (dx / len) * 7
+        const nx = (-dy / len) * 7 * strokeScale
+        const ny = (dx / len) * 7 * strokeScale
         const meters = Math.round(Math.hypot(el.b.x - el.a.x, el.b.y - el.a.y) * layer.world)
         return (
           <Group key={el.id} {...common}>
@@ -1358,7 +1359,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
 
   const draftNode = () => {
     if (!draft) return null
-    const sw = Math.max(0.25, ui.width)
+    const sw = Math.max(0.25, ui.width * strokeScale)
     if (draft.kind === 'pen') {
       return (
         <Line
@@ -1382,8 +1383,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           stroke={ui.color}
           fill={ui.color}
           strokeWidth={sw}
-          pointerLength={ui.tool === 'arrow' ? ui.width * 5 : 0}
-          pointerWidth={ui.tool === 'arrow' ? ui.width * 4.4 : 0}
+          pointerLength={ui.tool === 'arrow' ? ui.width * 5 * strokeScale : 0}
+          pointerWidth={ui.tool === 'arrow' ? ui.width * 4.4 * strokeScale : 0}
           pointerAtBeginning={ui.tool === 'arrow' && ui.arrowBoth}
           dash={ui.dash ? [sw * 3, sw * 2] : undefined}
           opacity={0.85}
@@ -1423,7 +1424,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     const [a0, b0] = pending.points
     const a = normToScreen(a0)
     const b = normToScreen(b0)
-    const sw = Math.max(0.25, ui.width)
+    const sw = Math.max(0.25, ui.width * strokeScale)
     if (pending.kind === 'line') {
       return (
         <Arrow
@@ -1431,8 +1432,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           stroke={ui.color}
           fill={ui.color}
           strokeWidth={sw}
-          pointerLength={ui.tool === 'arrow' ? ui.width * 5 : 0}
-          pointerWidth={ui.tool === 'arrow' ? ui.width * 4.4 : 0}
+          pointerLength={ui.tool === 'arrow' ? ui.width * 5 * strokeScale : 0}
+          pointerWidth={ui.tool === 'arrow' ? ui.width * 4.4 * strokeScale : 0}
           pointerAtBeginning={ui.tool === 'arrow' && ui.arrowBoth}
           dash={ui.dash ? [sw * 3, sw * 2] : undefined}
           opacity={0.85}
