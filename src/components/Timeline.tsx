@@ -77,7 +77,7 @@ export function Timeline({ plan, stage }: { plan: Plan; stage: Stage }) {
                 {s.timeEnabled !== false && (
                   <span className={`shrink-0 font-mono text-[12px] leading-none tabular-nums ${active ? 'text-amber-200' : 'text-slate-400'}`}>{stageTimeLabel(s)}</span>
                 )}
-                <span className="min-w-0 truncate whitespace-nowrap text-[12px] font-semibold leading-none text-slate-200">{s.name}</span>
+                <span className="min-w-0 truncate whitespace-nowrap py-[1px] text-[12px] font-semibold leading-[14px] text-slate-200">{s.name}</span>
               </span>
               {active && <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-amber-400" />}
             </button>
