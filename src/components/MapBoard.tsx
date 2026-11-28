@@ -2088,16 +2088,11 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     lineCap="round"
                     lineJoin="round"
                     hitStrokeWidth={20 * iconScale}
-                    listening={ui.tool === 'select' && ready}
+                    listening={ui.tool === 'select' && ready && selected}
                     onMouseDown={(e) => {
                       if (e.evt.button !== 0) return
                       if (ui.tool !== 'select' || !ready) return
                       e.cancelBubble = true
-                      if (!selected) {
-                        useUI.getState().setSelected(nodeId, 'vehicle')
-                        useUI.getState().setRightTab('assets')
-                        return
-                      }
                       const m = mapCoords()
                       const world = displayNormToWorld({ x: m.x / mapW, y: m.y / mapH }, layer.world)
                       const index = addVehicleTurn(v, world)
@@ -2186,7 +2181,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     planner.moveVehicle(v.id, { x: pos.x, z: pos.z, rotation: (rotation + 360) % 360 })
                   }}
                 >
-                  <Circle radius={s * 0.5} fill="rgba(0,0,0,0.001)" />
+                  <Circle radius={s * 0.42} fill="rgba(0,0,0,0.001)" />
                   {(() => {
                     const iconPath = vehicleIconPath(assets, v)
                     const selectedColor = selected || (ui.hoveredVehicleSource === 'assets' && hoverVehicleId === v.id) ? (ready ? '#fbbf24' : '#94a3b8') : color
