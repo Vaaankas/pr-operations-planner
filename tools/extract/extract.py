@@ -1124,7 +1124,7 @@ def _save_asset(im: Image.Image, path: Path, size: int = 64, color_key: bool = T
 def extract_assets() -> dict:
     """Copy PR's HUD flags and minimap glyphs into the static dataset."""
     archive = PR_ROOT / "content" / "menu_client.zip"
-    manifest: dict = {"factionFlags": {}, "cpFlags": {}, "scoreFlags": {}, "vehicles": {}, "markers": {}, "squads": {}, "commander": ""}
+    manifest: dict = {"factionFlags": {}, "cpFlags": {}, "scoreFlags": {}, "vehicles": {}, "vehicleTemplates": {}, "markers": {}, "squads": {}, "commander": ""}
     FLAGS_DIR.mkdir(parents=True, exist_ok=True)
     if not archive.exists():
         return manifest
@@ -1173,6 +1173,41 @@ def extract_assets() -> dict:
                 icon = icon.resize((32, 32), Image.NEAREST)
             _save_asset(icon, out, key_black=False, trim=False)
             manifest["vehicles"][category] = f"icons/vehicles/{out.name}"
+
+        template_icons = ICONS_DIR / "vehicles" / "templates"
+        vehicles_archive = PR_ROOT / "content" / "objects_vehicles_server.zip"
+        if vehicles_archive.exists():
+            icon_cache: dict[str, str] = {}
+            with zipfile.ZipFile(vehicles_archive) as vehicles:
+                for tweak_name in vehicles.namelist():
+                    if not tweak_name.endswith(".tweak"):
+                        continue
+                    template_name = Path(tweak_name).stem
+                    if classify(template_name) == "boat":
+                        continue
+                    tweak = vehicles.read(tweak_name).decode("latin-1")
+                    icon_path = None
+                    for line in tweak.splitlines():
+                        if "miniMapIcon " in line:
+                            icon_path = line.split()[-1].replace("\\", "/")
+                            break
+                    if not icon_path:
+                        continue
+                    icon_base = Path(icon_path).name
+                    source_name = next(
+                        (name for name in names if name.lower().endswith("/" + icon_base.lower())),
+                        None,
+                    )
+                    if not source_name:
+                        continue
+                    if icon_base not in icon_cache:
+                        icon = Image.open(io.BytesIO(z.read(source_name))).convert("RGBA")
+                        if icon.size != (32, 32):
+                            icon = icon.resize((32, 32), Image.NEAREST)
+                        out = template_icons / f"{Path(icon_base).stem}.webp"
+                        _save_asset(icon, out, key_black=False, trim=False)
+                        icon_cache[icon_base] = f"icons/vehicles/templates/{out.name}"
+                    manifest["vehicleTemplates"][template_name] = icon_cache[icon_base]
 
         commander_name = "hud/texture/ingame/player/icons/minimap/mini_commander2.dds"
         if commander_name in names:
