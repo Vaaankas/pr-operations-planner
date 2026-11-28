@@ -17,7 +17,7 @@ Static site. No accounts, no backend, no tracking. Plans live in the browser.
 - **AASv4 routes** - flags are ordered from each layer's SupplyGroupId: three-digit `ABC` or six-digit `AABBCC`, where A is capture order, B is the random flag count and C is the route. Leading zeroes are significant. Parallel flags use `ALL N` or `RANDOM N OF M` group labels.
 - **Localized flags and tickets** - English control-point names from `prmaps.utxt`, in-game flag sprites, capture ticket loss, and click-to-cycle owners for capturable flags.
 - **50-player roster** - up to nine squads, commander, reserves, kit limits, confirmed/uncertain status, drag ordering, and roster-only export.
-- **Tactical drawing** - draw, line, arrow, ruler, rectangle, ellipse, polygon fill, labels, markers and commander-order glyphs. Stroke widths stay constant on screen at every zoom level.
+- **Tactical drawing** - draw, line, arrow, ruler, rectangle, ellipse, polygon fill, labels, markers and commander-order glyphs. Stroke widths and arrowheads scale with the map zoom.
 - **Vehicle trails** - vehicles inherit previous-stage positions and draw color-coded trails with editable turning points.
 - **Stage timeline** - drag stages into briefing order. Mission clocks are optional; untimed stages omit the clock and clock-dependent timers. New stages inherit drawings and vehicle positions.
 - **Layering** - flag icons and names stay above all map layers. Vehicle names render above their icons; overlapping labels are decluttered in screen space.
