@@ -100,6 +100,8 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                 const moved = Boolean(stage.moves[v.id])
                 const squadId = plan.claims[v.id] ?? ''
                 const color = vehicleColor(v, plan, plan.roster.squads.map((s) => ({ id: s.id, color: s.color })))
+                const isRally = v.template.startsWith('rallypoint_')
+                const rallyTime = isRally ? (v.ttl && v.ttl < 99999 ? formatTime(v.ttl) : 'No expiry') : ''
                 return (
                   <Fragment key={v.id}>
                     {(index === 0 || (support && !previousSupport)) && (
@@ -117,10 +119,10 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                       ui.setRightTab('assets')
                     }}
                     className={`group flex cursor-pointer items-center gap-1.5 rounded border px-1.5 py-1 ${selected ? 'border-amber-400 bg-amber-400/15 shadow-[0_0_0_1px_rgba(251,191,36,0.25)]' : hovered ? 'border-amber-400/50 bg-amber-400/10' : 'border-transparent hover:border-white/10 hover:bg-white/5'}`}
-                    title={v.rallyCount ? `Rally Point · ${v.rallyCount} spawns · ${v.ttl && v.ttl < 99999 ? formatTime(v.ttl) : 'No expiry'}` : v.template}
+                    title={v.rallyCount ? `Rally Point · ${v.rallyCount} spawns · ${rallyTime}` : v.template}
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-black/40" style={{ border: `1px solid ${color}66` }}>
-                      <GameIcon path={vehicleIconPath(assets, v)} tint={color} size={28} pixelated={false} />
+                      <GameIcon path={vehicleIconPath(assets, v)} tint={color} size={isRally ? 14 : 28} pixelated={false} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex min-w-0 items-center gap-2">
@@ -141,6 +143,11 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                           </span>
                         </span>
                       </div>
+                      {isRally && (
+                        <div className="mt-0.5 font-mono text-[9px] text-slate-500">
+                          {v.rallyCount} spawns · {rallyTime}
+                        </div>
+                      )}
                       {moved && (
                         <div className="mt-0.5 flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-wider text-amber-400/80">
                           <button
