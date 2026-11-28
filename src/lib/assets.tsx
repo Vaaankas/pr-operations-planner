@@ -21,7 +21,7 @@ export function vehicleIconPath(assets: AssetManifest, vehicle: VehicleSpawn): s
     return assets.vehicles.emplacement_mg
   }
   if (vehicle.template === 'chechen90_at') {
-    return assets.vehicles.kit_riflemanat
+    return 'icons/vehicles/kit_riflemanat.webp'
   }
   if (/supply_crate/i.test(vehicle.template)) {
     return assets.markers.supply
