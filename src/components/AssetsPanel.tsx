@@ -104,7 +104,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                   <Fragment key={v.id}>
                     {(index === 0 || (support && !previousSupport)) && (
                       <div className="mt-1 mb-0.5 px-1 font-mono text-[8px] uppercase tracking-[0.18em] text-slate-500">
-                        {support ? 'Others' : 'Vehicles'}
+                        {support ? 'Other' : 'Vehicles'}
                       </div>
                     )}
                   <div
