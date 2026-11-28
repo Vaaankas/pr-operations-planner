@@ -226,7 +226,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     fitted.current = key
     const frame = stage.frame ?? allowedFrame
     const isDefaultFrame = frame.x === 0 && frame.y === 0 && frame.size === 1
-    const protectionPoints = isDefaultFrame
+    const protectionPoints = isDefaultFrame && !preview
       ? (layer.protectionAreas ?? []).flatMap((area) => area.points)
       : []
     const normalized = protectionPoints.map((point) => worldToDisplayNorm(point.x, point.z, layer.world))
