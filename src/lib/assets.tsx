@@ -17,6 +17,9 @@ export function vehicleIconPath(assets: AssetManifest, vehicle: VehicleSpawn): s
   if (vehicle.template.startsWith('vehicle_depot_')) {
     return assets.markers.friendly_repairdepot ?? assets.markers.repair
   }
+  if (/bipod/i.test(vehicle.template)) {
+    return assets.vehicles.kit
+  }
   return assets.vehicleTemplates?.[vehicle.template]
     ?? assets.vehicles[vehicle.icon]
     ?? assets.vehicles[vehicle.category]

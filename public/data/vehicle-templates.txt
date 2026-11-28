@@ -7,6 +7,7 @@ aa                  5 88mm_flak_18_u
 emplacement         4 ATS_TOW
 aa                 20 IGLA_DJIGIT
 aa                  8 USAAS_STINGER
+emplacement        12 US_BIPOD
 aa                 23 aa_m167
 aa                 22 aaa_rh202
 aa                  1 aaa_rh202_atc
@@ -83,6 +84,7 @@ apc                23 ch_apc_wz551
 apc                19 ch_apc_wz551a
 apc                 5 ch_apc_zbl08
 emplacement         5 ch_atm_wz550
+emplacement         5 ch_bipod
 boat               38 ch_boat
 ifv                 7 ch_ifv_type86
 ifv                 3 ch_ifv_wz551b
@@ -183,6 +185,7 @@ apc                29 gb_acv_sultan
 attack_heli         3 gb_ahe_apache
 ifv                18 gb_apc_warrior
 ifv                13 gb_apc_warrior_cage
+emplacement        32 gb_bipod
 carrier             2 gb_carrier_illustrious
 carrier             3 gb_carrier_invincible
 ifv                11 gb_ifv_scimitar
@@ -273,6 +276,7 @@ mbt                12 idf_tnk_merkava
 logistics          32 idf_trk_logistics
 supply             32 idf_trk_support
 aa                 49 igla_djigit
+emplacement        16 insrg_bipod
 apc                 9 mec_aav_gaskin
 apc                 8 mec_aav_gopher
 apc                11 mec_aav_shilka
@@ -294,6 +298,7 @@ apc                 6 mec_apc_mtplb
 emplacement         3 mec_atm_shturm
 recon              11 mec_atm_spandrel
 emplacement        13 mec_ats_milan
+emplacement         1 mec_bipod
 ifv                10 mec_ifv_bmp2m
 ifv                10 mec_ifv_bmp3
 ifv                 3 mec_ifv_saladin
@@ -376,6 +381,7 @@ attack_heli         4 pl_ahe_mi24
 attack_heli         6 pl_ahe_sokol
 apc                20 pl_apc_rosomak
 recon               2 pl_atm_spandrel
+emplacement         1 pl_bipod
 ifv                10 pl_ifv_bwp1
 recon               4 pl_jep_brdm2
 jeep                3 pl_jep_dzik
@@ -425,6 +431,7 @@ apc                 1 ru_apc_mtlb_logi
 apc                15 ru_apc_mtplb
 emplacement         6 ru_atm_shturm
 recon               3 ru_atm_spandrel
+emplacement        13 ru_bipod
 ifv                22 ru_ifv_ba6
 ifv                 4 ru_ifv_bmp1
 ifv                19 ru_ifv_bmp2
@@ -534,6 +541,7 @@ apc                24 us_apc_stryker
 apc                 8 us_apc_stryker_mk19
 jeep                3 us_atm_hmmwv
 jeep                7 us_atm_hmmwv_uparmored
+emplacement        24 us_bipod
 ifv                32 us_ifv_m2a2
 ifv                13 us_ifv_m8
 jeep               43 us_jep_hmmwv

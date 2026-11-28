@@ -117,7 +117,7 @@ CATEGORY_RULES = [
     ("tigr", [r"tigr"]),
     ("car", [r"civ_jep_", r"civ_car", r"pickup", r"technical", r"datsun"]),
     ("jeep", [r"jep", r"jeep", r"hmmwv", r"humvee", r"uaz", r"vodnik", r"gaz"]),
-    ("emplacement", [r"tow", r"atgm", r"konkurs", r"kornet", r"h_at", r"hmg", r"mg_", r"stationary", r"deployable_", r"fixed_", r"mortar_", r"pak", r"zis3", r"us_m1", r"ats_", r"atm_", r"pl_at", r"aa_?gun"]),
+    ("emplacement", [r"tow", r"atgm", r"konkurs", r"kornet", r"h_at", r"hmg", r"mg_", r"stationary", r"deployable_", r"fixed_", r"mortar_", r"pak", r"zis3", r"us_m1", r"ats_", r"atm_", r"pl_at", r"bipod", r"aa_?gun"]),
 ]
 
 VEHICLE_TOKEN_RULES = CATEGORY_RULES
