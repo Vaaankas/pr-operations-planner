@@ -8,8 +8,9 @@ export const isHiddenVehicle = (template: string): boolean =>
 
 export const isDepotVehicle = (template: string): boolean => /^vehicle_depot(_|$)/i.test(template)
 
-export function isStaticAssetVehicle(v: { template: string; category: string }): boolean {
+export function isStaticAssetVehicle(v: { template: string; category: string; static?: boolean }): boolean {
   if (['asset', 'crate', 'emplacement', 'kit'].includes(v.category)) return true
+  if (v.static && (v.category === 'aa' || v.category === 'artillery')) return true
   return v.category === 'aa' && /(stinger|deployable|fixed|static|tow|igla|djigit)/i.test(v.template)
 }
 
