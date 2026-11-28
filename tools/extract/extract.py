@@ -1191,13 +1191,6 @@ def _save_asset(im: Image.Image, path: Path, size: int = 64, color_key: bool = T
     im.save(path, "WEBP", lossless=True, quality=100)
 
 
-TEMPLATE_ICON_OVERRIDES = {
-    # Omaha Beach's M252 is an anachronistic modern mortar; use PR's WW2
-    # static-gun minimap glyph instead of the modern mortar symbol.
-    "stationary_m252": "hud/texture/ingame/vehicles/icons/minimap/mini_stw_atgun.tga",
-}
-
-
 MARKER_ALIASES = {
     "friendly_chevron": "hud/texture/ingame/minimap/objectives/icon_squad1.tga",
     "friendly_mortarstrike": "hud/texture/ingame/minimap/icons/icon_artillery.tga",
@@ -1362,16 +1355,6 @@ def extract_assets() -> dict:
             kit_fallback = icon_path
         if kit_fallback:
             manifest["vehicles"]["kit"] = kit_fallback
-
-        for template_name, source_name in TEMPLATE_ICON_OVERRIDES.items():
-            if source_name not in names:
-                continue
-            out = ICONS_DIR / "vehicles" / f"template_{template_name}.webp"
-            icon = Image.open(io.BytesIO(z.read(source_name))).convert("RGBA")
-            if icon.size != (32, 32):
-                icon = icon.resize((32, 32), Image.NEAREST)
-            _save_asset(icon, out, key_black=False, trim=False)
-            manifest["vehicleTemplates"][template_name] = f"icons/vehicles/{out.name}"
 
         commander_name = "hud/texture/ingame/player/icons/minimap/mini_commander2.dds"
         if commander_name in names:
