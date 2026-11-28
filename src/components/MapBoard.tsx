@@ -1543,6 +1543,51 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           )}
         </Layer>
 
+        <Layer listening={false}>
+          {ui.showProtection && (layer.protectionAreas ?? []).map((area, index) => {
+            if (area.points.length < 3) return null
+            const points = area.points.flatMap((point) => {
+              const p = worldToDisplayNorm(point.x, point.z, layer.world)
+              return [p.x * mapW, p.y * mapH]
+            })
+            const color = area.team === plan.side ? '#ef4444' : area.team === 1 || area.team === 2 ? '#38bdf8' : '#fbbf24'
+            return (
+              <Line
+                key={`protection-${index}`}
+                points={points}
+                closed
+                fill={withAlpha(color, 0.07)}
+                stroke={withAlpha(color, 0.85)}
+                strokeWidth={1.5 * iconScale}
+                listening={false}
+              />
+            )
+          })}
+          {ui.showRestricted && (layer.restrictedAreas ?? []).length > 0 && (
+            <Shape
+              listening={false}
+              sceneFunc={(context) => {
+                const ctx = (context as unknown as { _context: CanvasRenderingContext2D })._context
+                ctx.save()
+                ctx.beginPath()
+                ctx.rect(0, 0, mapW, mapH)
+                for (const area of layer.restrictedAreas ?? []) {
+                  if (area.points.length < 3) continue
+                  area.points.forEach((point, index) => {
+                    const p = worldToDisplayNorm(point.x, point.z, layer.world)
+                    if (index === 0) ctx.moveTo(p.x * mapW, p.y * mapH)
+                    else ctx.lineTo(p.x * mapW, p.y * mapH)
+                  })
+                  ctx.closePath()
+                }
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.48)'
+                ctx.fill('evenodd')
+                ctx.restore()
+              }}
+            />
+          )}
+        </Layer>
+
         <Layer>
           {ui.showDrawings && stage.elements.filter((el) => !isIconElement(el)).map(drawElementNode)}
           {polygon.length > 0 && (
@@ -1610,48 +1655,6 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         </Layer>
 
         <Layer listening={ui.tool === 'select'}>
-          {ui.showProtection && (layer.protectionAreas ?? []).map((area, index) => {
-            if (area.points.length < 3) return null
-            const points = area.points.flatMap((point) => {
-              const p = worldToDisplayNorm(point.x, point.z, layer.world)
-              return [p.x * mapW, p.y * mapH]
-            })
-            const color = area.team === plan.side ? '#ef4444' : area.team === 1 || area.team === 2 ? '#38bdf8' : '#fbbf24'
-            return (
-              <Line
-                key={`protection-${index}`}
-                points={points}
-                closed
-                fill={withAlpha(color, 0.07)}
-                stroke={withAlpha(color, 0.85)}
-                strokeWidth={1.5 * iconScale}
-                listening={false}
-              />
-            )
-          })}
-          {ui.showRestricted && (layer.restrictedAreas ?? []).length > 0 && (
-            <Shape
-              listening={false}
-              sceneFunc={(context) => {
-                const ctx = (context as unknown as { _context: CanvasRenderingContext2D })._context
-                ctx.save()
-                ctx.beginPath()
-                ctx.rect(0, 0, mapW, mapH)
-                for (const area of layer.restrictedAreas ?? []) {
-                  if (area.points.length < 3) continue
-                  area.points.forEach((point, index) => {
-                    const p = worldToDisplayNorm(point.x, point.z, layer.world)
-                    if (index === 0) ctx.moveTo(p.x * mapW, p.y * mapH)
-                    else ctx.lineTo(p.x * mapW, p.y * mapH)
-                  })
-                  ctx.closePath()
-                }
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.3)'
-                ctx.fill('evenodd')
-                ctx.restore()
-              }}
-            />
-          )}
           {ui.showFlags && layer.mode !== 'gpm_insurgency' && visibleRoutes.flatMap((route) => {
             const routeIndex = routes.findIndex((item) => item.id === route.id)
             const color = routeColor(routeIndex)

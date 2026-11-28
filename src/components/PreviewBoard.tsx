@@ -195,7 +195,7 @@ function StageSlideType({ slide, src, plan, assets }: {
       <div className="absolute inset-x-0 top-0 h-[0.8%] bg-amber-400" />
       <div className="absolute left-[3.4%] top-[4.3%] w-[35%]">
         <div className="font-semibold leading-none text-[#0f172a]" style={{ fontSize: 'clamp(18px, 2.4vw, 32px)' }}>{slide.title}</div>
-        <div className="mt-[4%] font-mono font-bold text-[#b45309]" style={{ fontSize: 'clamp(10px, 1.05vw, 15px)' }}>{slide.timeLabel}</div>
+        {slide.timeLabel && <div className="mt-[4%] font-mono font-bold text-[#b45309]" style={{ fontSize: 'clamp(10px, 1.05vw, 15px)' }}>{slide.timeLabel}</div>}
         <div className="mt-[3%] text-[#64748b]" style={{ fontSize: 'clamp(8px, 0.8vw, 12px)' }}>{slide.meta}</div>
       </div>
       <div className="absolute left-[3.4%] top-[24%] max-h-[64%] w-[35%] overflow-hidden whitespace-pre-wrap break-words pr-2 text-[#334155]" style={{ fontSize: 'clamp(10px, 0.98vw, 15px)', lineHeight: 1.55 }}>

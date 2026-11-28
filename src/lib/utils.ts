@@ -4,7 +4,7 @@ export const PLAYER_CAP = 50
 export const SQUAD_SIZE = 8
 export const SQUAD_HARD_CAP = 20
 export const isHiddenVehicle = (template: string): boolean =>
-  /artillery_team[12]|deployable_commandpost|(^|_)acv(_|$)|ship|shp|carrier|uss_/i.test(template)
+  /artillery_team[12]|mortar_team[12]|deployable_commandpost|(^|_)acv(_|$)|ship|shp|carrier|uss_/i.test(template)
 
 export function isVehicleInBounds(vehicle: { x: number; z: number }, world: number): boolean {
   const half = world / 2
@@ -55,6 +55,11 @@ export function formatTime(sec: number): string {
   const m = Math.floor(s / 60)
   const r = s % 60
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`
+}
+
+export function formatRespawn(sec: number | null | undefined): string {
+  if (sec == null || sec <= 0 || sec >= 99999) return '-'
+  return formatTime(sec)
 }
 
 export function stageTimeLabel(stage: Pick<Stage, 'time' | 'timeEnabled'>): string {

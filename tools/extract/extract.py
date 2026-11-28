@@ -231,8 +231,47 @@ def vehicle_variant_label(template: str) -> str:
     return VEHICLE_VARIANTS.get(vehicle_variant_token(template), "")
 
 
+KIT_TEMPLATES_CACHE: set[str] | None = None
+KIT_LABELS = {
+    "marksman": "Marksman Kit",
+    "sniper": "Sniper Kit",
+    "engineer": "Engineer Kit",
+    "riflemanat": "Rifleman AT Kit",
+    "support": "Automatic Rifleman Kit",
+    "aa": "Anti-Air Kit",
+}
+
+
+def kit_templates() -> set[str]:
+    global KIT_TEMPLATES_CACHE
+    if KIT_TEMPLATES_CACHE is not None:
+        return KIT_TEMPLATES_CACHE
+    found: set[str] = set()
+    archive = PR_ROOT / "content" / "objects_common_server.zip"
+    if archive.exists():
+        with zipfile.ZipFile(archive) as z:
+            for name in z.namelist():
+                if "/pickup/" not in name.lower() or not name.endswith(".tweak"):
+                    continue
+                text = z.read(name).decode("latin-1", "ignore")
+                for match in re.finditer(r"ObjectTemplate\.create\s+Kit\s+(\S+)", text):
+                    found.add(match.group(1).lower())
+    KIT_TEMPLATES_CACHE = found
+    return found
+
+
+def kit_label(template: str) -> str:
+    parts = template.lower().split("_")
+    for token, label in KIT_LABELS.items():
+        if token in parts:
+            return label
+    return prettify_template(template)
+
+
 def classify(template: str) -> str:
     t = template.lower()
+    if t in kit_templates():
+        return "kit"
     if ("trk" in t or "truck" in t) and re.search(r"supp(?:ly|ort)?", t):
         return "supply"
     for cat, pats in CATEGORY_RULES:
@@ -810,8 +849,8 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         # In BF2, spawnDelayAtStart=1 marks an asset that is held back at round
         # start for its spawn delay. Default (field absent) is on the pad.
         at_start = not tpl.get("atStart", False)
-        base_label = vehicle_names.get(obj.lower()) or prettify_template(obj)
-        variant_token = vehicle_variant_token(obj)
+        base_label = kit_label(obj) if cat == "kit" else (vehicle_names.get(obj.lower()) or prettify_template(obj))
+        variant_token = "" if cat == "kit" else vehicle_variant_token(obj)
         variant = VEHICLE_VARIANTS.get(variant_token, "")
         append_variant = bool(variant) and _normalize_label(variant_token) not in _normalize_label(base_label)
         label = f"{base_label} {variant}" if append_variant else base_label
@@ -857,6 +896,11 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
             "route": route,
             "capturable": not bool(tpl.get("unableToChangeTeam", False)),
         })
+
+    cp_teams = {str(cp["cpId"]): cp["team"] for cp in cps}
+    for vehicle in vehicles:
+        if vehicle["category"] == "kit" and vehicle["team"] is None and vehicle["cp"] is not None:
+            vehicle["team"] = cp_teams.get(str(vehicle["cp"]))
 
     # Deployment-only bases with SGID -1 are sometimes duplicated for a team
     # that already has a positive-SGID main base. Those duplicates are spawn
@@ -917,13 +961,15 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
 
     # Some custom levels ship no heightdata.con. Infer their world size from
     # the spread of placed objects (BF2 worlds are 1, 2 or 4 km).
-    if world == 1024:
+    if world == 1024 and level not in SIZE_KM_OVERRIDES:
         max_abs = max([abs(cp["x"]) for cp in cps] + [abs(cp["z"]) for cp in cps] +
                       [abs(v["x"]) for v in vehicles] + [abs(v["z"]) for v in vehicles], default=0)
         if max_abs > 1200:
             world = 4096
         elif max_abs > 600:
             world = 2048
+    if level in SIZE_KM_OVERRIDES:
+        world = SIZE_KM_OVERRIDES[level] * 1024
 
     combat_areas = parse_combat_areas(text)
     protection_areas = [
@@ -1208,6 +1254,34 @@ def extract_assets() -> dict:
                         _save_asset(icon, out, key_black=False, trim=False)
                         icon_cache[icon_base] = f"icons/vehicles/{out.name}"
                     manifest["vehicleTemplates"][template_name] = icon_cache[icon_base]
+
+        kit_icons = {
+            "marksman": "kit_marksman_outline.tga",
+            "sniper": "kit_sniper_outline.tga",
+            "engineer": "kit_engineer_outline.tga",
+            "riflemanat": "kit_at_outline.tga",
+            "support": "kit_mg_outline.tga",
+            "aa": "kit_aa_outline.tga",
+        }
+        kit_fallback = None
+        for template_name in kit_templates():
+            parts = template_name.lower().split("_")
+            token = next((part for part in parts if part in kit_icons), None)
+            if not token:
+                continue
+            icon_name = "hud/texture/ingame/kits/icons/" + kit_icons[token]
+            if icon_name not in names:
+                continue
+            out = ICONS_DIR / "vehicles" / f"kit_{token}.webp"
+            icon = Image.open(io.BytesIO(z.read(icon_name))).convert("RGBA")
+            if icon.size != (32, 32):
+                icon = icon.resize((32, 32), Image.NEAREST)
+            _save_asset(icon, out, key_black=False, trim=False)
+            icon_path = f"icons/vehicles/{out.name}"
+            manifest["vehicleTemplates"][template_name] = icon_path
+            kit_fallback = icon_path
+        if kit_fallback:
+            manifest["vehicles"]["kit"] = kit_fallback
 
         commander_name = "hud/texture/ingame/player/icons/minimap/mini_commander2.dds"
         if commander_name in names:

@@ -23,7 +23,8 @@ export function normToWorld(p: { x: number; y: number }, world: number): { x: nu
 }
 
 export function vehicleColor(v: VehicleSpawn, plan: Plan, squads: { id: string; color: string }[]): string {
-  if (v.team !== null && v.team !== plan.side) return '#ff0000'
+  if (v.team === null) return '#f8fafc'
+  if (v.team !== plan.side) return '#ff0000'
   const claim = plan.claims[v.id]
   if (claim === 'commander') return '#facc15'
   if (claim) {

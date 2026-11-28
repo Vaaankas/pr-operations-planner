@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Eye, EyeOff, RotateCcw, Search } from 'lucide-react'
 import type { LayerData, Plan, Stage } from '../types'
 import { usePlanner, useUI } from '../store'
-import { dataUrl, formatTime, isHiddenVehicle, isVehicleHiddenByBounds } from '../lib/utils'
+import { dataUrl, formatRespawn, isHiddenVehicle, isVehicleHiddenByBounds } from '../lib/utils'
 import { vehicleColor } from '../lib/render'
 import { factionFlag, useAssets, vehicleIconPath } from '../lib/assets'
 import { GameIcon } from '../lib/gameIcons'
@@ -17,7 +17,7 @@ const ORDER = [
   'mbt', 'ifv', 'apc', 'recon', 'jeep', 'landrover', 'tigr', 'tigr_rws', 'car', 'dirtbike', 'atv', 'forklift',
   'logistics', 'supply', 'aa', 'artillery',
   'transport_heli', 'attack_heli', 'jet', 'bomber', 'boat', 'carrier',
-  'emplacement', 'asset', 'crate', 'other',
+  'emplacement', 'asset', 'crate', 'kit', 'other',
 ]
 
 export function AssetsPanel({ layer, plan, stage }: Props) {
@@ -82,7 +82,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
           const faction = team ? layer.factions[String(team)] : null
           const flag = factionFlag(assets, faction?.key)
           const label = team === plan.side ? 'Friendly' : team ? 'Enemy' : 'Neutral'
-          const color = team === plan.side ? '#38bdf8' : team ? '#ff0000' : '#fbbf24'
+          const color = team === plan.side ? '#38bdf8' : team ? '#ff0000' : '#f8fafc'
           return (
           <div key={`${team ?? 'neutral'}-${groupIndex}`} className="mb-3">
             <div className="mb-1 flex items-center gap-1.5 border-b border-white/10 px-1 pb-1">
@@ -120,12 +120,12 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                           {!v.atStart && (
                             <span className="flex flex-col items-end">
                               <span>Delay:</span>
-                              <span className="text-[9px] text-slate-400">{formatTime(v.respawn ?? 0)}</span>
+                              <span className="text-[9px] text-slate-400">{formatRespawn(v.respawn)}</span>
                             </span>
                           )}
                           <span className="flex flex-col items-end">
                             <span>Respawn:</span>
-                            <span className="text-[9px] text-slate-400">{v.respawn ? formatTime(v.respawn) : '—'}</span>
+                            <span className="text-[9px] text-slate-400">{formatRespawn(v.respawn)}</span>
                           </span>
                         </span>
                       </div>

@@ -51,7 +51,7 @@ export interface MapIndex {
 export type VehicleCategory =
   | 'mbt' | 'ifv' | 'apc' | 'recon' | 'jeep' | 'logistics' | 'aa' | 'artillery'
   | 'transport_heli' | 'attack_heli' | 'jet' | 'bomber' | 'boat' | 'carrier'
-  | 'emplacement' | 'asset' | 'crate' | 'other'
+  | 'emplacement' | 'asset' | 'crate' | 'kit' | 'other'
 
 export interface VehicleSpawn {
   id: string

@@ -15,7 +15,7 @@ export function stageSlideData(plan: Plan, map: MapMeta, layer: LayerData, stage
   const timed = stage.timeEnabled !== false
   return {
     title: stage.name,
-    timeLabel: timed ? `T+${formatTime(stage.time)}` : '--:--',
+    timeLabel: timed ? `T+${formatTime(stage.time)}` : '',
     meta: `${map.name} · ${layerDisplayName(layer)} · ${side?.name ?? `Team ${plan.side}`}`,
     notes: stage.notes.trim(),
     footer: [plan.operation, stage.name, timed ? formatTime(stage.time) : null].filter(Boolean).join(' · '),
