@@ -109,6 +109,8 @@ mbt                 9 ch_tnk_ztl11
 transport_heli     30 ch_tnk_ztz99
 logistics          74 ch_trk_logistics
 supply             71 ch_trk_support
+kit                 6 chechen90_at
+kit                 3 chechen90_engineer
 apc                66 civ_aav_uralzu232
 car                66 civ_atm_technical
 car                21 civ_atm_technical_militia
@@ -195,6 +197,7 @@ supply             60 fr_trk_support
 kit                 4 fsa_engineer_pickup
 ifv                18 fsa_ifv_bmp1
 logistics          50 fsa_jep_zastava900ak_logistics
+kit                 2 fsa_marksman_alt
 mbt                11 fsa_tnk_t55
 mbt                10 fsa_tnk_t62
 aa                  8 gb82_aa

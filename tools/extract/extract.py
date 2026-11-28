@@ -232,6 +232,8 @@ def vehicle_variant_label(template: str) -> str:
 
 
 KIT_TEMPLATES_CACHE: set[str] | None = None
+EXTRA_KIT_TEMPLATES = {"chechen90_at", "chechen90_engineer", "fsa_marksman_alt"}
+DENY_TEMPLATES = {"arg_atc_argentina", "ru_atc_cuba", "usair_f15", "ammo_drop", "uav_fuel"}
 KIT_LABELS = {
     "marksman": "Marksman Kit",
     "sniper": "Sniper Kit",
@@ -239,6 +241,7 @@ KIT_LABELS = {
     "riflemanat": "Rifleman AT Kit",
     "support": "Automatic Rifleman Kit",
     "aa": "Anti-Air Kit",
+    "at": "Rifleman AT Kit",
 }
 
 
@@ -256,6 +259,7 @@ def kit_templates() -> set[str]:
                 text = z.read(name).decode("latin-1", "ignore")
                 for match in re.finditer(r"ObjectTemplate\.create\s+Kit\s+(\S+)", text):
                     found.add(match.group(1).lower())
+    found.update(EXTRA_KIT_TEMPLATES)
     KIT_TEMPLATES_CACHE = found
     return found
 
@@ -270,6 +274,8 @@ def kit_label(template: str) -> str:
 
 def classify(template: str) -> str:
     t = template.lower()
+    if t in DENY_TEMPLATES:
+        return "other"
     if t in kit_templates():
         return "kit"
     if "civ_trk_" in t and "bomb" in t:
@@ -1357,6 +1363,7 @@ def extract_assets() -> dict:
             "riflemanat": "kit_at_outline.tga",
             "support": "kit_mg_outline.tga",
             "aa": "kit_aa_outline.tga",
+            "at": "kit_ataa_outline.tga",
         }
         kit_fallback = None
         for template_name in kit_templates():
