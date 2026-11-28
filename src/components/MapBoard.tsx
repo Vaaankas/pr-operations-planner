@@ -1971,6 +1971,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const nodeId = `veh_${v.id}`
               const selected = !preview && ui.selectedId === nodeId
               if (isDepotVehicle(v.template)) return null
+              // Crate and static-asset labels are map clutter; reveal them only
+              // on hover or selection instead of stacking them at dense spawns.
+              if ((v.category === 'crate' || v.category === 'asset') && !selected && hoverVehicleId !== v.id) return null
               const baseShowName = hoverVehicleId === v.id
                 || selected
                 || (ui.showVehicleNames && (preview || view.scale >= 0.55) && (!denseLabels || Boolean(plan.claims[v.id])))
