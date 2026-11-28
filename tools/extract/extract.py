@@ -305,6 +305,10 @@ def vehicle_icon_key(cat: str, template: str) -> str:
     return cat
 
 
+TEMPLATE_LABEL_OVERRIDES = {
+    "insrg_bipod": "PKM",
+}
+
 TOKEN_NAMES = {
     "the": "", "jep": "", "veh": "", "main": "", "op": "", "vehicle": "",
     "uparmored": "Up-Armored", "alt": "", "logi": "Logistics", "apc": "APC",
@@ -867,7 +871,11 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         # In BF2, spawnDelayAtStart=1 marks an asset that is held back at round
         # start for its spawn delay. Default (field absent) is on the pad.
         at_start = not tpl.get("atStart", False)
-        base_label = kit_label(obj) if cat == "kit" else (vehicle_names.get(obj.lower()) or prettify_template(obj))
+        base_label = (
+            "PKM" if obj.lower() == "insrg_bipod"
+            else kit_label(obj) if cat == "kit"
+            else (vehicle_names.get(obj.lower()) or prettify_template(obj))
+        )
         variant_token = "" if cat == "kit" else vehicle_variant_token(obj)
         variant = VEHICLE_VARIANTS.get(variant_token, "")
         append_variant = bool(variant) and _normalize_label(variant_token) not in _normalize_label(base_label)
