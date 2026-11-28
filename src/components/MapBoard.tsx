@@ -2185,7 +2185,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   x={p.x * mapW}
                   y={p.y * mapH}
                   rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.template.startsWith('rallypoint_') ? 0 : vehicleSpriteRotation(pos.rotation)}
-                  draggable={ui.tool === 'select' && ready}
+                  draggable={ui.tool === 'select' && ready && !isStaticAssetVehicle(v)}
                   listening={ui.tool === 'select' || ui.tool === 'erase'}
                   opacity={1}
                   onClick={(e) => {
