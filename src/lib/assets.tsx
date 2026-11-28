@@ -14,6 +14,9 @@ export function useAssets(): AssetManifest {
 }
 
 export function vehicleIconPath(assets: AssetManifest, vehicle: VehicleSpawn): string | undefined {
+  if (vehicle.template.startsWith('vehicle_depot_')) {
+    return assets.markers.friendly_repairdepot ?? assets.markers.repair
+  }
   return assets.vehicleTemplates?.[vehicle.template]
     ?? assets.vehicles[vehicle.icon]
     ?? assets.vehicles[vehicle.category]

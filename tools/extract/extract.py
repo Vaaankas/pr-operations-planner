@@ -95,20 +95,20 @@ FACTIONS = {
 # Ordered classification rules. First match wins.
 CATEGORY_RULES = [
     ("carrier", [r"carrier", r"uss_"]),
-    ("boat", [r"boat", r"rhib", r"dinghy", r"barge", r"ship", r"frigate", r"sub_"]),
-    ("jet", [r"jet", r"_f16", r"f16", r"f18", r"f_18", r"mig", r"su_?2", r"su_?3", r"a10", r"a_10", r"tornado", r"eurofighter", r"j10", r"j_10", r"j20", r"mirage", r"harrier"]),
+    ("boat", [r"boat", r"rhib", r"dinghy", r"barge", r"ship", r"shp", r"lcvp", r"frigate", r"sub_"]),
+    ("jet", [r"c47_", r"jet", r"_f16", r"f16", r"f18", r"f_18", r"mig", r"su_?2", r"su_?3", r"a10", r"a_10", r"tornado", r"eurofighter", r"j10", r"j_10", r"j20", r"mirage", r"harrier"]),
     ("bomber", [r"bomber", r"b_?52"]),
-    ("attack_heli", [r"ah_?1", r"ah1", r"ah_?64", r"apache", r"cobra", r"mi_?24", r"mi24", r"mi_?28", r"mi28", r"ka_?52", r"havoc", r"z_?10", r"z10", r"atkheli", r"attackheli"]),
+    ("attack_heli", [r"ahe_", r"ah_?1", r"ah1", r"ah_?64", r"apache", r"cobra", r"mi_?24", r"mi24", r"mi_?28", r"mi28", r"ka_?52", r"havoc", r"z_?10", r"z10", r"atkheli", r"attackheli"]),
     ("transport_heli", [r"the_", r"hel", r"uh_?60", r"uh_?1", r"mh_?6", r"mh6", r"mi_?8", r"mi8", r"mi_?17", r"mi17", r"lynx", r"merlin", r"orca", r"z_?8", r"z_?9", r"z8", r"z9", r"huey", r"blackhawk", r"cas_?heli"]),
-    ("mbt", [r"mbt", r"tank", r"t_?72", r"t72", r"t_?90", r"t90", r"m1a1", r"m1a2", r"challenger", r"leopard", r"leclerc", r"ztz", r"type_?99", r"type99", r"merkava", r"pt_?76", r"t_?62", r"t62"]),
+    ("mbt", [r"tnk_", r"mbt", r"tank", r"t_?72", r"t72", r"t_?90", r"t90", r"m1a1", r"m1a2", r"challenger", r"leopard", r"leclerc", r"ztz", r"type_?99", r"type99", r"merkava", r"pt_?76", r"t_?62", r"t62"]),
     ("ifv", [r"ifv", r"bmp", r"bradley", r"warrior", r"scimitar", r"sprut", r"cv90", r"puma"]),
-    ("apc", [r"apc", r"btr", r"lav", r"m113", r"aav", r"stryker", r"piranha", r"vab", r"mastiff", r"wz551", r"wz_?551"]),
+    ("apc", [r"acv_", r"apc", r"btr", r"lav", r"m113", r"aav", r"stryker", r"piranha", r"vab", r"mastiff", r"wz551", r"wz_?551"]),
     ("recon", [r"brdm", r"recon", r"scout", r"drone", r"spandrel", r"vodnik_recon"]),
-    ("aa", [r"zsu", r"shilka", r"tunguska", r"avenger", r"linebacker", r"aa_", r"_aa", r"aav_?aa", r"stationary_?aa", r"igla", r"stinger", r"oerlikon", r"gaskin", r"roland"]),
+    ("aa", [r"zsu", r"shilka", r"tunguska", r"avenger", r"linebacker", r"aa_", r"_aa", r"aav_?aa", r"stationary_?aa", r"igla", r"stinger", r"oerlikon", r"gaskin", r"roland", r"2cm_flak", r"37mm", r"45mm", r"88mm", r"zpu4", r"zu232"]),
     ("artillery", [r"arty", r"artillery", r"howitzer", r"m109", r"d30", r"d_?30", r"2s1", r"gvozdika", r"mortar"]),
     ("crate", [r"crate", r"supply_crate", r"ammo_?cache", r"weapon_?cache"]),
-    ("asset", [r"repair", r"commandpost", r"command_post", r"fob_", r"supply_drop"]),
-    ("logistics", [r"logi", r"truck", r"ural", r"kamaz", r"m35", r"mtvr", r"hemtt", r"trans_?land", r"transport_?truck"]),
+    ("asset", [r"vehicle_depot", r"repair", r"commandpost", r"command_post", r"fob_", r"supply_drop"]),
+    ("logistics", [r"logi", r"trk_", r"truck", r"ural", r"kamaz", r"m35", r"mtvr", r"hemtt", r"trans_?land", r"transport_?truck"]),
     ("dirtbike", [r"dirtbike", r"motorbike", r"civ_bik", r"_bik_"]),
     ("atv", [r"_atv", r"quad"]),
     ("forklift", [r"forklift"]),
@@ -117,7 +117,7 @@ CATEGORY_RULES = [
     ("tigr", [r"tigr"]),
     ("car", [r"civ_jep_", r"civ_car", r"pickup", r"technical", r"datsun"]),
     ("jeep", [r"jep", r"jeep", r"hmmwv", r"humvee", r"uaz", r"vodnik", r"gaz"]),
-    ("emplacement", [r"tow", r"atgm", r"konkurs", r"kornet", r"h_at", r"hmg", r"mg_", r"stationary", r"deployable_", r"fixed_", r"mortar_", r"pak", r"aa_?gun"]),
+    ("emplacement", [r"tow", r"atgm", r"konkurs", r"kornet", r"h_at", r"hmg", r"mg_", r"stationary", r"deployable_", r"fixed_", r"mortar_", r"pak", r"zis3", r"ats_", r"atm_", r"pl_at", r"aa_?gun"]),
 ]
 
 VEHICLE_TOKEN_RULES = CATEGORY_RULES
@@ -272,6 +272,10 @@ def classify(template: str) -> str:
     t = template.lower()
     if t in kit_templates():
         return "kit"
+    if "civ_trk_" in t and "bomb" in t:
+        return "logistics"
+    if "civ_jep_car_bomber" in t:
+        return "car"
     if ("trk" in t or "truck" in t) and re.search(r"supp(?:ly|ort)?", t):
         return "supply"
     for cat, pats in CATEGORY_RULES:
@@ -1304,7 +1308,7 @@ def extract_assets() -> dict:
                     if not tweak_name.endswith(".tweak"):
                         continue
                     template_name = Path(tweak_name).stem
-                    if classify(template_name) == "boat":
+                    if classify(template_name) == "boat" and any(token in template_name.lower() for token in ("rib", "rhib")):
                         continue
                     tweak = vehicles.read(tweak_name).decode("latin-1")
                     icon_path = None
