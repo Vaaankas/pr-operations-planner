@@ -911,10 +911,54 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
             "atStart": bool(at_start),
             "static": bool(tpl.get("static", False)),
             "respawn": tpl.get("minDelay"),
+            "ttl": tpl.get("ttl"),
             "cp": inst["cp"],
         })
 
+    # Rallyplaceable objects are map-authored spawn positions. Collapse nearby
+    # positions assigned to the same CP/team/expiry into one map marker, while
+    # keeping separate clusters at distant positions.
+    ordinary_vehicles = []
+    rally_buckets: dict[tuple, list[dict]] = {}
+    for vehicle in vehicles:
+        if not vehicle["template"].lower().startswith("rallypoint_"):
+            ordinary_vehicles.append(vehicle)
+            continue
+        key = (
+            vehicle.get("cp"),
+            vehicle.get("team"),
+            vehicle["template"].endswith("_noexpire"),
+            vehicle.get("ttl"),
+        )
+        rally_buckets.setdefault(key, []).append(vehicle)
+
+    rally_groups = []
+    for bucket in rally_buckets.values():
+        clusters: list[list[dict]] = []
+        for vehicle in bucket:
+            for cluster in clusters:
+                center_x = sum(item["x"] for item in cluster) / len(cluster)
+                center_z = sum(item["z"] for item in cluster) / len(cluster)
+                if (vehicle["x"] - center_x) ** 2 + (vehicle["z"] - center_z) ** 2 <= 200 ** 2:
+                    cluster.append(vehicle)
+                    break
+            else:
+                clusters.append([vehicle])
+        for cluster in clusters:
+            first = cluster[0]
+            count = len(cluster)
+            rally_groups.append({
+                **first,
+                "id": f"rally_{first.get('cp')}_{first.get('team')}_{len(rally_groups)}",
+                "label": "Rally Point",
+                "x": round(sum(item["x"] for item in cluster) / count, 2),
+                "z": round(sum(item["z"] for item in cluster) / count, 2),
+                "rallyCount": count,
+            })
+    vehicles = ordinary_vehicles + rally_groups
+
     cps = []
+    for inst in parsed["instances"]:    cps = []
     for inst in parsed["instances"]:
         if inst["type"] != "ControlPoint" or not inst["pos"]:
             continue

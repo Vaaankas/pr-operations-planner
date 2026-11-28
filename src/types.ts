@@ -67,6 +67,8 @@ export interface VehicleSpawn {
   atStart: boolean
   static?: boolean
   respawn: number | null
+  ttl?: number | null
+  rallyCount?: number
   cp: number | null
 }
 

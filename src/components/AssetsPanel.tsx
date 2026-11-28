@@ -3,7 +3,7 @@ import { Fragment } from 'react'
 import { Eye, EyeOff, RotateCcw, Search } from 'lucide-react'
 import type { LayerData, Plan, Stage, VehicleSpawn } from '../types'
 import { usePlanner, useUI } from '../store'
-import { dataUrl, formatRespawn, isDepotVehicle, isHiddenVehicle, isStaticAssetVehicle, isSupportAsset, isVehicleHiddenByBounds } from '../lib/utils'
+import { dataUrl, formatRespawn, formatTime, isDepotVehicle, isHiddenVehicle, isStaticAssetVehicle, isSupportAsset, isVehicleHiddenByBounds } from '../lib/utils'
 import { vehicleColor } from '../lib/render'
 import { factionFlag, useAssets, vehicleIconPath } from '../lib/assets'
 import { GameIcon } from '../lib/gameIcons'
@@ -117,7 +117,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                       ui.setRightTab('assets')
                     }}
                     className={`group flex cursor-pointer items-center gap-1.5 rounded border px-1.5 py-1 ${selected ? 'border-amber-400 bg-amber-400/15 shadow-[0_0_0_1px_rgba(251,191,36,0.25)]' : hovered ? 'border-amber-400/50 bg-amber-400/10' : 'border-transparent hover:border-white/10 hover:bg-white/5'}`}
-                    title={v.template}
+                    title={v.rallyCount ? `Rally Point · ${v.rallyCount} spawns · ${v.ttl && v.ttl < 99999 ? formatTime(v.ttl) : 'No expiry'}` : v.template}
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-black/40" style={{ border: `1px solid ${color}66` }}>
                       <GameIcon path={vehicleIconPath(assets, v)} tint={color} size={28} pixelated={false} />
