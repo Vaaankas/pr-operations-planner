@@ -162,7 +162,7 @@ def load_flag_names() -> dict[str, str]:
         value = re.sub(r"[\x00-\x1f]", "", value)
         value = re.sub(r"\s+", " ", value).strip()
         value = re.sub(r"\s+\d+m$", "", value)
-        names[m.group(1)] = value
+        names[m.group(1).lower()] = value
     return names
 
 
@@ -185,7 +185,7 @@ def load_vehicle_names() -> dict[str, str]:
         value = re.sub(r"[\x00-\x1f]", "", value)
         value = re.sub(r"\s+", " ", value).strip()
         if value:
-            names[m.group(1)] = value
+            names[m.group(1).lower()] = value
     return names
 
 
@@ -750,7 +750,10 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         tpl = parsed["controlTemplates"].get(inst["name"], {})
         sgid = int(tpl.get("sgid", -1))
         order, pick, route = sgid_parts(sgid, tpl.get("sgid_raw"))
-        localized = flag_names.get(inst["name"]) or flag_names.get(f"{inst['name']}_noAiAreaAttack")
+        localized = (
+            flag_names.get(inst["name"].lower())
+            or flag_names.get(f"{inst['name']}_noAiAreaAttack".lower())
+        )
         cps.append({
             "id": len(cps) + 1,
             "cpId": int(tpl.get("cpId", len(cps) + 1)),
