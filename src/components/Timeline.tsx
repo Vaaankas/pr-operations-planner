@@ -75,7 +75,7 @@ export function Timeline({ plan, stage }: { plan: Plan; stage: Stage }) {
                   <GripVertical className={`h-3 w-3 ${active ? 'text-amber-400/70' : 'text-slate-600'}`} />
                 </span>
                 {s.timeEnabled !== false && (
-                  <span className={`shrink-0 font-mono text-[11px] leading-none tabular-nums ${active ? 'text-amber-200' : 'text-slate-400'}`}>{stageTimeLabel(s)}</span>
+                  <span className={`shrink-0 font-mono text-[12px] leading-none tabular-nums ${active ? 'text-amber-200' : 'text-slate-400'}`}>{stageTimeLabel(s)}</span>
                 )}
                 <span className="min-w-0 truncate whitespace-nowrap text-[12px] font-semibold leading-none text-slate-200">{s.name}</span>
               </span>
