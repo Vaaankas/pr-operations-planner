@@ -5,7 +5,7 @@ import type Konva from 'konva'
 import type { KonvaEventObject } from 'konva/lib/Node'
 import type { ControlPoint, DrawElement, LayerData, MapMeta, Plan, Point, Stage as PlanStage, StageFrame, UIState, VehicleSpawn } from '../types'
 import { usePlanner, useUI } from '../store'
-import { affiliationColor, clamp, dataUrl, formatTime, isDepotVehicle, isHiddenVehicle, isStaticAssetVehicle, isVehicleHiddenByBounds, SQUAD_COLORS, vehicleDelayRemaining, vehicleReady } from '../lib/utils'
+import { affiliationColor, clamp, dataUrl, formatTime, isDepotVehicle, isHiddenVehicle, isStaticAssetVehicle, isSupportAsset, isVehicleHiddenByBounds, SQUAD_COLORS, vehicleDelayRemaining, vehicleReady } from '../lib/utils'
 import { glyphFor, iconImage } from '../icons'
 import { vehicleColor } from '../lib/render'
 import { cpFlag, factionFlag, useAssets, vehicleIconPath } from '../lib/assets'
@@ -2691,6 +2691,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         const vehicle = popupVehicleId ? layer.vehicles.find((item) => item.id === popupVehicleId) : undefined
         if (!vehicle) return null
         const delayed = !vehicleReady(vehicle, stage.time, clockOn)
+        const support = isSupportAsset(vehicle)
         const crew = plan.vehicleCrew?.[vehicle.id] ?? []
         const allMembers = [
           ...(plan.roster.commander ? [plan.roster.commander] : []),
@@ -2718,14 +2719,14 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               <span className="truncate">{vehicle.label}</span>
               {delayed && <Lock className="h-3 w-3 shrink-0 text-slate-400" />}
             </div>
-            {squad && (
+            {!support && squad && (
               <div className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-300">
                 {squadIcon && <GameIcon path={squadIcon} tint={squad.color} size={24} />}
                 <span className="truncate">{squad.name}</span>
               </div>
             )}
-            <div className="mt-1.5 text-[9px] uppercase tracking-wider text-slate-500">Crew</div>
-            {crewMembers.length > 0 ? (
+            {!support && <div className="mt-1.5 text-[9px] uppercase tracking-wider text-slate-500">Crew</div>}
+            {!support && (crewMembers.length > 0 ? (
               <div className="mt-1 flex flex-col gap-0.5 text-slate-300">
                 {crewMembers.map((member) => (
                   <div key={member!.id} className="flex items-center gap-1.5">
@@ -2736,7 +2737,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               </div>
             ) : (
               <div className="mt-1 text-[9px] text-slate-600">No crew assigned</div>
-            )}
+            ))}
           </div>
         )
       })()}

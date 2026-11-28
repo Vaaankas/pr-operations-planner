@@ -13,6 +13,10 @@ export function isStaticAssetVehicle(v: { template: string; category: string }):
   return v.category === 'aa' && /(stinger|deployable|fixed|static|tow|igla|djigit)/i.test(v.template)
 }
 
+export function isSupportAsset(v: { template: string; category: string }): boolean {
+  return isStaticAssetVehicle(v)
+}
+
 export function isVehicleInBounds(vehicle: { x: number; z: number }, world: number): boolean {
   const half = world / 2
   return Math.abs(vehicle.x) <= half && Math.abs(vehicle.z) <= half

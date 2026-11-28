@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment } from 'react'
 import { Eye, EyeOff, RotateCcw, Search } from 'lucide-react'
-import type { LayerData, Plan, Stage } from '../types'
+import type { LayerData, Plan, Stage, VehicleSpawn } from '../types'
 import { usePlanner, useUI } from '../store'
-import { dataUrl, formatRespawn, isDepotVehicle, isHiddenVehicle, isStaticAssetVehicle, isVehicleHiddenByBounds } from '../lib/utils'
+import { dataUrl, formatRespawn, isDepotVehicle, isHiddenVehicle, isStaticAssetVehicle, isSupportAsset, isVehicleHiddenByBounds } from '../lib/utils'
 import { vehicleColor } from '../lib/render'
 import { factionFlag, useAssets, vehicleIconPath } from '../lib/assets'
 import { GameIcon } from '../lib/gameIcons'
@@ -50,7 +51,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
         team,
         list: vehicles
           .filter((v) => (team === null ? v.team === null : v.team === team))
-          .sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category)),
+          .sort((a, b) => Number(isSupportAsset(a)) - Number(isSupportAsset(b)) || ORDER.indexOf(a.category) - ORDER.indexOf(b.category)),
       }))
       .filter((g) => g.list.length > 0)
   }, [vehicles, plan.side])
@@ -91,15 +92,22 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
               <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color }}>{label}</span>
             </div>
             <div className="space-y-0.5">
-              {list.map((v) => {
+              {list.map((v, index) => {
+                const support = isSupportAsset(v)
+                const previousSupport = index > 0 ? isSupportAsset(list[index - 1]) : null
                 const selected = ui.selectedId === `veh_${v.id}`
                 const hovered = ui.hoveredVehicleId === v.id
                 const moved = Boolean(stage.moves[v.id])
                 const squadId = plan.claims[v.id] ?? ''
                 const color = vehicleColor(v, plan, plan.roster.squads.map((s) => ({ id: s.id, color: s.color })))
                 return (
+                  <Fragment key={v.id}>
+                    {(index === 0 || (support && !previousSupport)) && (
+                      <div className="mt-1 mb-0.5 px-1 font-mono text-[8px] uppercase tracking-[0.18em] text-slate-500">
+                        {support ? 'Others' : 'Vehicles'}
+                      </div>
+                    )}
                   <div
-                    key={v.id}
                     ref={selected ? selectedRowRef : undefined}
                     onMouseEnter={() => ui.setHoveredVehicle(v.id, 'assets')}
                     onMouseLeave={() => ui.setHoveredVehicle(null, null)}
@@ -153,7 +161,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                         </div>
                       )}
                     </div>
-                    {v.team === plan.side && (
+                    {v.team === plan.side && !support && (
                       <div className="flex shrink-0 items-center gap-1">
                         <span className="font-mono text-[9px] uppercase tracking-wider text-slate-500">Squad:</span>
                         <select
@@ -173,6 +181,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                     )}
 
                   </div>
+                  </Fragment>
                 )
               })}
             </div>
