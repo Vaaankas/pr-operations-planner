@@ -11,9 +11,10 @@ Static site. No accounts, no backend, no tracking. Plans live in the browser.
 
 - **84 maps / 402 PvP layers** extracted from a local PR install: AAS (`gpm_cq`), Insurgency (`gpm_insurgency`) and Skirmish (`gpm_skirmish`). CNC is deliberately excluded. Insurgency and Skirmish layers are named by size variant: Infantry, Alternative, Standard and Large.
 - **Accurate 2D map art** — the in-game 2048² minimap with its baked A–M / 1–13 grid, not a stretched screenshot. Overlays are mirrored vertically against the texture's axis so flags, vehicles and drawings land on the correct terrain while the grid stays upright.
-- **Opening vehicle manifest** — every spawner present at round start, with its team, localised English name, object template, spawn rotation and respawn delay, placed on its real world position. Delayed assets are dimmed with their timer. Icons are PR's own filled white vehicle silhouettes with black backing removed, tinted by team or claiming squad.
+- **Opening vehicle manifest** — every spawner present at round start, with its team, localised English name, weapon variant, object template, spawn rotation and respawn delay, placed on its real world position. Delayed assets are dimmed with their timer when a mission clock is enabled. Icons come from each vehicle template's own minimap icon; kit pickups use PR's kit icons. Static assets, deployable emplacements and kit pickups can be toggled separately.
 - **Protection overlays** — team-colored base-protection DOD polygons from inverted CombatAreas and the map boundary restricted area, toggleable per stage.
-- **AASv4 routes** — flags are ordered from each layer's SupplyGroupId: three-digit `ABC` or six-digit `AABBCC`, where A is capture order, B is the random flag count and C is the route. Leading zeroes in six-digit SGIDs are significant. Toggle any number of routes and individual flags, with route-coloured translucent lanes, parallel flags sharing one capture-order number and connected by dashed spokes, and real capture radii.
+- **Objectives and caches** вЂ” objective flags, route groups and possible insurgency cache locations. Cache markers are bright red and report `Possible cache location` in the corner hover panel. — flags are ordered from each layer's SupplyGroupId: three-digit `ABC` or six-digit `AABBCC`, where A is capture order, B is the random flag count and C is the route. Leading zeroes in six-digit SGIDs are significant. Toggle any number of routes and individual flags, with route-coloured translucent lanes, parallel flags sharing one capture-order number and connected by dashed spokes, and real capture radii.
+- **AASv4 routes**
 - **Localised flags and ticket data** — English control-point names from `prmaps.utxt`, rectangular in-game capture-point flag sprites matching the neutral flag. Capturable flags show their capture ticket loss; deployment flags are fixed and cannot be switched. Click a capturable flag to cycle owner through neutral and both factions; the same state and control appears in Routes.
 - **50-player target roster** — starts with five phonetically named squads (ALPHA–ECHO), fixed ordinal numbers and freeform names; up to nine squads. Drag grip handles to move players or reorder squads, reserve pool, soft 8-player warning (`!`). Each player cycles blank → green `✓` confirmed → amber `?` unconfirmed; blank counts as unconfirmed. Squad badges use PR's own white circular number sprites, tinted with the squad colour.
 - **Tactical drawing** — draw, line, arrow (one or both heads, solid or dashed), ruler with distance label, rectangle, ellipse, polygon with separate fill opacity, labels, in-game markers and commander-order glyphs, NATO unit symbols.
@@ -69,6 +70,10 @@ The extractor uses Pillow. On the bundled DSH runtime:
 ```
 
 or just `python` if Pillow is installed.
+
+## Data regeneration notes
+
+`python tools/extract/extract.py --skip-images` preserves existing map thumbnail metadata. The extractor preserves existing marker manifest entries; generated layer JSON and the main index remain authoritative outputs. `--only` is intended for temporary subsets and should not replace a published full dataset.
 
 ## Deploy to GitHub Pages
 
