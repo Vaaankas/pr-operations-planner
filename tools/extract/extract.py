@@ -117,7 +117,7 @@ CATEGORY_RULES = [
     ("tigr", [r"tigr"]),
     ("car", [r"civ_jep_", r"civ_car", r"pickup", r"technical", r"datsun"]),
     ("jeep", [r"jep", r"jeep", r"hmmwv", r"humvee", r"uaz", r"vodnik", r"gaz"]),
-    ("emplacement", [r"tow", r"atgm", r"konkurs", r"kornet", r"h_at", r"hmg", r"mg_", r"stationary", r"deployable_", r"fixed_", r"mortar_", r"aa_?gun"]),
+    ("emplacement", [r"tow", r"atgm", r"konkurs", r"kornet", r"h_at", r"hmg", r"mg_", r"stationary", r"deployable_", r"fixed_", r"mortar_", r"pak", r"aa_?gun"]),
 ]
 
 VEHICLE_TOKEN_RULES = CATEGORY_RULES
@@ -1294,10 +1294,12 @@ def extract_assets() -> dict:
             manifest["vehicles"][category] = f"icons/vehicles/{out.name}"
 
         template_icons = ICONS_DIR / "vehicles"
-        vehicles_archive = PR_ROOT / "content" / "objects_vehicles_server.zip"
-        if vehicles_archive.exists():
-            icon_cache: dict[str, str] = {}
-            with zipfile.ZipFile(vehicles_archive) as vehicles:
+        icon_cache: dict[str, str] = {}
+        for archive_name in ("objects_vehicles_server.zip", "objects_weapons_server.zip"):
+            archive_path = PR_ROOT / "content" / archive_name
+            if not archive_path.exists():
+                continue
+            with zipfile.ZipFile(archive_path) as vehicles:
                 for tweak_name in vehicles.namelist():
                     if not tweak_name.endswith(".tweak"):
                         continue

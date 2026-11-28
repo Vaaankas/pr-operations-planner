@@ -326,6 +326,8 @@ jet                 1 nva_jet_mig21
 transport_heli      3 nva_the_mi17
 mbt                 8 nva_tnk_pt76
 supply             22 nva_trk_support
+emplacement        18 pak36
+emplacement        23 pak40
 aa                  8 pl_aa
 apc                 4 pl_aav_shilka
 attack_heli         4 pl_ahe_mi24
