@@ -190,6 +190,24 @@ def load_vehicle_names() -> dict[str, str]:
     return names
 
 
+VEHICLE_VARIANTS = {
+    "pkp": "PKP",
+    "m240b": "M240B",
+    "m2": "M2 HMG",
+    "pkm": "PKM HMG",
+    "mk19": "Mk 19 AGL",
+    "c6": "C6 GPMG",
+    "l7a2": "L7A2 GPMG",
+    "mg3": "MG3",
+    "anf1": "ANF1",
+    "unarmed": "Unarmed",
+}
+
+
+def vehicle_variant_label(template: str) -> str:
+    return VEHICLE_VARIANTS.get(template.rsplit("_", 1)[-1].lower(), "")
+
+
 def classify(template: str) -> str:
     t = template.lower()
     if ("trk" in t or "truck" in t) and re.search(r"supp(?:ly|ort)?", t):
@@ -769,7 +787,9 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         # In BF2, spawnDelayAtStart=1 marks an asset that is held back at round
         # start for its spawn delay. Default (field absent) is on the pad.
         at_start = not tpl.get("atStart", False)
-        label = vehicle_names.get(obj.lower()) or prettify_template(obj)
+        base_label = vehicle_names.get(obj.lower()) or prettify_template(obj)
+        variant = vehicle_variant_label(obj)
+        label = f"{base_label} {variant}" if variant and variant.lower() not in base_label.lower() else base_label
         vehicles.append({
             "id": f"{inst['name']}",
             "template": obj,
