@@ -2184,7 +2184,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   id={nodeId}
                   x={p.x * mapW}
                   y={p.y * mapH}
-                  rotation={isDepotVehicle(v.template) ? 0 : vehicleSpriteRotation(pos.rotation)}
+                  rotation={isDepotVehicle(v.template) || v.category === 'crate' ? 0 : vehicleSpriteRotation(pos.rotation)}
                   draggable={ui.tool === 'select' && ready}
                   listening={ui.tool === 'select' || ui.tool === 'erase'}
                   opacity={1}
