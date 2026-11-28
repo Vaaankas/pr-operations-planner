@@ -1155,6 +1155,15 @@ def main() -> None:
     if only:
         level_dirs = [d for d in level_dirs if d.name in only]
 
+    existing_images = {}
+    existing_index = OUT_DIR / "index.json"
+    if args.skip_images and existing_index.exists():
+        try:
+            previous = json.loads(existing_index.read_text(encoding="utf-8"))
+            existing_images = {m["id"]: m.get("images") for m in previous.get("maps", [])}
+        except (ValueError, KeyError):
+            existing_images = {}
+
     index = []
     all_templates = Counter()
     for i, level_dir in enumerate(level_dirs, 1):
@@ -1206,7 +1215,7 @@ def main() -> None:
 
         if not layers_meta:
             continue
-        images = None if args.skip_images else extract_minimap(level, level_dir, world)
+        images = existing_images.get(level) if args.skip_images else extract_minimap(level, level_dir, world)
         map_world = max([l.get("world", world) for l in layers_meta] or [world])
         index.append({
             "id": level,
