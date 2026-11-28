@@ -1857,6 +1857,47 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           {(() => {
             const visibleVehicles = layer.vehicles.filter(vehicleVisible)
             const denseLabels = visibleVehicles.length > 12 && (preview || view.scale < 0.9)
+            const labelCandidates = visibleVehicles.map((v) => {
+              const pos = vehiclePosition(v)
+              const p = worldToDisplayNorm(pos.x, pos.z, layer.world)
+              const dragged = dragVehicle?.id === v.id
+              const dp = dragged ? worldToDisplayNorm(dragVehicle.x, dragVehicle.z, layer.world) : p
+              const nodeId = `veh_${v.id}`
+              const selected = !preview && ui.selectedId === nodeId
+              const baseShowName = hoverVehicleId === v.id
+                || selected
+                || (ui.showVehicleNames && (preview || view.scale >= 0.55) && (!denseLabels || Boolean(plan.claims[v.id])))
+              if (!baseShowName) return null
+              const s = vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1)
+              const labelSize = 9 * iconScale * VEHICLE_TEXT_SCALE * iconSize
+              const commanderClaim = plan.claims[v.id] === 'commander'
+              const claimIndex = plan.roster.squads.findIndex((q) => q.id === plan.claims[v.id])
+              const prefix = commanderClaim ? '[★] ' : claimIndex >= 0 ? `[${claimIndex + 1}] ` : ''
+              const nameWidth = Math.max(1, measureLabel(v.label, labelSize))
+              const prefixWidth = prefix ? measureLabel(prefix, labelSize) : 0
+              const left = (dp.x * mapW - (nameWidth + prefixWidth) / 2) * view.scale
+              const top = (dp.y * mapH + s * 0.56 - labelSize) * view.scale
+              const right = left + (nameWidth + prefixWidth + 3 * iconScale) * view.scale
+              const bottom = top + labelSize * 1.35 * view.scale
+              return {
+                id: v.id,
+                left, top, right, bottom,
+                priority: hoverVehicleId === v.id ? 0 : selected ? 1 : plan.claims[v.id] ? 2 : !vehicleReady(v, stage.time, clockOn) ? 3 : 4,
+              }
+            }).filter(Boolean) as { id: string; left: number; top: number; right: number; bottom: number; priority: number }[]
+            labelCandidates.sort((a, b) => a.priority - b.priority)
+            const acceptedLabels: typeof labelCandidates = []
+            const labelVisible = new Set<string>()
+            for (const candidate of labelCandidates) {
+              const overlaps = acceptedLabels.some((other) =>
+                candidate.left < other.right && candidate.right > other.left
+                && candidate.top < other.bottom && candidate.bottom > other.top,
+              )
+              if (!overlaps) {
+                acceptedLabels.push(candidate)
+                labelVisible.add(candidate.id)
+              }
+            }
             return visibleVehicles.map((v) => {
             const pos = vehiclePosition(v)
             const p = worldToDisplayNorm(pos.x, pos.z, layer.world)
@@ -1886,9 +1927,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 })
               : []
             const dp = drag ? worldToDisplayNorm(drag.x, drag.z, layer.world) : p
-            const showName = hoverVehicleId === v.id
-              || selected
-              || (ui.showVehicleNames && (preview || view.scale >= 0.55) && (!denseLabels || Boolean(plan.claims[v.id])))
+            const showName = labelVisible.has(v.id)
             return (
               <Group
                 key={v.id}
