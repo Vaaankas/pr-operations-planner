@@ -293,7 +293,7 @@ def vehicle_icon_key(cat: str, template: str) -> str:
             return "aa"
         return "aa_static"
     if cat == "emplacement":
-        if "mortar" in t:
+        if "mortar" in t or "m252" in t:
             return "emplacement_mortar"
         if "mg" in t or "hmg" in t:
             return "emplacement_mg"
