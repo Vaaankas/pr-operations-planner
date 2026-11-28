@@ -24,9 +24,11 @@ const EMPTY_ASSETS: AssetManifest = { factionFlags: {}, cpFlags: {}, scoreFlags:
 export function App() {
   const [assets, setAssets] = useState<AssetManifest>(EMPTY_ASSETS)
   useEffect(() => {
-    fetch(dataUrl('assets.json'))
-      .then((r) => (r.ok ? r.json() : EMPTY_ASSETS))
-      .then(setAssets)
+    Promise.all([
+      fetch(dataUrl('assets.json')).then((r) => (r.ok ? r.json() : EMPTY_ASSETS)),
+      fetch(dataUrl('markers.json')).then((r) => (r.ok ? r.json() : {})),
+    ])
+      .then(([manifest, markers]) => setAssets({ ...manifest, markers }))
       .catch(() => setAssets(EMPTY_ASSETS))
   }, [])
   return (

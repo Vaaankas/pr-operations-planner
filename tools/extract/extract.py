@@ -1381,20 +1381,6 @@ def extract_assets() -> dict:
             _save_asset(Image.open(io.BytesIO(z.read(name))), out, trim=True)
             manifest["squads"][str(number)] = f"icons/squads/{out.name}"
 
-        for category, name in MARKER_ICONS.items():
-            if name not in names:
-                continue
-            out = ICONS_DIR / "markers" / f"{category}.webp"
-            _save_asset(Image.open(io.BytesIO(z.read(name))), out)
-            manifest["markers"][category] = f"icons/markers/{out.name}"
-
-        for key, name in MARKER_ALIASES.items():
-            if name not in names:
-                continue
-            out = ICONS_DIR / "markers" / f"{key}.webp"
-            _save_asset(Image.open(io.BytesIO(z.read(name))), out)
-            manifest["markers"][key] = f"icons/markers/{out.name}"
-
         orders_name = "nametag/commanderorders.dds"
         manifest["orders"] = {}
         if orders_name in names:
@@ -1410,17 +1396,12 @@ def extract_assets() -> dict:
                 _save_asset(frame, out)
                 manifest["orders"][key] = f"icons/orders/{out.name}"
 
-    existing_assets = OUT_DIR / "assets.json"
-    if existing_assets.exists():
-        try:
-            previous = json.loads(existing_assets.read_text(encoding="utf-8"))
-            for key, path in previous.get("markers", {}).items():
-                if (OUT_DIR / path).exists():
-                    manifest["markers"][key] = path
-                else:
-                    manifest["markers"].setdefault(key, path)
-        except (ValueError, TypeError):
-            pass
+    # Markers are standalone curated sprites in public/data/markers.json.
+    # Extraction must never regenerate or rewrite their paths.
+    markers_manifest = OUT_DIR / "markers.json"
+    if markers_manifest.exists():
+        manifest["markers"] = json.loads(markers_manifest.read_text(encoding="utf-8"))
+
     (OUT_DIR / "assets.json").write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf-8")
     return manifest
 
