@@ -1507,11 +1507,12 @@ def main() -> None:
         print(f"[{i}/{len(level_dirs)}] {level}: {len(layers_meta)} layers, {len(desc['name'])} chars", flush=True)
 
     index.sort(key=lambda m: m["name"].lower())
-    (OUT_DIR / "index.json").write_text(json.dumps({
-        "generated": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
-        "modes": PvP_MODES,
-        "maps": index,
-    }, separators=(",", ":")), encoding="utf-8")
+    if not args.skip_layers:
+        (OUT_DIR / "index.json").write_text(json.dumps({
+            "generated": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+            "modes": PvP_MODES,
+            "maps": index,
+        }, separators=(",", ":")), encoding="utf-8")
 
     with open(OUT_DIR / "vehicle-templates.txt", "w", encoding="utf-8") as fh:
         for tpl, count in sorted(all_templates.items()):
