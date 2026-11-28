@@ -135,7 +135,7 @@ export function StagePanel({ layer, plan, stage }: Props) {
 
       <div className="h-1/4 min-h-[165px] shrink-0 border-t border-white/10 bg-black/20 p-2">
         <div className="mb-1 font-mono text-[9px] uppercase tracking-[0.16em] text-slate-500">Stage visibility</div>
-        <div className="grid h-[calc(100%-18px)] grid-cols-2 gap-1">
+        <div className="grid h-[calc(100%-18px)] grid-cols-2 gap-0">
           {VISIBILITY_OPTIONS.map(({ key, label, icon: Icon }) => {
             const active = visibility[key]
             return (
