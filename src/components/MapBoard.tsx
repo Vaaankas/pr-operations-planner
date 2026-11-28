@@ -1855,7 +1855,13 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
 
         <Layer imageSmoothingEnabled={false}>
           {(() => {
-            const visibleVehicles = layer.vehicles.filter(vehicleVisible)
+            const visibleVehicles = layer.vehicles.filter(vehicleVisible).slice().sort((a, b) => {
+              const pa = dragVehicle?.id === a.id ? dragVehicle : vehiclePosition(a)
+              const pb = dragVehicle?.id === b.id ? dragVehicle : vehiclePosition(b)
+              const da = worldToDisplayNorm(pa.x, pa.z, layer.world)
+              const db = worldToDisplayNorm(pb.x, pb.z, layer.world)
+              return da.y - db.y || da.x - db.x
+            })
             const denseLabels = visibleVehicles.length > 12 && (preview || view.scale < 0.9)
             const labelCandidates = visibleVehicles.map((v) => {
               const pos = vehiclePosition(v)
