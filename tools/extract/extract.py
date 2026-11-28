@@ -1415,7 +1415,10 @@ def extract_assets() -> dict:
         try:
             previous = json.loads(existing_assets.read_text(encoding="utf-8"))
             for key, path in previous.get("markers", {}).items():
-                manifest["markers"].setdefault(key, path)
+                if (OUT_DIR / path).exists():
+                    manifest["markers"][key] = path
+                else:
+                    manifest["markers"].setdefault(key, path)
         except (ValueError, TypeError):
             pass
     (OUT_DIR / "assets.json").write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf-8")

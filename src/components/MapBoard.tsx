@@ -5,7 +5,7 @@ import type Konva from 'konva'
 import type { KonvaEventObject } from 'konva/lib/Node'
 import type { ControlPoint, DrawElement, LayerData, MapMeta, Plan, Point, Stage as PlanStage, StageFrame, UIState, VehicleSpawn } from '../types'
 import { usePlanner, useUI } from '../store'
-import { affiliationColor, clamp, dataUrl, formatTime, isHiddenVehicle, isStaticAssetVehicle, isVehicleHiddenByBounds, SQUAD_COLORS, vehicleDelayRemaining, vehicleReady } from '../lib/utils'
+import { affiliationColor, clamp, dataUrl, formatTime, isDepotVehicle, isHiddenVehicle, isStaticAssetVehicle, isVehicleHiddenByBounds, SQUAD_COLORS, vehicleDelayRemaining, vehicleReady } from '../lib/utils'
 import { glyphFor, iconImage } from '../icons'
 import { vehicleColor } from '../lib/render'
 import { cpFlag, factionFlag, useAssets, vehicleIconPath } from '../lib/assets'
@@ -1970,6 +1970,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const dp = dragged ? worldToDisplayNorm(dragVehicle.x, dragVehicle.z, layer.world) : p
               const nodeId = `veh_${v.id}`
               const selected = !preview && ui.selectedId === nodeId
+              if (isDepotVehicle(v.template)) return null
               const baseShowName = hoverVehicleId === v.id
                 || selected
                 || (ui.showVehicleNames && (preview || view.scale >= 0.55) && (!denseLabels || Boolean(plan.claims[v.id])))
@@ -2180,7 +2181,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   id={nodeId}
                   x={p.x * mapW}
                   y={p.y * mapH}
-                  rotation={vehicleSpriteRotation(pos.rotation)}
+                  rotation={isDepotVehicle(v.template) ? 0 : vehicleSpriteRotation(pos.rotation)}
                   draggable={ui.tool === 'select' && ready}
                   listening={ui.tool === 'select' || ui.tool === 'erase'}
                   opacity={1}
