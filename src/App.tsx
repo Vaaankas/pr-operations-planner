@@ -78,6 +78,10 @@ function AppInner() {
   }, [plan, ui.exportOpen, ui.mode, ui.view])
   const booted = useRef(false)
 
+  useEffect(() => {
+    document.title = plan?.operation?.trim() || 'PR Operations Planner'
+  }, [plan?.operation])
+
   useToolHotkeys()
 
   useEffect(() => {

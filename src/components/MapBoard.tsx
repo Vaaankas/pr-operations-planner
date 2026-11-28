@@ -138,6 +138,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const [hoveredCache, setHoveredCache] = useState<number | null>(null)
   const [dragVehicle, setDragVehicle] = useState<{ id: string; x: number; z: number; screenX: number; screenY: number } | null>(null)
   const [dragTurn, setDragTurn] = useState<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
+  const [dragNewTurn, setDragNewTurn] = useState<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
+  const dragNewTurnRef = useRef<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
   const allowedFrame = useMemo(() => restrictedFrame(layer), [layer.restrictedAreas, layer.world])
   const [frameDraft, setFrameDraft] = useState<StageFrame>(stage.frame ?? allowedFrame)
   const frameDraftRef = useRef<StageFrame>(stage.frame ?? allowedFrame)
@@ -1463,9 +1465,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const squadColors = plan.roster.squads.map((s) => ({ id: s.id, color: s.color }))
 
 
-  const addVehicleTurn = (vehicle: VehicleSpawn, world: { x: number; z: number }) => {
+  const addVehicleTurn = (vehicle: VehicleSpawn, world: { x: number; z: number }): number | null => {
     const move = stage.moves[vehicle.id]
-    if (!move) return
+    if (!move) return null
     const existing = stage.turns?.[vehicle.id] ?? []
     const path = [baseVehiclePos(vehicle), ...existing, move]
     let bestIndex = existing.length
@@ -1491,6 +1493,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       world,
       ...existing.slice(bestIndex),
     ])
+    return bestIndex
   }
 
   const updateVehicleTurn = (vehicleId: string, index: number, world: { x: number; z: number }) => {
@@ -1498,6 +1501,31 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     existing[index] = world
     planner.setVehicleTurns(vehicleId, existing)
   }
+
+  useEffect(() => {
+    if (!dragNewTurn) return
+    const move = (event: PointerEvent) => {
+      const point = mapCoords(event.clientX, event.clientY)
+      const world = displayNormToWorld({ x: point.x / mapW, y: point.y / mapH }, layer.world)
+      const next = { ...dragNewTurnRef.current!, x: world.x, z: world.z }
+      dragNewTurnRef.current = next
+      setDragNewTurn(next)
+    }
+    const finish = () => {
+      const current = dragNewTurnRef.current
+      if (current) updateVehicleTurn(current.vehicleId, current.index, { x: current.x, z: current.z })
+      dragNewTurnRef.current = null
+      setDragNewTurn(null)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', finish)
+    window.addEventListener('pointercancel', finish)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', finish)
+      window.removeEventListener('pointercancel', finish)
+    }
+  }, [dragNewTurn?.vehicleId, dragNewTurn?.index, mapCoords, mapW, mapH, layer.world])
 
   return (
     <div
@@ -1968,11 +1996,14 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             const ready = vehicleReady(v, stage.time, clockOn)
             const delayRemaining = vehicleDelayRemaining(v, stage.time, clockOn)
             const endpoint = drag ? { x: drag.x, z: drag.z } : move
-            const routeTurns = turns.map((turn, index) =>
-              dragTurn?.vehicleId === v.id && dragTurn.index === index
-                ? { x: dragTurn.x, z: dragTurn.z }
-                : turn
-            )
+            const routeTurns = turns.map((turn, index) => {
+              if (dragTurn?.vehicleId === v.id && dragTurn.index === index) return { x: dragTurn.x, z: dragTurn.z }
+              if (dragNewTurn?.vehicleId === v.id && dragNewTurn.index === index) return { x: dragNewTurn.x, z: dragNewTurn.z }
+              return turn
+            })
+            if (dragNewTurn?.vehicleId === v.id && dragNewTurn.index >= routeTurns.length) {
+              routeTurns.push({ x: dragNewTurn.x, z: dragNewTurn.z })
+            }
             const route = (move || drag) && endpoint
               ? [base, ...routeTurns, endpoint].map((q) => {
                   const d = worldToDisplayNorm(q.x, q.z, layer.world)
@@ -2013,7 +2044,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     lineJoin="round"
                     hitStrokeWidth={20 * iconScale}
                     listening={ui.tool === 'select' && ready}
-                    onClick={(e) => {
+                    onMouseDown={(e) => {
                       if (ui.tool !== 'select' || !ready) return
                       e.cancelBubble = true
                       if (!selected) {
@@ -2023,7 +2054,11 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                       }
                       const m = mapCoords()
                       const world = displayNormToWorld({ x: m.x / mapW, y: m.y / mapH }, layer.world)
-                      addVehicleTurn(v, world)
+                      const index = addVehicleTurn(v, world)
+                      if (index === null) return
+                      const next = { vehicleId: v.id, index, x: world.x, z: world.z }
+                      dragNewTurnRef.current = next
+                      setDragNewTurn(next)
                     }}
                   />
                 )}
