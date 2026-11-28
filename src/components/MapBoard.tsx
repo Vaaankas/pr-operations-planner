@@ -102,6 +102,31 @@ function withAlpha(color: string, alpha: number): string {
 }
 
 
+function restrictedFrame(layer: LayerData): StageFrame {
+  const points = (layer.restrictedAreas ?? []).flatMap((area) => area.points)
+  if (points.length < 3) return { x: 0, y: 0, size: 1 }
+  const normalized = points.map((point) => worldToDisplayNorm(point.x, point.z, layer.world))
+  let minX = 1
+  let minY = 1
+  let maxX = 0
+  let maxY = 0
+  for (const point of normalized) {
+    minX = Math.min(minX, point.x)
+    minY = Math.min(minY, point.y)
+    maxX = Math.max(maxX, point.x)
+    maxY = Math.max(maxY, point.y)
+  }
+  const padding = 0.015
+  const size = clamp(Math.max(maxX - minX, maxY - minY) + padding * 2, 0.03, 1)
+  const centerX = (minX + maxX) / 2
+  const centerY = (minY + maxY) / 2
+  return {
+    x: clamp(centerX - size / 2, 0, 1 - size),
+    y: clamp(centerY - size / 2, 0, 1 - size),
+    size,
+  }
+}
+
 export function MapBoard({ map, layer, plan, stage, preview = false, screenScale = 1, iconSize: iconSizeOverride, uiOverride }: Props) {
   const uiStore = useUI()
   const ui = uiOverride ? { ...uiStore, ...uiOverride } : uiStore
@@ -110,10 +135,12 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const wrapRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<Konva.Stage>(null)
   const [previewRotation, setPreviewRotation] = useState<number | null>(null)
+  const [hoveredCache, setHoveredCache] = useState<number | null>(null)
   const [dragVehicle, setDragVehicle] = useState<{ id: string; x: number; z: number; screenX: number; screenY: number } | null>(null)
   const [dragTurn, setDragTurn] = useState<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
-  const [frameDraft, setFrameDraft] = useState<StageFrame>(stage.frame ?? { x: 0, y: 0, size: 1 })
-  const frameDraftRef = useRef<StageFrame>(stage.frame ?? { x: 0, y: 0, size: 1 })
+  const allowedFrame = useMemo(() => restrictedFrame(layer), [layer.restrictedAreas, layer.world])
+  const [frameDraft, setFrameDraft] = useState<StageFrame>(stage.frame ?? allowedFrame)
+  const frameDraftRef = useRef<StageFrame>(stage.frame ?? allowedFrame)
   const [frameDrag, setFrameDrag] = useState<{ mode: string; startX: number; startY: number; frame: StageFrame } | null>(null)
   const [frameSelected, setFrameSelected] = useState(false)
   const rotateStart = useRef<{ angle: number; rotation: number } | null>(null)
@@ -166,7 +193,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const image = useMapImage(imageUrl)
   const mapW = map.images?.width ?? 2048
   const mapH = map.images?.height ?? 2048
-  const stageFrame = stage.frame ?? { x: 0, y: 0, size: 1 }
+  const stageFrame = stage.frame ?? allowedFrame
   const clockOn = stage.timeEnabled !== false
   const frameView = (frame: StageFrame) => {
     const size = clamp(frame.size, 0.03, 1)
@@ -195,7 +222,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     const key = `${map.id}:${stage.id}:${box.w}x${box.h}:${preview ? 'preview' : 'edit'}:${layer.protectionAreas?.length ?? 0}`
     if (fitted.current === key) return
     fitted.current = key
-    const frame = stage.frame ?? { x: 0, y: 0, size: 1 }
+    const frame = stage.frame ?? allowedFrame
     const isDefaultFrame = frame.x === 0 && frame.y === 0 && frame.size === 1
     const protectionPoints = isDefaultFrame
       ? (layer.protectionAreas ?? []).flatMap((area) => area.points)
@@ -216,7 +243,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       x: box.w / 2 - ((minX + maxX) / 2) * mapW * scale,
       y: box.h / 2 - ((minY + maxY) / 2) * mapH * scale,
     })
-  }, [box, map.id, mapW, mapH, stage.id, preview, stage.frame, layer.protectionAreas])
+  }, [box, map.id, mapW, mapH, stage.id, preview, stage.frame, layer.protectionAreas, layer.restrictedAreas, allowedFrame.x, allowedFrame.y, allowedFrame.size])
 
   // Warm the game-icon cache used by this layer and plan.
   useEffect(() => {
@@ -285,10 +312,10 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   }, [mapCoords, mapW, mapH])
 
   useEffect(() => {
-    const next = stage.frame ?? { x: 0, y: 0, size: 1 }
+    const next = stage.frame ?? allowedFrame
     frameDraftRef.current = next
     setFrameDraft(next)
-  }, [stage.id, stage.frame?.x, stage.frame?.y, stage.frame?.size])
+  }, [stage.id, stage.frame?.x, stage.frame?.y, stage.frame?.size, allowedFrame.x, allowedFrame.y, allowedFrame.size])
 
   useEffect(() => {
     if (!frameDrag) return
@@ -391,7 +418,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   }
 
   const resetView = () => {
-    setView(frameView(stage.frame ?? { x: 0, y: 0, size: 1 }))
+    setView(frameView(stage.frame ?? allowedFrame))
   }
 
   const commitShape = (kind: ShapeKind, a: Point, b: Point) => {
@@ -1556,7 +1583,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 key={`protection-${index}`}
                 points={points}
                 closed
-                fill={withAlpha(color, 0.07)}
+                fill={withAlpha(color, 0.22)}
                 stroke={withAlpha(color, 0.85)}
                 strokeWidth={1.5 * iconScale}
                 listening={false}
@@ -1712,10 +1739,18 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             const icon = assets.markers.cache_objective
             if (!icon) return null
             const p = worldToDisplayNorm(cache.x, cache.z, layer.world)
-            const size = CACHE_ICON_PX * iconScale * iconSize
+            const size = CACHE_ICON_PX * 0.5 * iconScale * iconSize
             const outline = size + 4 * iconScale
+            const hovered = hoveredCache === i
             return (
-              <Group key={`cache-${i}`} x={p.x * mapW} y={p.y * mapH} listening={false}>
+              <Group
+                key={`cache-${i}`}
+                x={p.x * mapW}
+                y={p.y * mapH}
+                listening
+                onMouseEnter={() => setHoveredCache(i)}
+                onMouseLeave={() => setHoveredCache(null)}
+              >
                 <KonvaImage
                   image={tintedAssetImage(icon, '#07110a')}
                   x={-outline / 2}
@@ -1724,12 +1759,26 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   height={outline}
                 />
                 <KonvaImage
-                  image={tintedAssetImage(icon, '#ef4444')}
+                  image={tintedAssetImage(icon, '#ff1a1a')}
                   x={-size / 2}
                   y={-size / 2}
                   width={size}
                   height={size}
                 />
+                {hovered && (
+                  <Group x={0} y={size * 0.7} listening={false}>
+                    <Rect x={-76 * iconScale} y={0} width={152 * iconScale} height={22 * iconScale} fill="rgba(2,6,4,0.94)" stroke="#ff1a1a" strokeWidth={1.2 * iconScale} />
+                    <Text
+                      text="Possible cache location"
+                      x={-72 * iconScale}
+                      y={6 * iconScale}
+                      fontSize={10 * iconScale}
+                      fontFamily="Inter, Segoe UI, sans-serif"
+                      fill="#fecaca"
+                      listening={false}
+                    />
+                  </Group>
+                )}
               </Group>
             )
           })}
@@ -1842,7 +1891,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             const p = worldToDisplayNorm(pos.x, pos.z, layer.world)
             const move = stage.moves[v.id]
             const color = vehicleColor(v, plan, squadColors)
-            const s = vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE
+            const s = vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1)
             const nodeId = `veh_${v.id}`
             const selected = !preview && ui.selectedId === nodeId
             const commanderClaim = plan.claims[v.id] === 'commander'

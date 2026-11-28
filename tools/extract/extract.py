@@ -791,6 +791,18 @@ def expand_layer_includes(server: zipfile.ZipFile, text: str, mode: str, players
     return "\n".join(lines)
 
 
+def point_in_polygon(x: float, z: float, points: list[dict]) -> bool:
+    inside = False
+    j = len(points) - 1
+    for i, point in enumerate(points):
+        xi, zi = point["x"], point["z"]
+        xj, zj = points[j]["x"], points[j]["z"]
+        if (zi > z) != (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
 def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: dict | None, flag_names: dict[str, str], vehicle_names: dict[str, str]) -> dict | None:
     layer_id = f"{level}__{mode.replace('gpm_', '')}__{players}"
     server_path = level_dir / "server.zip"
@@ -984,6 +996,12 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         area for area in combat_areas
         if not area["inverted"] and area["team"] == 0 and "flyablearea" not in area.get("name", "").lower()
     ]
+    for vehicle in vehicles:
+        if vehicle["team"] is None and vehicle["category"] in {"aa", "emplacement", "asset"}:
+            for area in protection_areas:
+                if point_in_polygon(vehicle["x"], vehicle["z"], area["points"]):
+                    vehicle["team"] = area["team"]
+                    break
     counts = Counter(v["category"] for v in vehicles)
     raw_type = (maptype or {}).get("type", "")
     display = layer_display_name(mode, raw_type, players)

@@ -13,7 +13,7 @@ const VISIBILITY_OPTIONS: Array<{
   { key: 'showVehicles', label: 'Vehicles', icon: Truck },
   { key: 'showEnemy', label: 'Enemy vehicles', icon: Swords },
   { key: 'showAssets', label: 'Static assets', icon: Boxes },
-  { key: 'showFlags', label: 'Flags', icon: Flag },
+  { key: 'showFlags', label: 'Objectives', icon: Flag },
   { key: 'showMarkers', label: 'Markers', icon: MapPin },
   { key: 'showProtection', label: 'Base protection', icon: Shield },
   { key: 'showRestricted', label: 'Restricted areas', icon: Ban },
