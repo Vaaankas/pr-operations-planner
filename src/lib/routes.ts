@@ -31,7 +31,7 @@ export function routeGroupLabel(group: RouteGroup): string {
   const mode = routeGroupMode(group)
   if (mode === 'all') return `ALL ${group.cps.length}`
   const pick = Math.max(1, ...group.cps.map((cp) => cp.pick ?? 0))
-  return `${pick} OF ${group.cps.length}`
+  return `RANDOM ${pick} OF ${group.cps.length}`
 }
 
 export function routeSegments(layer: LayerData, route: Route): [ControlPoint, ControlPoint][] {
