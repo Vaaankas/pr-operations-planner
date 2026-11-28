@@ -858,6 +858,7 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         return None
 
     vehicles = []
+    used_vehicle_ids: set[str] = set()
     for inst in parsed["instances"]:
         if inst["type"] != "ObjectSpawner" or not inst["pos"]:
             continue
@@ -880,8 +881,15 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         variant = VEHICLE_VARIANTS.get(variant_token, "")
         append_variant = bool(variant) and _normalize_label(variant_token) not in _normalize_label(base_label)
         label = f"{base_label} {variant}" if append_variant else base_label
+        vehicle_id = inst["name"]
+        if vehicle_id in used_vehicle_ids:
+            suffix = 2
+            while f"{vehicle_id}__{suffix}" in used_vehicle_ids:
+                suffix += 1
+            vehicle_id = f"{vehicle_id}__{suffix}"
+        used_vehicle_ids.add(vehicle_id)
         vehicles.append({
-            "id": f"{inst['name']}",
+            "id": vehicle_id,
             "template": obj,
             "label": label,
             "variantLabel": variant if append_variant else "",
