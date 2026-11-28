@@ -1174,7 +1174,7 @@ def extract_assets() -> dict:
             _save_asset(icon, out, key_black=False, trim=False)
             manifest["vehicles"][category] = f"icons/vehicles/{out.name}"
 
-        template_icons = ICONS_DIR / "vehicles" / "templates"
+        template_icons = ICONS_DIR / "vehicles"
         vehicles_archive = PR_ROOT / "content" / "objects_vehicles_server.zip"
         if vehicles_archive.exists():
             icon_cache: dict[str, str] = {}
@@ -1204,9 +1204,9 @@ def extract_assets() -> dict:
                         icon = Image.open(io.BytesIO(z.read(source_name))).convert("RGBA")
                         if icon.size != (32, 32):
                             icon = icon.resize((32, 32), Image.NEAREST)
-                        out = template_icons / f"{Path(icon_base).stem}.webp"
+                        out = template_icons / f"template_{Path(icon_base).stem}.webp"
                         _save_asset(icon, out, key_black=False, trim=False)
-                        icon_cache[icon_base] = f"icons/vehicles/templates/{out.name}"
+                        icon_cache[icon_base] = f"icons/vehicles/{out.name}"
                     manifest["vehicleTemplates"][template_name] = icon_cache[icon_base]
 
         commander_name = "hud/texture/ingame/player/icons/minimap/mini_commander2.dds"

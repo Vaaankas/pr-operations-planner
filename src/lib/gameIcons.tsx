@@ -20,6 +20,10 @@ function tintCanvas(base: HTMLImageElement, color: string): HTMLCanvasElement {
   canvas.width = size
   canvas.height = size
   const ctx = canvas.getContext('2d')
+  if (ctx && (!base.naturalWidth || !base.naturalHeight)) {
+    console.warn('Broken icon asset', base.src)
+    return canvas
+  }
   if (ctx) {
     ctx.drawImage(base, 0, 0, size, size)
     const image = ctx.getImageData(0, 0, size, size)
