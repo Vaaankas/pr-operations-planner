@@ -2046,6 +2046,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     hitStrokeWidth={20 * iconScale}
                     listening={ui.tool === 'select' && ready}
                     onMouseDown={(e) => {
+                      if (e.evt.button !== 0) return
                       if (ui.tool !== 'select' || !ready) return
                       e.cancelBubble = true
                       if (!selected) {
