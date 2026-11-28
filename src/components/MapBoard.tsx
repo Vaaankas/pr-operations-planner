@@ -1883,6 +1883,59 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const centerX = dp.x * mapW * view.scale
               const centerY = dp.y * mapH * view.scale
               const iconHalf = (s / 2) * view.scale
+              const labelY = dp.y * mapH + s * 0.56
+              const nameX = dp.x * mapW - nameWidth / 2
+              const prefixX = nameX - prefixWidth - 2 * iconScale * VEHICLE_TEXT_SCALE * iconSize
+              const ready = vehicleReady(v, stage.time, clockOn)
+              const delayRemaining = vehicleDelayRemaining(v, stage.time, clockOn)
+              const labelColor = selected ? (ready ? '#fbbf24' : '#94a3b8') : vehicleColor(v, plan, squadColors)
+              const node = (
+                <Group key={`vehicle-label-${v.id}`} listening={false}>
+                  {!ready && (
+                    <Text
+                      text={formatTime(delayRemaining)}
+                      fontSize={10 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                      fontFamily="Inter, Segoe UI, sans-serif"
+                      fontStyle="bold"
+                      fill="#94a3b8"
+                      stroke="rgba(2,6,4,0.92)"
+                      strokeWidth={3 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                      fillAfterStrokeEnabled
+                      y={labelY + 11 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                      width={100 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                      align="center"
+                      x={dp.x * mapW - 50 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                    />
+                  )}
+                  {prefix && (
+                    <Text
+                      text={prefix}
+                      fontSize={labelSize}
+                      fontFamily="Inter, Segoe UI, sans-serif"
+                      fontStyle="bold"
+                      fill={labelColor}
+                      stroke={MAP_TEXT_OUTLINE}
+                      strokeWidth={MAP_TEXT_OUTLINE_PX * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                      fillAfterStrokeEnabled
+                      y={labelY}
+                      x={prefixX}
+                    />
+                  )}
+                  <Text
+                    text={v.label}
+                    fontSize={labelSize}
+                    fontFamily="Inter, Segoe UI, sans-serif"
+                    fontStyle="bold"
+                    fill={labelColor}
+                    stroke={MAP_TEXT_OUTLINE}
+                    strokeWidth={MAP_TEXT_OUTLINE_PX * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                    fillAfterStrokeEnabled
+                    y={labelY}
+                    x={nameX}
+                    width={nameWidth}
+                  />
+                </Group>
+              )
               return {
                 id: v.id,
                 left: Math.min(labelLeft, centerX - iconHalf),
@@ -1890,8 +1943,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 right: Math.max(labelRight, centerX + iconHalf),
                 bottom: Math.max(labelBottom, centerY + iconHalf),
                 priority: hoverVehicleId === v.id ? 0 : selected ? 1 : 2,
+                node,
               }
-            }).filter(Boolean) as { id: string; left: number; top: number; right: number; bottom: number; priority: number }[]
+            }).filter(Boolean) as { id: string; left: number; top: number; right: number; bottom: number; priority: number; node: React.ReactNode }[]
             labelCandidates.sort((a, b) => a.priority - b.priority)
             const acceptedLabels: typeof labelCandidates = []
             const labelVisible = new Set<string>()
@@ -1906,7 +1960,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               acceptedLabels.push(candidate)
               labelVisible.add(candidate.id)
             }
-            return visibleVehicles.map((v) => {
+            const vehicleNodes = visibleVehicles.map((v) => {
             const pos = vehiclePosition(v)
             const p = worldToDisplayNorm(pos.x, pos.z, layer.world)
             const move = stage.moves[v.id]
@@ -1935,7 +1989,6 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 })
               : []
             const dp = drag ? worldToDisplayNorm(drag.x, drag.z, layer.world) : p
-            const showName = labelVisible.has(v.id)
             return (
               <Group
                 key={v.id}
@@ -2080,69 +2133,10 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     )
                   })()}
                 </Group>
-                {!ready && showName && (
-                  <Text
-                    text={formatTime(delayRemaining)}
-                    fontSize={10 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
-                    fontFamily="Inter, Segoe UI, sans-serif"
-                    fontStyle="bold"
-                    fill="#94a3b8"
-                    stroke="rgba(2,6,4,0.92)"
-                    strokeWidth={3 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
-                    fillAfterStrokeEnabled
-                    y={dp.y * mapH + s * 0.56 + 11 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
-                    width={100 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
-                    align="center"
-                    x={dp.x * mapW - 50 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
-                    listening={false}
-                  />
-                )}
-                {showName && (() => {
-                  const labelSize = 9 * iconScale * VEHICLE_TEXT_SCALE * iconSize
-                  const prefix = claimPrefix.trim()
-                  const nameWidth = Math.max(1, measureLabel(v.label, labelSize))
-                  const prefixWidth = prefix ? measureLabel(prefix, labelSize) : 0
-                  const nameX = dp.x * mapW - nameWidth / 2
-                  const prefixX = nameX - prefixWidth - 2 * iconScale * VEHICLE_TEXT_SCALE * iconSize
-                  const labelY = dp.y * mapH + s * 0.56
-                  const labelColor = selected ? (ready ? '#fbbf24' : '#94a3b8') : color
-                  return (
-                    <>
-                      {prefix && (
-                        <Text
-                          text={prefix}
-                          fontSize={labelSize}
-                          fontFamily="Inter, Segoe UI, sans-serif"
-                          fontStyle="bold"
-                          fill={labelColor}
-                          stroke={MAP_TEXT_OUTLINE}
-                          strokeWidth={MAP_TEXT_OUTLINE_PX * iconScale * VEHICLE_TEXT_SCALE * iconSize}
-                          fillAfterStrokeEnabled
-                          y={labelY}
-                          x={prefixX}
-                          listening={false}
-                        />
-                      )}
-                      <Text
-                        text={v.label}
-                        fontSize={labelSize}
-                        fontFamily="Inter, Segoe UI, sans-serif"
-                        fontStyle="bold"
-                        fill={labelColor}
-                        stroke={MAP_TEXT_OUTLINE}
-                        strokeWidth={MAP_TEXT_OUTLINE_PX * iconScale * VEHICLE_TEXT_SCALE * iconSize}
-                        fillAfterStrokeEnabled
-                        y={labelY}
-                        x={nameX}
-                        width={nameWidth}
-                        listening={false}
-                      />
-                    </>
-                  )
-                })()}
               </Group>
             )
             })
+            return [...vehicleNodes, ...acceptedLabels.map((candidate) => candidate.node)]
           })()}
         </Layer>
 
@@ -2191,6 +2185,38 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           })()}
         </Layer>
         <Layer listening={false}>
+          {ui.showFlags && activeCps.map((cp) => {
+            if (!cp || ui.hiddenCps.includes(cp.id)) return null
+            const p = worldToDisplayNorm(cp.x, cp.z, layer.world)
+            const team = captureTeam(plan, cp)
+            const key = team ? layer.factions[String(team)]?.key : undefined
+            const flagPath = cpFlag(assets, key)
+            const img = flagPath ? assetImage(flagPath) : null
+            const w = FLAG_ICON_PX * iconScale * iconSize
+            const ratio = img && img.width && img.height ? img.height / img.width : 1
+            const h = w * Math.min(1, Math.max(0.4, ratio))
+            const index = routes.findIndex((route) => route.cps.includes(cp.id))
+            const color = routeColor(Math.max(0, index))
+            return (
+              <Group key={`top-flag-${cp.id}`} x={p.x * mapW} y={p.y * mapH} listening={false}>
+                {img ? (
+                  <KonvaImage
+                    image={img}
+                    x={-w * FLAG_ANCHOR_X}
+                    y={-h * FLAG_ANCHOR_Y}
+                    width={w}
+                    height={h}
+                    listening={false}
+                    shadowColor="#020604"
+                    shadowBlur={3 * iconScale}
+                    shadowOpacity={0.85}
+                  />
+                ) : (
+                  <IconGlyph icon="flag" color={color} size={w} x={0} y={0} />
+                )}
+              </Group>
+            )
+          })}
           {ui.showFlags && ui.showLabels && activeCps.map((cp) => {
             if (!cp || ui.hiddenCps.includes(cp.id)) return null
             const p = worldToDisplayNorm(cp.x, cp.z, layer.world)
