@@ -1832,21 +1832,6 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     listening={false}
                   />
                 )}
-                {img ? (
-                  <KonvaImage
-                    image={img}
-                    x={-w * FLAG_ANCHOR_X}
-                    y={-h * FLAG_ANCHOR_Y}
-                    width={w}
-                    height={h}
-                    listening={false}
-                    shadowColor="#020604"
-                    shadowBlur={3 * iconScale}
-                    shadowOpacity={0.85}
-                  />
-                ) : (
-                  <IconGlyph icon="flag" color={color} size={w} x={0} y={0} />
-                )}
 
               </Group>
             )
@@ -2205,21 +2190,6 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             const color = routeColor(Math.max(0, index))
             return (
               <Group key={`top-flag-${cp.id}`} x={p.x * mapW} y={p.y * mapH} listening={false}>
-                {img ? (
-                  <KonvaImage
-                    image={img}
-                    x={-w * FLAG_ANCHOR_X}
-                    y={-h * FLAG_ANCHOR_Y}
-                    width={w}
-                    height={h}
-                    listening={false}
-                    shadowColor="#020604"
-                    shadowBlur={3 * iconScale}
-                    shadowOpacity={0.85}
-                  />
-                ) : (
-                  <IconGlyph icon="flag" color={color} size={w} x={0} y={0} />
-                )}
               </Group>
             )
           })}
