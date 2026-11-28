@@ -998,10 +998,13 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
     ]
     for vehicle in vehicles:
         if vehicle["team"] is None and vehicle["category"] in {"aa", "emplacement", "asset"}:
-            for area in protection_areas:
-                if point_in_polygon(vehicle["x"], vehicle["z"], area["points"]):
-                    vehicle["team"] = area["team"]
-                    break
+            if vehicle["cp"] is not None:
+                vehicle["team"] = cp_teams.get(str(vehicle["cp"]))
+            if vehicle["team"] is None:
+                for area in protection_areas:
+                    if point_in_polygon(vehicle["x"], vehicle["z"], area["points"]):
+                        vehicle["team"] = area["team"]
+                        break
     counts = Counter(v["category"] for v in vehicles)
     raw_type = (maptype or {}).get("type", "")
     display = layer_display_name(mode, raw_type, players)

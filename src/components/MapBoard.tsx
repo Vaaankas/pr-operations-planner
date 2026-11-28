@@ -1765,20 +1765,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   width={size}
                   height={size}
                 />
-                {hovered && (
-                  <Group x={0} y={size * 0.7} listening={false}>
-                    <Rect x={-76 * iconScale} y={0} width={152 * iconScale} height={22 * iconScale} fill="rgba(2,6,4,0.94)" stroke="#ff1a1a" strokeWidth={1.2 * iconScale} />
-                    <Text
-                      text="Possible cache location"
-                      x={-72 * iconScale}
-                      y={6 * iconScale}
-                      fontSize={10 * iconScale}
-                      fontFamily="Inter, Segoe UI, sans-serif"
-                      fill="#fecaca"
-                      listening={false}
-                    />
-                  </Group>
-                )}
+
               </Group>
             )
           })}
@@ -2411,6 +2398,13 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           >
             <Plus className="h-4 w-4" strokeWidth={2.25} />
           </button>
+        </div>
+      )}
+
+      {!preview && hoveredCache !== null && !hoverFlag && (
+        <div className="pointer-events-none absolute right-3 top-3 z-30 w-fit min-w-[7.5rem] max-w-[9rem] rounded border border-white/15 bg-[#0b110d]/95 px-2.5 py-2 text-[10px] shadow-2xl">
+          <div className="text-[12px] font-semibold text-rose-300">Possible cache location</div>
+          <div className="mt-1 font-mono uppercase tracking-wider text-slate-500">Insurgency objective</div>
         </div>
       )}
 
