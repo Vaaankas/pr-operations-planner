@@ -287,7 +287,7 @@ def classify(template: str) -> str:
 
 
 def is_vehicle_category(cat: str) -> bool:
-    return cat not in {"crate", "other"}
+    return cat != "other"
 
 
 def vehicle_icon_key(cat: str, template: str) -> str:

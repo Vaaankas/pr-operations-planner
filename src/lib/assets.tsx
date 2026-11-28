@@ -20,6 +20,12 @@ export function vehicleIconPath(assets: AssetManifest, vehicle: VehicleSpawn): s
   if (/bipod/i.test(vehicle.template)) {
     return assets.vehicles.emplacement_mg
   }
+  if (/supply_crate/i.test(vehicle.template)) {
+    return assets.markers.supply
+  }
+  if (/ammocache/i.test(vehicle.template)) {
+    return assets.markers.cache
+  }
   return assets.vehicleTemplates?.[vehicle.template]
     ?? assets.vehicles[vehicle.icon]
     ?? assets.vehicles[vehicle.category]
