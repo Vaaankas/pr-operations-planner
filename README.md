@@ -21,6 +21,7 @@ Static site. No accounts, no backend, no tracking. Plans live in the browser.
 - **Vehicle trails** - vehicles inherit previous-stage positions and draw color-coded trails with editable turning points.
 - **Stage timeline** - drag stages into briefing order. Mission clocks are optional; untimed stages omit the clock and clock-dependent timers. New stages inherit drawings and vehicle positions.
 - **Layering** - flag icons and names stay above all map layers. Vehicle names render above their icons; overlapping labels are decluttered in screen space.
+- **Interaction** - map and asset hover stay synchronized; vehicle paths accept drag-created points; panning cancels when the pointer leaves the map; the browser tab shows the operation name.
 - **Exports** - PPTX, print-ready PDF, stage PNG ZIP, and roster-only PPTX/PDF. Stage notes become PPTX speaker notes.
 - **Autosave + JSON** - the active plan persists in `localStorage`; export/import `.prplan.json`.
 
