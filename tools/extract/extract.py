@@ -104,7 +104,7 @@ CATEGORY_RULES = [
     ("ifv", [r"ifv", r"bmp", r"bradley", r"warrior", r"scimitar", r"sprut", r"cv90", r"puma"]),
     ("apc", [r"acv_", r"apc", r"btr", r"lav", r"m113", r"aav", r"stryker", r"piranha", r"vab", r"mastiff", r"wz551", r"wz_?551"]),
     ("recon", [r"brdm", r"recon", r"scout", r"drone", r"spandrel", r"vodnik_recon"]),
-    ("aa", [r"zsu", r"shilka", r"tunguska", r"avenger", r"linebacker", r"aa_", r"_aa", r"aav_?aa", r"stationary_?aa", r"igla", r"stinger", r"oerlikon", r"gaskin", r"roland", r"2cm_flak", r"37mm", r"45mm", r"88mm", r"zpu4", r"zu232"]),
+    ("aa", [r"zsu", r"shilka", r"tunguska", r"avenger", r"linebacker", r"aa_", r"_aa", r"aav_?aa", r"stationary_?aa", r"igla", r"stinger", r"oerlikon", r"gaskin", r"roland", r"2cm_flak", r"37mm", r"45mm", r"88mm", r"zpu4", r"zu232", r"flak", r"sam_tigercat", r"us_m51"]),
     ("artillery", [r"arty", r"artillery", r"howitzer", r"m109", r"d30", r"d_?30", r"2s1", r"gvozdika", r"mortar"]),
     ("crate", [r"crate", r"supply_crate", r"ammo_?cache", r"weapon_?cache"]),
     ("asset", [r"vehicle_depot", r"repair", r"commandpost", r"command_post", r"fob_", r"supply_drop"]),
@@ -117,7 +117,7 @@ CATEGORY_RULES = [
     ("tigr", [r"tigr"]),
     ("car", [r"civ_jep_", r"civ_car", r"pickup", r"technical", r"datsun"]),
     ("jeep", [r"jep", r"jeep", r"hmmwv", r"humvee", r"uaz", r"vodnik", r"gaz"]),
-    ("emplacement", [r"tow", r"atgm", r"konkurs", r"kornet", r"h_at", r"hmg", r"mg_", r"stationary", r"deployable_", r"fixed_", r"mortar_", r"pak", r"zis3", r"ats_", r"atm_", r"pl_at", r"aa_?gun"]),
+    ("emplacement", [r"tow", r"atgm", r"konkurs", r"kornet", r"h_at", r"hmg", r"mg_", r"stationary", r"deployable_", r"fixed_", r"mortar_", r"pak", r"zis3", r"us_m1", r"ats_", r"atm_", r"pl_at", r"aa_?gun"]),
 ]
 
 VEHICLE_TOKEN_RULES = CATEGORY_RULES
