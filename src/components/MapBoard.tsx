@@ -130,6 +130,7 @@ function restrictedFrame(layer: LayerData): StageFrame {
 export function MapBoard({ map, layer, plan, stage, preview = false, screenScale = 1, iconSize: iconSizeOverride, uiOverride }: Props) {
   const uiStore = useUI()
   const ui = uiOverride ? { ...uiStore, ...uiOverride } : uiStore
+  const hoverVehicleId = ui.hoveredVehicleId
   const assets = useAssets()
   const planner = usePlanner()
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -147,6 +148,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const [frameSelected, setFrameSelected] = useState(false)
   const rotateStart = useRef<{ angle: number; rotation: number } | null>(null)
   const [box, setBox] = useState({ w: 800, h: 600 })
+  const [boxReady, setBoxReady] = useState(false)
+  const viewBoxRef = useRef({ w: 800, h: 600 })
   const [view, setView] = useState({ scale: 0.4, x: 0, y: 0 })
   const [draft, setDraft] = useState<Draft | null>(null)
   const [pending, setPending] = useState<ShapeDraft | null>(null)
@@ -179,7 +182,6 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     return () => clearInterval(timer)
   }, [textAt, textValue])
   const [hoverFlag, setHoverFlag] = useState<{ cp: ControlPoint; x: number; y: number } | null>(null)
-  const [hoverVehicleId, setHoverVehicleId] = useState<string | null>(null)
   const [hoverCrew, setHoverCrew] = useState<{ id: string; x: number; y: number } | null>(null)
   const [hoverSquad, setHoverSquad] = useState<{ id: string; x: number; y: number } | null>(null)
   const [pinnedSquadId, setPinnedSquadId] = useState<string | null>(null)
@@ -215,15 +217,33 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     const ro = new ResizeObserver(() => {
       const r = el.getBoundingClientRect()
       setBox({ w: Math.max(320, r.width), h: Math.max(240, r.height) })
+      setBoxReady(true)
     })
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
 
   useEffect(() => {
-    const key = `${map.id}:${stage.id}:${box.w}x${box.h}:${preview ? 'preview' : 'edit'}:${layer.protectionAreas?.length ?? 0}`
-    if (fitted.current === key) return
+    if (!boxReady) return
+    const key = `${map.id}:${stage.id}:${preview ? 'preview' : 'edit'}:${layer.protectionAreas?.length ?? 0}`
+    const previousBox = viewBoxRef.current
+    if (fitted.current === key) {
+      if (previousBox.w !== box.w || previousBox.h !== box.h) {
+        setView((current) => {
+          const centerX = (previousBox.w / 2 - current.x) / (mapW * current.scale)
+          const centerY = (previousBox.h / 2 - current.y) / (mapH * current.scale)
+          return {
+            scale: current.scale,
+            x: box.w / 2 - centerX * mapW * current.scale,
+            y: box.h / 2 - centerY * mapH * current.scale,
+          }
+        })
+        viewBoxRef.current = box
+      }
+      return
+    }
     fitted.current = key
+    viewBoxRef.current = box
     const frame = stage.frame ?? allowedFrame
     const isDefaultFrame = frame.x === 0 && frame.y === 0 && frame.size === 1
     const protectionPoints = isDefaultFrame && !preview
@@ -245,7 +265,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       x: box.w / 2 - ((minX + maxX) / 2) * mapW * scale,
       y: box.h / 2 - ((minY + maxY) / 2) * mapH * scale,
     })
-  }, [box, map.id, mapW, mapH, stage.id, preview, stage.frame, layer.protectionAreas, layer.restrictedAreas, allowedFrame.x, allowedFrame.y, allowedFrame.size])
+  }, [box, boxReady, map.id, mapW, mapH, stage.id, preview, stage.frame, layer.protectionAreas, layer.restrictedAreas, allowedFrame.x, allowedFrame.y, allowedFrame.size])
 
   // Warm the game-icon cache used by this layer and plan.
   useEffect(() => {
@@ -2016,7 +2036,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               <Group
                 key={v.id}
                 onMouseEnter={() => {
-                  setHoverVehicleId(v.id)
+                  ui.setHoveredVehicle(v.id)
                   const pointer = stageRef.current?.getPointerPosition()
                   if (pointer) setHoverCrew({ id: v.id, x: pointer.x, y: pointer.y })
                 }}
@@ -2025,7 +2045,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   if (pointer) setHoverCrew({ id: v.id, x: pointer.x, y: pointer.y })
                 }}
                 onMouseLeave={() => {
-                  setHoverVehicleId(null)
+                  ui.setHoveredVehicle(null)
                   setHoverCrew(null)
                 }}
                 onContextMenu={(e) => {
@@ -2145,7 +2165,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   <Circle radius={s * 0.5} fill="rgba(0,0,0,0.001)" />
                   {(() => {
                     const iconPath = vehicleIconPath(assets, v)
-                    const selectedColor = selected ? (ready ? '#fbbf24' : '#94a3b8') : color
+                    const selectedColor = selected || hoverVehicleId === v.id ? (ready ? '#fbbf24' : '#94a3b8') : color
                     if (!iconPath) {
                       return <IconGlyph icon={glyphFor('vehicle', v.category)} color={selectedColor} size={s} x={0} y={0} />
                     }

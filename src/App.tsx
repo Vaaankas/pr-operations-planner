@@ -246,6 +246,7 @@ function AppInner() {
       useUI.getState().setVisibleRoutes((data.routes ?? []).map((route) => route.id))
       useUI.setState({ hiddenCps: [] })
       useUI.getState().setView('plan')
+      useUI.getState().setRightTab('stage')
       usePlanner.getState().setPlan(next)
       setPickerOpen(false)
       setLoadError(null)

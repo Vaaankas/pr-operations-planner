@@ -322,6 +322,7 @@ export interface UIState {
   hiddenCps: number[]
   hoveredCpId: number | null
   hoveredCpSource: 'map' | 'routes' | null
+  hoveredVehicleId: string | null
   markerIcon: string
   enemyMarkerIcon: string
   unitKind: string

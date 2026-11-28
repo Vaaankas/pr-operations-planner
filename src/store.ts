@@ -546,6 +546,7 @@ export const useUI = create<UIState & {
   setSelected: (id: string | null, kind: UIState['selectedKind']) => void
   setRightTab: (tab: UIState['rightTab']) => void
   setHoveredCp: (id: number | null, source?: 'map' | 'routes' | null) => void
+  setHoveredVehicle: (id: string | null) => void
   toggle: (key: 'showVehicles' | 'showEnemy' | 'showFlags' | 'showAssets' | 'showProtection' | 'showRestricted' | 'showLabels' | 'showDrawings' | 'showVehicleNames' | 'showVehiclePaths') => void
   toggleVehiclePath: (vehicleId: string) => void
   setExportOpen: (open: boolean) => void
@@ -570,6 +571,7 @@ export const useUI = create<UIState & {
   hiddenCps: [],
   hoveredCpId: null,
   hoveredCpSource: null,
+  hoveredVehicleId: null,
   markerIcon: 'friendly_forwardoutpost',
   enemyMarkerIcon: 'spotted_enemyforces',
   unitKind: 'inf',
@@ -645,6 +647,7 @@ export const useUI = create<UIState & {
   setRightTab: (rightTab) => set({ rightTab }),
   toggle: (key) => set((s) => ({ [key]: !s[key] }) as Partial<UIState>),
   setHoveredCp: (hoveredCpId, hoveredCpSource = null) => set({ hoveredCpId, hoveredCpSource }),
+  setHoveredVehicle: (hoveredVehicleId) => set({ hoveredVehicleId }),
   toggleVehiclePath: (vehicleId) => set((s) => ({
     hiddenVehiclePaths: s.hiddenVehiclePaths.includes(vehicleId)
       ? s.hiddenVehiclePaths.filter((id) => id !== vehicleId)
