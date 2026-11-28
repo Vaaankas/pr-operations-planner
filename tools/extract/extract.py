@@ -65,6 +65,7 @@ FACTIONS = {
     "ch": ("China", "CH"),
     "mec": ("Middle Eastern Coalition", "MEC"),
     "gb": ("United Kingdom", "UK"),
+    "ru": ("Russia", "RU"),
     "rus": ("Russia", "RU"),
     "ins": ("Insurgents", "INS"),
     "tal": ("Taliban", "TAL"),
@@ -670,6 +671,46 @@ def parse_combat_areas(text: str) -> list[dict]:
         })
     return areas
 
+def expand_layer_includes(server: zipfile.ZipFile, text: str, mode: str, players: int) -> str:
+    lines = []
+    conditions: list[bool] = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        low = line.lower()
+        if low.startswith("if "):
+            condition = True
+            mode_match = re.match(r'if\s+v_mode\s*==\s*"([^"]+)"', line, re.I)
+            layer_match = re.match(r'if\s+v_layer\s*==\s*"([^"]+)"', line, re.I)
+            editor_match = re.match(r"if\s+v_arg1\s*(==|!=)\s*BF2Editor", line, re.I)
+            if mode_match:
+                condition = mode_match.group(1).lower() == mode.lower()
+            elif layer_match:
+                condition = layer_match.group(1) == str(players)
+            elif editor_match:
+                condition = editor_match.group(1) == "!="
+            conditions.append(condition)
+            lines.append(raw)
+            continue
+        if low.startswith("endif"):
+            if conditions:
+                conditions.pop()
+            lines.append(raw)
+            continue
+        if low.startswith("else"):
+            if conditions:
+                conditions[-1] = not conditions[-1]
+            lines.append(raw)
+            continue
+        if low.startswith("include ") and all(conditions):
+            name = line.split(None, 1)[1].strip()
+            included = read_zip_text(server, name)
+            if included:
+                lines.append(included)
+        else:
+            lines.append(raw)
+    return "\n".join(lines)
+
+
 def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: dict | None, flag_names: dict[str, str], vehicle_names: dict[str, str]) -> dict | None:
     layer_id = f"{level}__{mode.replace('gpm_', '')}__{players}"
     server_path = level_dir / "server.zip"
@@ -688,6 +729,7 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
                 layer_init = read_zip_text(server, init_name)
                 if not layer_init:
                     continue
+                layer_init = expand_layer_includes(server, layer_init, mode, players)
                 parsed_factions = parse_layer_factions(layer_init, mode, players)
                 if parsed_factions:
                     factions = parsed_factions
@@ -727,7 +769,7 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         # In BF2, spawnDelayAtStart=1 marks an asset that is held back at round
         # start for its spawn delay. Default (field absent) is on the pad.
         at_start = not tpl.get("atStart", False)
-        label = vehicle_names.get(obj.upper()) or prettify_template(obj)
+        label = vehicle_names.get(obj.lower()) or prettify_template(obj)
         vehicles.append({
             "id": f"{inst['name']}",
             "template": obj,
