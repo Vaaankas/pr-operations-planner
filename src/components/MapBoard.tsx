@@ -1875,14 +1875,21 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const prefix = commanderClaim ? '[★] ' : claimIndex >= 0 ? `[${claimIndex + 1}] ` : ''
               const nameWidth = Math.max(1, measureLabel(v.label, labelSize))
               const prefixWidth = prefix ? measureLabel(prefix, labelSize) : 0
-              const left = (dp.x * mapW - (nameWidth + prefixWidth) / 2) * view.scale
-              const top = (dp.y * mapH + s * 0.56 - labelSize) * view.scale
-              const right = left + (nameWidth + prefixWidth + 3 * iconScale) * view.scale
-              const bottom = top + labelSize * 1.35 * view.scale
+              const labelLeft = (dp.x * mapW - (nameWidth + prefixWidth) / 2) * view.scale
+              const labelTop = (dp.y * mapH + s * 0.56 - labelSize) * view.scale
+              const labelRight = labelLeft + (nameWidth + prefixWidth + 3 * iconScale) * view.scale
+              const labelBottom = labelTop + labelSize * 1.35 * view.scale
+                + (!vehicleReady(v, stage.time, clockOn) ? 14 * iconScale * view.scale : 0)
+              const centerX = dp.x * mapW * view.scale
+              const centerY = dp.y * mapH * view.scale
+              const iconHalf = (s / 2) * view.scale
               return {
                 id: v.id,
-                left, top, right, bottom,
-                priority: hoverVehicleId === v.id ? 0 : selected ? 1 : plan.claims[v.id] ? 2 : !vehicleReady(v, stage.time, clockOn) ? 3 : 4,
+                left: Math.min(labelLeft, centerX - iconHalf),
+                top: Math.min(labelTop, centerY - iconHalf),
+                right: Math.max(labelRight, centerX + iconHalf),
+                bottom: Math.max(labelBottom, centerY + iconHalf),
+                priority: hoverVehicleId === v.id ? 0 : selected ? 1 : 2,
               }
             }).filter(Boolean) as { id: string; left: number; top: number; right: number; bottom: number; priority: number }[]
             labelCandidates.sort((a, b) => a.priority - b.priority)
