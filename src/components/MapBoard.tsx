@@ -1889,14 +1889,15 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             const acceptedLabels: typeof labelCandidates = []
             const labelVisible = new Set<string>()
             for (const candidate of labelCandidates) {
-              const overlaps = acceptedLabels.some((other) =>
+              const overlaps = (other: typeof candidate) =>
                 candidate.left < other.right && candidate.right > other.left
-                && candidate.top < other.bottom && candidate.bottom > other.top,
+                && candidate.top < other.bottom && candidate.bottom > other.top
+              const sameOrderCollision = labelCandidates.some((other) =>
+                other !== candidate && other.priority === candidate.priority && overlaps(other),
               )
-              if (!overlaps) {
-                acceptedLabels.push(candidate)
-                labelVisible.add(candidate.id)
-              }
+              if (sameOrderCollision || acceptedLabels.some(overlaps)) continue
+              acceptedLabels.push(candidate)
+              labelVisible.add(candidate.id)
             }
             return visibleVehicles.map((v) => {
             const pos = vehiclePosition(v)
