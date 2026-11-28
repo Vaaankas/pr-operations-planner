@@ -957,7 +957,7 @@ VEHICLE_ICONS = {
     "attack_heli": VEHICLE_ICON_DIR + "mini_ahe_heavy.tga",
     "jet": VEHICLE_ICON_DIR + "mini_jet_asf.tga",
     "bomber": VEHICLE_ICON_DIR + "mini_jet_figherbomber.tga",
-    "boat": "hud/texture/ingame/vehicles/icons/hud/vehicleicons/rib.tga",
+    "boat": VEHICLE_ICON_DIR + "mini_shp_light.tga",
     "carrier": VEHICLE_ICON_DIR + "mini_shp_ssac.tga",
     "other": VEHICLE_ICON_DIR + "mini_misc_prbot.tga",
 }
@@ -1081,12 +1081,9 @@ def extract_assets() -> dict:
                 continue
             out = ICONS_DIR / "vehicles" / f"{category}.webp"
             icon = Image.open(io.BytesIO(z.read(name))).convert("RGBA")
-            if category == "boat":
-                _save_asset(icon, out, key_black=False, trim=True)
-            else:
-                if icon.size != (32, 32):
-                    icon = icon.resize((32, 32), Image.NEAREST)
-                _save_asset(icon, out, key_black=False, trim=False)
+            if icon.size != (32, 32):
+                icon = icon.resize((32, 32), Image.NEAREST)
+            _save_asset(icon, out, key_black=False, trim=False)
             manifest["vehicles"][category] = f"icons/vehicles/{out.name}"
 
         commander_name = "hud/texture/ingame/player/icons/minimap/mini_commander2.dds"
