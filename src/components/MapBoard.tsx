@@ -1619,6 +1619,11 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         onMouseDown={onStageDown}
         onMouseMove={(e) => onStageMove(e)}
         onMouseUp={onStageUp}
+        onClick={(e) => {
+          if (preview || ui.tool !== 'select') return
+          if (e.target !== stageRef.current) return
+          useUI.getState().setSelected(null, null)
+        }}
         onMouseLeave={() => {
           erasing.current = false
           stopPanning()
