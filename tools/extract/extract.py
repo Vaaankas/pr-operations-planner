@@ -1191,6 +1191,55 @@ def _save_asset(im: Image.Image, path: Path, size: int = 64, color_key: bool = T
     im.save(path, "WEBP", lossless=True, quality=100)
 
 
+MARKER_ALIASES = {
+    "friendly_chevron": "hud/texture/ingame/minimap/objectives/icon_squad1.tga",
+    "friendly_mortarstrike": "hud/texture/ingame/minimap/icons/icon_artillery.tga",
+    "friendly_demolish": "hud/texture/ingame/minimap/objectives/icon_demolish.tga",
+    "friendly_recon": "hud/texture/ingame/minimap/objectives/icon_recon.tga",
+    "friendly_sniper": "hud/texture/ingame/minimap/objectives/icon_sniper.tga",
+    "friendly_medic": "hud/texture/ingame/minimap/icons/icon_medic.tga",
+    "friendly_reinforcements": "hud/texture/ingame/minimap/icons/icon_reinforcements.tga",
+    "friendly_repaircrate": "hud/texture/ingame/minimap/icons/icon_repaircrate.tga",
+    "friendly_buildfob": "hud/texture/ingame/minimap/objectives/icon_buildfob.tga",
+    "friendly_minefield": "hud/texture/ingame/minimap/objectives/icon_buildminefield.tga",
+    "friendly_mortarplacement": "hud/texture/ingame/minimap/objectives/icon_buildmortar.tga",
+    "friendly_antiairmissile": "hud/texture/ingame/minimap/spotted/icon_antiairmissilealliedspotted.tga",
+    "friendly_atgm": "hud/texture/ingame/minimap/spotted/icon_atgmalliedspotted.tga",
+    "friendly_hmg": "hud/texture/ingame/minimap/spotted/icon_hmgalliedspotted.tga",
+    "friendly_mortar": "hud/texture/ingame/minimap/spotted/icon_mortaralliedspotted.tga",
+    "friendly_supply": "hud/texture/ingame/minimap/icons/icon_supply.tga",
+    "friendly_forwardoutpost": "hud/texture/ingame/communication/rose/icons/spotted/forwardoutpost.tga",
+    "friendly_repairdepot": "hud/texture/ingame/minimap/icons/repairdepot.tga",
+    "friendly_uav": "hud/texture/ingame/minimap/icons/icon_uav.tga",
+    "spotted_enemyforces": "hud/texture/ingame/minimap/spotted/icon_enemyforcesspotted.tga",
+    "spotted_heavyat": "hud/texture/ingame/minimap/spotted/icon_heavyatspotted.tga",
+    "spotted_sniper": "hud/texture/ingame/minimap/spotted/icon_sniperspotted.tga",
+    "spotted_spotter": "hud/texture/ingame/minimap/spotted/icon_spotterspotted.tga",
+    "spotted_saboteur": "hud/texture/ingame/minimap/spotted/icon_saboteurspotted.tga",
+    "spotted_aav": "hud/texture/ingame/minimap/spotted/icon_aavspotted.tga",
+    "spotted_apc": "hud/texture/ingame/minimap/spotted/icon_apcspotted.tga",
+    "spotted_atgmvehicle": "hud/texture/ingame/minimap/spotted/icon_atgmvehiclespotted.tga",
+    "spotted_ifv": "hud/texture/ingame/minimap/spotted/icon_ifvspotted.tga",
+    "spotted_jeep": "hud/texture/ingame/minimap/spotted/icon_jeepspotted.tga",
+    "spotted_tank": "hud/texture/ingame/minimap/spotted/icon_tankspotted.tga",
+    "spotted_truck": "hud/texture/ingame/minimap/spotted/icon_truckspotted.tga",
+    "spotted_firebase": "hud/texture/ingame/minimap/spotted/icon_firebasespotted.tga",
+    "spotted_bunker": "hud/texture/ingame/minimap/spotted/icon_bunkerspotted.tga",
+    "spotted_rally": "hud/texture/ingame/minimap/spotted/icon_rallyspotted.tga",
+    "spotted_heavyaa": "hud/texture/ingame/minimap/spotted/icon_heavyaaspotted.tga",
+    "spotted_antiairmissile": "hud/texture/ingame/minimap/spotted/icon_antiairmissilespotted.tga",
+    "spotted_hmg": "hud/texture/ingame/minimap/spotted/icon_hmgspotted.tga",
+    "spotted_atgm": "hud/texture/ingame/minimap/spotted/icon_atgmspotted.tga",
+    "spotted_mortar": "hud/texture/ingame/minimap/spotted/icon_mortarspotted.tga",
+    "spotted_objective": "hud/texture/ingame/minimap/spotted/icon_objectivespotted.tga",
+    "spotted_mine": "hud/texture/ingame/communication/rose/icons/spotted/mines.tga",
+    "spotted_razorwire": "hud/texture/ingame/minimap/spotted/icon_razorwirespotted.tga",
+    "spotted_bridge": "hud/texture/ingame/minimap/spotted/icon_bridgespotted.tga",
+    "spotted_destroyedbridge": "hud/texture/ingame/minimap/spotted/icon_destroyedbridgespotted.tga",
+    "spotted_supply": "hud/texture/ingame/minimap/spotted/icon_supplyspotted.tga",
+}
+
+
 def extract_assets() -> dict:
     """Copy PR's HUD flags and minimap glyphs into the static dataset."""
     archive = PR_ROOT / "content" / "menu_client.zip"
@@ -1333,6 +1382,13 @@ def extract_assets() -> dict:
             _save_asset(Image.open(io.BytesIO(z.read(name))), out)
             manifest["markers"][category] = f"icons/markers/{out.name}"
 
+        for key, name in MARKER_ALIASES.items():
+            if name not in names:
+                continue
+            out = ICONS_DIR / "markers" / f"{key}.webp"
+            _save_asset(Image.open(io.BytesIO(z.read(name))), out)
+            manifest["markers"][key] = f"icons/markers/{out.name}"
+
         orders_name = "nametag/commanderorders.dds"
         manifest["orders"] = {}
         if orders_name in names:
@@ -1348,6 +1404,14 @@ def extract_assets() -> dict:
                 _save_asset(frame, out)
                 manifest["orders"][key] = f"icons/orders/{out.name}"
 
+    existing_assets = OUT_DIR / "assets.json"
+    if existing_assets.exists():
+        try:
+            previous = json.loads(existing_assets.read_text(encoding="utf-8"))
+            for key, path in previous.get("markers", {}).items():
+                manifest["markers"].setdefault(key, path)
+        except (ValueError, TypeError):
+            pass
     (OUT_DIR / "assets.json").write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf-8")
     return manifest
 
