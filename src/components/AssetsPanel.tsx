@@ -101,7 +101,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                 const squadId = plan.claims[v.id] ?? ''
                 const color = vehicleColor(v, plan, plan.roster.squads.map((s) => ({ id: s.id, color: s.color })))
                 const isRally = v.template.startsWith('rallypoint_')
-                const rallyTime = isRally ? (v.ttl && v.ttl < 99999 ? formatTime(v.ttl) : 'No expiry') : ''
+                const rallyTime = isRally ? (v.ttl && v.ttl < 99999 ? `Expires after ${formatTime(v.ttl)}` : 'Never expires') : ''
                 return (
                   <Fragment key={v.id}>
                     {(index === 0 || (support && !previousSupport)) && (
