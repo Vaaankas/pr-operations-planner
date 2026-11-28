@@ -164,6 +164,21 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const panMoved = useRef(false)
   const panMiddle = useRef(false)
   const [panning, setPanning] = useState(false)
+  const stopPanning = useCallback(() => {
+    if (!panStart.current) return
+    panStart.current = null
+    panMoved.current = false
+    panMiddle.current = false
+    setPanning(false)
+  }, [])
+  useEffect(() => {
+    window.addEventListener('pointerup', stopPanning)
+    window.addEventListener('blur', stopPanning)
+    return () => {
+      window.removeEventListener('pointerup', stopPanning)
+      window.removeEventListener('blur', stopPanning)
+    }
+  }, [stopPanning])
   const [polygon, setPolygon] = useState<Point[]>([])
   const polygonRef = useRef<Point[]>([])
   const pendingText = useRef<Point | null>(null)
@@ -1604,7 +1619,10 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         onMouseDown={onStageDown}
         onMouseMove={(e) => onStageMove(e)}
         onMouseUp={onStageUp}
-        onMouseLeave={() => { erasing.current = false }}
+        onMouseLeave={() => {
+          erasing.current = false
+          stopPanning()
+        }}
         onContextMenu={(e) => {
           e.evt.preventDefault()
           cancelDrawing()
