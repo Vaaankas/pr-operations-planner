@@ -1382,8 +1382,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           stroke={ui.color}
           fill={ui.color}
           strokeWidth={sw}
-          pointerLength={ui.tool === 'arrow' ? ui.width * 3 : 0}
-          pointerWidth={ui.tool === 'arrow' ? ui.width * 2.5 : 0}
+          pointerLength={ui.tool === 'arrow' ? ui.width * 5 : 0}
+          pointerWidth={ui.tool === 'arrow' ? ui.width * 4.4 : 0}
           pointerAtBeginning={ui.tool === 'arrow' && ui.arrowBoth}
           dash={ui.dash ? [sw * 3, sw * 2] : undefined}
           opacity={0.85}
@@ -1431,8 +1431,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           stroke={ui.color}
           fill={ui.color}
           strokeWidth={sw}
-          pointerLength={ui.tool === 'arrow' ? ui.width * 3 : 0}
-          pointerWidth={ui.tool === 'arrow' ? ui.width * 2.5 : 0}
+          pointerLength={ui.tool === 'arrow' ? ui.width * 5 : 0}
+          pointerWidth={ui.tool === 'arrow' ? ui.width * 4.4 : 0}
           pointerAtBeginning={ui.tool === 'arrow' && ui.arrowBoth}
           dash={ui.dash ? [sw * 3, sw * 2] : undefined}
           opacity={0.85}
