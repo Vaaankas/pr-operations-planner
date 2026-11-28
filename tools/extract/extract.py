@@ -874,8 +874,7 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         at_start = not tpl.get("atStart", False)
         base_label = (
             TEMPLATE_LABEL_OVERRIDES.get(obj.lower())
-            or kit_label(obj) if cat == "kit"
-            else (vehicle_names.get(obj.lower()) or prettify_template(obj))
+            or (kit_label(obj) if cat == "kit" else (vehicle_names.get(obj.lower()) or prettify_template(obj)))
         )
         variant_token = "" if cat == "kit" else vehicle_variant_token(obj)
         variant = VEHICLE_VARIANTS.get(variant_token, "")
