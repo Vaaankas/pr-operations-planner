@@ -65,6 +65,7 @@ export interface VehicleSpawn {
   z: number
   rotation: number
   atStart: boolean
+  static?: boolean
   respawn: number | null
   cp: number | null
 }

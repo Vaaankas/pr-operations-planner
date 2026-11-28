@@ -499,6 +499,8 @@ def parse_gpo(text: str) -> dict:
             mm = re.match(r"ObjectTemplate\.team\s+(\d+)", s)
             if mm:
                 spawners[current]["team"] = int(mm.group(1))
+            if re.match(r"ObjectTemplate\.hasMobilePhysics\s+0", s):
+                spawners[current]["static"] = True
             mm = re.match(r"ObjectTemplate\.spawnDelayAtStart\s+(\d+)", s)
             if mm:
                 spawners[current]["atStart"] = int(mm.group(1)) == 1
@@ -878,6 +880,7 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
             "z": round(inst["pos"][2], 2),
             "rotation": round((inst["rot"] or (0, 0, 0))[0], 2),
             "atStart": bool(at_start),
+            "static": bool(tpl.get("static", False)),
             "respawn": tpl.get("minDelay"),
             "cp": inst["cp"],
         })

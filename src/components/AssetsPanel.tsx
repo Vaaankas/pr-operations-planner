@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Eye, EyeOff, RotateCcw, Search } from 'lucide-react'
 import type { LayerData, Plan, Stage } from '../types'
 import { usePlanner, useUI } from '../store'
-import { dataUrl, formatRespawn, isHiddenVehicle, isVehicleHiddenByBounds } from '../lib/utils'
+import { dataUrl, formatRespawn, isHiddenVehicle, isStaticAssetVehicle, isVehicleHiddenByBounds } from '../lib/utils'
 import { vehicleColor } from '../lib/render'
 import { factionFlag, useAssets, vehicleIconPath } from '../lib/assets'
 import { GameIcon } from '../lib/gameIcons'
@@ -37,7 +37,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
       .filter((v) => !isHiddenVehicle(v.template))
       .filter((v) => !isVehicleHiddenByBounds(v, layer.world))
       .filter((v) => (ui.startingOnly ? v.atStart : true))
-      .filter((v) => (ui.showAssets ? true : !['asset', 'crate', 'emplacement'].includes(v.category)))
+      .filter((v) => (ui.showAssets ? true : !isStaticAssetVehicle(v)))
       .filter((v) => !q || `${v.label} ${v.template} ${v.category}`.toLowerCase().includes(q))
       .sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category))
   }, [layer.vehicles, query, ui.startingOnly, ui.showAssets, plan.side])

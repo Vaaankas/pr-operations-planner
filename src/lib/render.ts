@@ -1,5 +1,5 @@
 import type { AssetManifest, ControlPoint, DrawElement, LayerData, MapMeta, Plan, Stage, StageFrame, VehicleSpawn } from '../types'
-import { affiliationColor, dataUrl, formatTime, isHiddenVehicle, isVehicleHiddenByBounds, vehicleDelayRemaining, vehicleReady } from './utils'
+import { affiliationColor, dataUrl, formatTime, isHiddenVehicle, isStaticAssetVehicle, isVehicleHiddenByBounds, vehicleDelayRemaining, vehicleReady } from './utils'
 import { layerDisplayName } from './layerLabels'
 import { iconImage, glyphFor } from '../icons'
 import { cpFlag, vehicleIconPath } from './assets'
@@ -466,7 +466,7 @@ export async function renderStageCanvas(
       if (v.team === null) {
         if (!opts.showAssets) continue
       } else if (v.team !== plan.side && !opts.showEnemy) continue
-      if (['asset', 'crate', 'emplacement'].includes(v.category) && !opts.showAssets) continue
+      if (isStaticAssetVehicle(v) && !opts.showAssets) continue
       const move = stage.moves[v.id]
       const pos = move ?? basePos(v)
       const p = worldToDisplayNorm(pos.x, pos.z, layer.world)
