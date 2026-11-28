@@ -321,16 +321,6 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     return { x: (p.x - view.x) / view.scale, y: (p.y - view.y) / view.scale }
   }, [view])
 
-  const clampView = useCallback((candidate: { scale: number; x: number; y: number }) => {
-    const width = mapW * candidate.scale
-    const height = mapH * candidate.scale
-    return {
-      scale: candidate.scale,
-      x: width >= box.w ? clamp(candidate.x, box.w - width, 0) : (box.w - width) / 2,
-      y: height >= box.h ? clamp(candidate.y, box.h - height, 0) : (box.h - height) / 2,
-    }
-  }, [box.w, box.h, mapW, mapH])
-
   // Screen-normalized pointer -> world-normalized plan coordinate.
   const toNorm = useCallback((p: { x: number; y: number }): Point => unmirrorNorm({ x: p.x / mapW, y: p.y / mapH }), [mapW, mapH])
   const normToScreen = useCallback((p: Point): Point => {
@@ -614,7 +604,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         panMoved.current = true
         setPanning(true)
       }
-      setView((v) => clampView({
+      setView((v) => ({
         ...v,
         x: p.x - panStart.current!.wx * v.scale,
         y: p.y - panStart.current!.wy * v.scale,
