@@ -323,6 +323,7 @@ export interface UIState {
   hoveredCpId: number | null
   hoveredCpSource: 'map' | 'routes' | null
   hoveredVehicleId: string | null
+  hoveredVehicleSource: 'map' | 'assets' | null
   markerIcon: string
   enemyMarkerIcon: string
   unitKind: string

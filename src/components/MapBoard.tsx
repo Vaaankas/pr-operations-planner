@@ -1927,7 +1927,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const prefixX = nameX - prefixWidth - 2 * iconScale * VEHICLE_TEXT_SCALE * iconSize
               const ready = vehicleReady(v, stage.time, clockOn)
               const delayRemaining = vehicleDelayRemaining(v, stage.time, clockOn)
-              const labelColor = selected || hoverVehicleId === v.id ? (ready ? '#fbbf24' : '#94a3b8') : vehicleColor(v, plan, squadColors)
+              const labelColor = selected || (ui.hoveredVehicleSource === 'assets' && hoverVehicleId === v.id) ? (ready ? '#fbbf24' : '#94a3b8') : vehicleColor(v, plan, squadColors)
               const node = (
                 <Group key={`vehicle-label-${v.id}`} listening={false}>
                   {!ready && (
@@ -2036,7 +2036,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               <Group
                 key={v.id}
                 onMouseEnter={() => {
-                  ui.setHoveredVehicle(v.id)
+                  ui.setHoveredVehicle(v.id, 'map')
                   const pointer = stageRef.current?.getPointerPosition()
                   if (pointer) setHoverCrew({ id: v.id, x: pointer.x, y: pointer.y })
                 }}
@@ -2045,7 +2045,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   if (pointer) setHoverCrew({ id: v.id, x: pointer.x, y: pointer.y })
                 }}
                 onMouseLeave={() => {
-                  ui.setHoveredVehicle(null)
+                  ui.setHoveredVehicle(null, null)
                   setHoverCrew(null)
                 }}
                 onContextMenu={(e) => {
@@ -2165,7 +2165,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   <Circle radius={s * 0.5} fill="rgba(0,0,0,0.001)" />
                   {(() => {
                     const iconPath = vehicleIconPath(assets, v)
-                    const selectedColor = selected ? (ready ? '#fbbf24' : '#94a3b8') : color
+                    const selectedColor = selected || (ui.hoveredVehicleSource === 'assets' && hoverVehicleId === v.id) ? (ready ? '#fbbf24' : '#94a3b8') : color
                     if (!iconPath) {
                       return <IconGlyph icon={glyphFor('vehicle', v.category)} color={selectedColor} size={s} x={0} y={0} />
                     }

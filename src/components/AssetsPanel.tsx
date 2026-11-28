@@ -100,8 +100,8 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                   <div
                     key={v.id}
                     ref={selected ? selectedRowRef : undefined}
-                    onMouseEnter={() => ui.setHoveredVehicle(v.id)}
-                    onMouseLeave={() => ui.setHoveredVehicle(null)}
+                    onMouseEnter={() => ui.setHoveredVehicle(v.id, 'assets')}
+                    onMouseLeave={() => ui.setHoveredVehicle(null, null)}
                     onClick={() => {
                       if (ui.tool !== 'select') ui.setTool('select')
                       ui.setSelected(`veh_${v.id}`, 'vehicle')
