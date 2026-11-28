@@ -119,7 +119,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                       ui.setRightTab('assets')
                     }}
                     className={`group flex cursor-pointer items-center gap-1.5 rounded border px-1.5 py-1 ${selected ? 'border-amber-400 bg-amber-400/15 shadow-[0_0_0_1px_rgba(251,191,36,0.25)]' : hovered ? 'border-amber-400/50 bg-amber-400/10' : 'border-transparent hover:border-white/10 hover:bg-white/5'}`}
-                    title={v.rallyCount ? `Rally Point · ${v.rallyCount} spawns · ${rallyTime}` : v.template}
+                    title={v.rallyCount ? `Rally Point · ${rallyTime}` : v.template}
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-black/40" style={{ border: `1px solid ${color}66` }}>
                       <GameIcon path={vehicleIconPath(assets, v)} tint={color} size={isRally ? 14 : v.category === 'crate' ? 21 : 28} pixelated={false} />
@@ -145,7 +145,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                       </div>
                       {isRally && (
                         <div className="mt-0.5 font-mono text-[9px] text-slate-500">
-                          {v.rallyCount} spawns · {rallyTime}
+                          {rallyTime}
                         </div>
                       )}
                       {moved && (
