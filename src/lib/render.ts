@@ -1,5 +1,5 @@
 import type { AssetManifest, ControlPoint, DrawElement, LayerData, MapMeta, Plan, Stage, StageFrame, VehicleSpawn } from '../types'
-import { affiliationColor, dataUrl, formatTime, isHiddenVehicle, isStaticAssetVehicle, isVehicleHiddenByBounds, vehicleDelayRemaining, vehicleReady } from './utils'
+import { affiliationColor, dataUrl, formatTime, isDepotVehicle, isHiddenVehicle, isStaticAssetVehicle, isVehicleHiddenByBounds, vehicleDelayRemaining, vehicleReady } from './utils'
 import { layerDisplayName } from './layerLabels'
 import { iconImage, glyphFor } from '../icons'
 import { cpFlag, vehicleIconPath } from './assets'
@@ -23,6 +23,7 @@ export function normToWorld(p: { x: number; y: number }, world: number): { x: nu
 }
 
 export function vehicleColor(v: VehicleSpawn, plan: Plan, squads: { id: string; color: string }[]): string {
+  if (isDepotVehicle(v.template)) return '#94a3b8'
   if (v.team === null) return '#f8fafc'
   if (v.team !== plan.side) return '#ff0000'
   const claim = plan.claims[v.id]

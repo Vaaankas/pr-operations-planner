@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Eye, EyeOff, RotateCcw, Search } from 'lucide-react'
 import type { LayerData, Plan, Stage } from '../types'
 import { usePlanner, useUI } from '../store'
-import { dataUrl, formatRespawn, isHiddenVehicle, isStaticAssetVehicle, isVehicleHiddenByBounds } from '../lib/utils'
+import { dataUrl, formatRespawn, isDepotVehicle, isHiddenVehicle, isStaticAssetVehicle, isVehicleHiddenByBounds } from '../lib/utils'
 import { vehicleColor } from '../lib/render'
 import { factionFlag, useAssets, vehicleIconPath } from '../lib/assets'
 import { GameIcon } from '../lib/gameIcons'
@@ -35,6 +35,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
     const q = query.trim().toLowerCase()
     return layer.vehicles
       .filter((v) => !isHiddenVehicle(v.template))
+      .filter((v) => !isDepotVehicle(v.template))
       .filter((v) => !isVehicleHiddenByBounds(v, layer.world))
       .filter((v) => (ui.startingOnly ? v.atStart : true))
       .filter((v) => (ui.showAssets ? true : !isStaticAssetVehicle(v)))
