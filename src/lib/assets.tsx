@@ -29,6 +29,9 @@ export function vehicleIconPath(assets: AssetManifest, vehicle: VehicleSpawn): s
   if (/ammocache/i.test(vehicle.template)) {
     return assets.markers.cache
   }
+  if (vehicle.template.startsWith('rallypoint_')) {
+    return assets.markers.friendly_rallypoint
+  }
   return assets.vehicleTemplates?.[vehicle.template]
     ?? assets.vehicles[vehicle.icon]
     ?? assets.vehicles[vehicle.category]

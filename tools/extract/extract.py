@@ -276,6 +276,8 @@ def classify(template: str) -> str:
     t = template.lower()
     if t in DENY_TEMPLATES:
         return "other"
+    if t.startswith("rallypoint_"):
+        return "asset"
     if t in kit_templates():
         return "kit"
     if "civ_trk_" in t and "bomb" in t:
@@ -880,7 +882,8 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         # start for its spawn delay. Default (field absent) is on the pad.
         at_start = not tpl.get("atStart", False)
         base_label = (
-            TEMPLATE_LABEL_OVERRIDES.get(obj.lower())
+            "Rally Point" if obj.lower().startswith("rallypoint_")
+            else TEMPLATE_LABEL_OVERRIDES.get(obj.lower())
             or (kit_label(obj) if cat == "kit" else (vehicle_names.get(obj.lower()) or prettify_template(obj)))
         )
         variant_token = "" if cat == "kit" else vehicle_variant_token(obj)
