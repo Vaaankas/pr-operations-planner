@@ -274,7 +274,7 @@ export function PreviewBoard({ map, layer, plan, stage }: Props) {
   const pageName = page === 0 ? 'Roster' : stages[page - 1]?.name ?? stage.name
   const pageSub = page === 0
     ? `0 / ${stages.length}`
-    : `${page} / ${stages.length} · ${stageTimeLabel(stages[page - 1] ?? stage)}`
+    : `${page} / ${stages.length}${stageTimeLabel(stages[page - 1] ?? stage) ? ` · ${stageTimeLabel(stages[page - 1] ?? stage)}` : ''}`
 
   return (
     <div

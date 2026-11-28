@@ -20,13 +20,13 @@ export function isVehicleHiddenByBounds(
   return !isVehicleInBounds(vehicle, world) && !AIRBORNE_CATEGORIES.has(vehicle.category)
 }
 
-export function vehicleDelayRemaining(v: VehicleSpawn, stageTime: number): number {
-  if (v.atStart) return 0
+export function vehicleDelayRemaining(v: VehicleSpawn, stageTime: number, clockEnabled = true): number {
+  if (!clockEnabled || v.atStart) return 0
   return Math.max(0, (v.respawn ?? 0) - stageTime)
 }
 
-export function vehicleReady(v: VehicleSpawn, stageTime: number): boolean {
-  return v.atStart || vehicleDelayRemaining(v, stageTime) === 0
+export function vehicleReady(v: VehicleSpawn, stageTime: number, clockEnabled = true): boolean {
+  return !clockEnabled || v.atStart || vehicleDelayRemaining(v, stageTime, clockEnabled) === 0
 }
 
 export const SQUAD_COLORS = [
@@ -58,7 +58,7 @@ export function formatTime(sec: number): string {
 }
 
 export function stageTimeLabel(stage: Pick<Stage, 'time' | 'timeEnabled'>): string {
-  return stage.timeEnabled === false ? '--:--' : formatTime(stage.time)
+  return stage.timeEnabled === false ? '' : formatTime(stage.time)
 }
 
 export function parseTime(value: string): number {

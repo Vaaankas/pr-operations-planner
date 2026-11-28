@@ -167,6 +167,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const mapW = map.images?.width ?? 2048
   const mapH = map.images?.height ?? 2048
   const stageFrame = stage.frame ?? { x: 0, y: 0, size: 1 }
+  const clockOn = stage.timeEnabled !== false
   const frameView = (frame: StageFrame) => {
     const size = clamp(frame.size, 0.03, 1)
     const scale = Math.min(box.w / (mapW * size), box.h / (mapH * size))
@@ -1847,8 +1848,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             const turns = stage.turns?.[v.id] ?? []
             const base = baseVehiclePos(v)
             const drag = dragVehicle?.id === v.id ? dragVehicle : null
-            const ready = vehicleReady(v, stage.time)
-            const delayRemaining = vehicleDelayRemaining(v, stage.time)
+            const ready = vehicleReady(v, stage.time, clockOn)
+            const delayRemaining = vehicleDelayRemaining(v, stage.time, clockOn)
             const endpoint = drag ? { x: drag.x, z: drag.z } : move
             const routeTurns = turns.map((turn, index) =>
               dragTurn?.vehicleId === v.id && dragTurn.index === index
@@ -2204,7 +2205,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           : 0
         const rad = (angle * Math.PI) / 180
         const handleRadius = 42
-        const locked = !vehicleReady(selectedVehicle, stage.time)
+        const locked = !vehicleReady(selectedVehicle, stage.time, clockOn)
         return (
           <div className="pointer-events-none absolute z-10" style={{ left: screen.x, top: screen.y }}>
             <div className={`absolute h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed ${locked ? 'border-slate-400/80' : 'border-amber-400/80'}`} />
@@ -2213,7 +2214,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 <Lock className="h-2.5 w-2.5 text-slate-300" />
               </span>
             )}
-            {vehicleReady(selectedVehicle, stage.time) && (
+            {vehicleReady(selectedVehicle, stage.time, clockOn) && (
             <button
               title="Drag to rotate asset"
               onPointerDown={(e) => {
@@ -2453,7 +2454,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         const popupVehicleId = hoverCrew?.id ?? selectedVehicle?.id
         const vehicle = popupVehicleId ? layer.vehicles.find((item) => item.id === popupVehicleId) : undefined
         if (!vehicle) return null
-        const delayed = !vehicleReady(vehicle, stage.time)
+        const delayed = !vehicleReady(vehicle, stage.time, clockOn)
         const crew = plan.vehicleCrew?.[vehicle.id] ?? []
         const allMembers = [
           ...(plan.roster.commander ? [plan.roster.commander] : []),

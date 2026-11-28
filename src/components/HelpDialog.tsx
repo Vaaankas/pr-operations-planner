@@ -56,7 +56,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
               Asset glyphs are the in-game vehicle silhouettes, tinted by team or claiming squad. Flags use the in-game capture-point flag sprites and real capture radii.
               Attack lanes follow the layer's AASv4 SupplyGroupId order; parallel flags connect by dashed spokes. Toggle any combination of routes and flags.
               The amber frame on the map sets the export crop; drag its edges or handles, or reset it with the crop button in the Stage panel.
-              Delayed spawns are dimmed with their timer. Vehicle trails start at the previous stage's position and use the vehicle's colour.
+              Delayed spawns are dimmed with their timer only when a mission clock is set. Vehicle trails start at the previous stage's position and use the vehicle's colour.
               Player status cycles blank → green ✓ (confirmed) → amber ? (uncertain).
             </p>
           </section>
@@ -64,7 +64,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
           <section>
             <h3 className="mb-1 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400/90"><Clock className="h-3 w-3" /> Stages</h3>
             <p className="text-slate-400">
-              Drag stage cards in the timeline to set briefing order. Mission clocks are optional; untimed stages show --:-- and omit the clock from exports.
+              Drag stage cards in the timeline to set briefing order. Mission clocks are optional; untimed stages omit the clock from the timeline and exports.
               Notes become the left column of the exported stage slide and the speaker notes of the PPTX.
             </p>
           </section>

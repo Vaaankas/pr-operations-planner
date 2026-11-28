@@ -497,7 +497,8 @@ export async function renderStageCanvas(
       ctx.rotate((vehicleSpriteRotation(pos.rotation) * Math.PI) / 180)
       if (img.complete) ctx.drawImage(img, -s / 2, -s / 2, s, s)
       ctx.restore()
-      const ready = vehicleReady(v, stage.time)
+      const clockOn = stage.timeEnabled !== false
+      const ready = vehicleReady(v, stage.time, clockOn)
       const squadId = plan.claims[v.id]
       const squadIndex = plan.roster.squads.findIndex((sq) => sq.id === squadId)
       const showVehicleName = squadId === 'commander' || squadIndex >= 0 || (opts.showLabels && (opts.frame?.size ?? 1) < 0.8)
@@ -507,7 +508,7 @@ export async function renderStageCanvas(
         ctx.font = `600 ${exportPx(size, 10, ds)}px "Inter", "Segoe UI", sans-serif`
         ctx.textAlign = 'center'
         ctx.textBaseline = 'top'
-        ctx.fillText(formatTime(vehicleDelayRemaining(v, stage.time)), x, y + s * 0.62 + exportPx(size, 11, ds))
+        ctx.fillText(formatTime(vehicleDelayRemaining(v, stage.time, clockOn)), x, y + s * 0.62 + exportPx(size, 11, ds))
         ctx.restore()
       }
       if (showVehicleName) {

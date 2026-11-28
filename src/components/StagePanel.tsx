@@ -107,14 +107,14 @@ export function StagePanel({ layer, plan, stage }: Props) {
             </button>
           </label>
           <input
-            value={timeEnabled ? time : '--:--'}
+            value={timeEnabled ? time : ''}
             onChange={(e) => setTime(e.target.value)}
             onBlur={() => timeEnabled && planner.updateStage(stage.id, { time: parseTime(time) })}
             onKeyDown={(e) => {
               if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
             }}
             disabled={!timeEnabled}
-            placeholder="00:00"
+            placeholder={timeEnabled ? '00:00' : ''}
             className="w-28 rounded border border-white/10 bg-black/30 px-2 py-1.5 font-mono text-[13px] text-slate-100 outline-none focus:border-amber-400/50 disabled:cursor-not-allowed disabled:text-slate-600"
           />
           <span className="ml-2 text-[10px] text-slate-600">{timeEnabled ? 'mm:ss from round start' : 'Optional — omitted from exports'}</span>
