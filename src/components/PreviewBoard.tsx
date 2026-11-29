@@ -126,14 +126,19 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
         {enemy && <span className="text-slate-300">{enemy.name}</span>}
       </div>
       {conditions.length > 0 && (
-        <div className="absolute left-[4%] top-[47%] flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400">
+        <div className="absolute left-[4%] top-[47%] flex flex-col gap-[2px] font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400">
           <span className="text-[9px] font-bold text-amber-400">SPECIAL CONDITIONS</span>
-          <span className="text-slate-300">
-            {conditions.map((condition) => condition === 'NIGHT' ? 'NIGHT - reduced visibility' : condition).join(' / ')}
-          </span>
+          {conditions.map((condition) => (
+            <span key={condition} className="text-slate-300">
+              {condition === 'NIGHT' ? 'NIGHT - reduced visibility' : condition}
+            </span>
+          ))}
         </div>
       )}
-      <div className="absolute left-[4%] top-[53%] flex items-center gap-5 font-mono text-slate-400">
+      <div
+        className="absolute left-[4%] flex items-center gap-5 font-mono text-slate-400"
+        style={{ top: conditions.length > 0 ? `${55 + (conditions.length - 1) * 4}%` : '53%' }}
+      >
         <span><span className="text-amber-400" style={{ fontSize: 'clamp(13px, 1.2vw, 16px)' }}>{players}</span> <span className="text-[10px] uppercase tracking-wider">players</span></span>
         <span><span className="text-amber-400" style={{ fontSize: 'clamp(13px, 1.2vw, 16px)' }}>{plan.roster.squads.length}</span> <span className="text-[10px] uppercase tracking-wider">squads</span></span>
         <span><span className="text-amber-400" style={{ fontSize: 'clamp(13px, 1.2vw, 16px)' }}>{plan.stages.length}</span> <span className="text-[10px] uppercase tracking-wider">stages</span></span>
