@@ -1805,7 +1805,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   const maxY = Math.max(...points.map((point) => point.y))
                   // A full-map boundary area is the outer playable bounds, not a
                   // restriction. Adding it after the base rect would invert the fill.
-                  if (minX <= 0.001 && maxX >= 0.999 && minY <= 0.001 && maxY >= 0.999) continue
+                  if ((layer.restrictedAreas ?? []).length > 1
+                    && area.points.length === 4
+                    && minX <= 0.001 && maxX >= 0.999 && minY <= 0.001 && maxY >= 0.999) continue
                   points.forEach((point, index) => {
                     if (index === 0) ctx.moveTo(point.x * mapW, point.y * mapH)
                     else ctx.lineTo(point.x * mapW, point.y * mapH)
