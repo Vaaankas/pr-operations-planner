@@ -3221,7 +3221,6 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 && other.team === vehicle.team,
               )
               const travel = paradropTravelSeconds(vehicle.paradropDistance)
-              const waveSize = waves.length
               const waveCount = Math.max(1, ...waves.map((other) => other.paradropMax ?? 1))
               return (
                 <>
@@ -3229,7 +3228,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     Travel time: {travel == null ? 'unknown' : formatTime(travel)}
                   </div>
                   <div className="mt-0.5 text-[9px] text-slate-500">
-                    {waveSize} spawn points per wave · {waveCount} waves
+                    {waveCount} wave{waveCount === 1 ? '' : 's'}
                   </div>
                 </>
               )
