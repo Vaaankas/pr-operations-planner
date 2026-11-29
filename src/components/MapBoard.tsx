@@ -519,6 +519,11 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     const state = useUI.getState()
     const tool = state.tool
     if (tool === 'select' && e.evt.shiftKey && e.evt.button === 0) {
+      // Shift-drag on an already-selected vehicle is a route drag, not a
+      // marquee. Let the vehicle's native drag establish the route from its
+      // move-start position.
+      const selectedHit = vehicleAt(e.evt.clientX, e.evt.clientY)
+      if (selectedHit && state.selectedIds.includes(`veh_${selectedHit.id}`)) return
       const p = st.getPointerPosition()
       if (!p) return
       const box = { x1: p.x, y1: p.y, x2: p.x, y2: p.y }
@@ -2266,6 +2271,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     if (ui.tool === 'erase') {
                       e.cancelBubble = true
                       planner.clearVehicleMove(v.id)
+                    } else if (e.evt.shiftKey && selected) {
+                      e.cancelBubble = true
+                      ui.setPrimarySelected(nodeId, 'vehicle')
                     }
                   }}
                   onDragStart={() => {
