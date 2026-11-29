@@ -2053,6 +2053,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         <Layer imageSmoothingEnabled={false}>
           {(() => {
             const visibleVehicles = layer.vehicles.filter(vehicleVisible).slice().sort((a, b) => {
+              const activeA = ui.selectedIds.includes(`veh_${a.id}`) || hoverVehicleId === a.id ? 1 : 0
+              const activeB = ui.selectedIds.includes(`veh_${b.id}`) || hoverVehicleId === b.id ? 1 : 0
+              if (activeA !== activeB) return activeA - activeB
               const pa = dragVehicle?.id === a.id ? dragVehicle : vehiclePosition(a)
               const pb = dragVehicle?.id === b.id ? dragVehicle : vehiclePosition(b)
               const da = worldToDisplayNorm(pa.x, pa.z, layer.world)
