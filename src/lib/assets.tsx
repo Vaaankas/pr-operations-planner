@@ -26,6 +26,9 @@ export function vehicleIconPath(assets: AssetManifest, vehicle: VehicleSpawn): s
   if (vehicle.template.toLowerCase() === 'igla_djigit') {
     return assets.vehicleTemplates?.igla_djigit ?? 'icons/vehicles/template_mini_stw_aa_light.webp'
   }
+  if (vehicle.neutralCrate) {
+    return assets.vehicles.crate
+  }
   if (/supply_crate/i.test(vehicle.template)) {
     return assets.markers.supply
   }

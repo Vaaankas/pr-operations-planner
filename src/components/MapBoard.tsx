@@ -3050,7 +3050,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             )}
             {vehicle.neutralCrate && (
               <div className="mt-1 text-[9px] text-slate-500">
-                Neutral supply crate. Becomes the owning faction&apos;s crate when the flag is captured.
+                Nothing is present at the neutral flag. After a side captures the flag, that side&apos;s supply crate spawns.
               </div>
             )}
             {rallyExpiry && (
