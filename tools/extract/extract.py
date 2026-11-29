@@ -903,7 +903,7 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         neutral_crate = False
         if unresolved_neutral and all(classify(value) == "crate" for value in variants.values()):
             neutral_crate = True
-            targets.append(("fixed_supply_crate", 0, None))
+            targets.append(("fixed_supply_crate", None, None))
         elif unresolved_neutral:
             for target_team, target_obj in variants.items():
                 targets.append((target_obj, target_team, target_team))
