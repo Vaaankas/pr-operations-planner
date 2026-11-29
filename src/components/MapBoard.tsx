@@ -2223,7 +2223,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 >
                   {v.template.startsWith('paradrop') && v.paradropDistance ? (
                     <Arrow
-                      points={[0, 0, 0, -(v.paradropDistance / layer.world) * mapH * view.scale]}
+                      points={[0, 0, 0, -(v.paradropDistance / layer.world) * mapH]}
                       rotation={vehicleSpriteRotation(pos.rotation)}
                       stroke={color}
                       fill={color}
