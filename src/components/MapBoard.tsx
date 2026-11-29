@@ -950,8 +950,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         const x = start.x - multi.pivotX
         const z = start.z - multi.pivotZ
         planner.moveVehicle(start.id, {
-          x: multi.pivotX + x * cos - z * sin,
-          z: multi.pivotZ + x * sin + z * cos,
+          x: multi.pivotX + x * cos + z * sin,
+          z: multi.pivotZ - x * sin + z * cos,
           rotation: (start.rotation + delta + 720) % 360,
         })
       }
