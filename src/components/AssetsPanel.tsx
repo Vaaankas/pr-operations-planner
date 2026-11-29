@@ -116,12 +116,13 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                     onMouseLeave={() => ui.setHoveredVehicle(null, null)}
                     onClick={(e) => {
                       if (ui.tool !== 'select') ui.setTool('select')
-                      if (e.ctrlKey || e.metaKey) ui.toggleSelected(`veh_${v.id}`, 'vehicle')
+                      if (e.altKey && selected) ui.setPrimarySelected(`veh_${v.id}`, 'vehicle')
+                      else if (e.ctrlKey || e.metaKey) ui.toggleSelected(`veh_${v.id}`, 'vehicle')
                       else ui.setSelected(`veh_${v.id}`, 'vehicle')
                       ui.setRightTab('assets')
                     }}
                     className={`group flex cursor-pointer items-center gap-1.5 rounded border px-1.5 py-1 ${selected ? 'border-amber-400 bg-amber-400/15 shadow-[0_0_0_1px_rgba(251,191,36,0.25)]' : hovered ? 'border-amber-400/50 bg-amber-400/10' : 'border-transparent hover:border-white/10 hover:bg-white/5'}`}
-                    title={v.rallyCount ? `Rally Point · ${rallyTime}` : v.template}
+                    title={`${v.rallyCount ? `Rally Point · ${rallyTime}` : v.template}${selected && ui.selectedIds.length > 1 ? ' · Alt-click to set rotation pivot' : ''}`}
                   >
                     <span
                       onClick={(e) => {

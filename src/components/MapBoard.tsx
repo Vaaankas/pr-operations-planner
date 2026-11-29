@@ -1090,6 +1090,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         if (ui.tool === 'erase') {
           planner.removeElement(el.id)
           useUI.getState().setSelected(null, null)
+        } else if (e.evt.altKey && ui.selectedIds.includes(el.id)) {
+          useUI.getState().setPrimarySelected(el.id, 'element')
         } else if (e.evt.ctrlKey || e.evt.metaKey) {
           useUI.getState().toggleSelected(el.id, 'element')
         } else {
@@ -1709,7 +1711,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           if (vehicleNode) {
             const hit = vehicleAt(e.evt.clientX, e.evt.clientY)
             if (hit) {
-              if (e.evt.ctrlKey || e.evt.metaKey) useUI.getState().toggleSelected(`veh_${hit.id}`, 'vehicle')
+              if (e.evt.altKey && ui.selectedIds.includes(`veh_${hit.id}`)) useUI.getState().setPrimarySelected(`veh_${hit.id}`, 'vehicle')
+              else if (e.evt.ctrlKey || e.evt.metaKey) useUI.getState().toggleSelected(`veh_${hit.id}`, 'vehicle')
               else useUI.getState().setSelected(`veh_${hit.id}`, 'vehicle')
               useUI.getState().setRightTab('assets')
               return
@@ -2860,6 +2863,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 <div className="mt-1 font-mono text-[9px] text-slate-400">{rallyExpiry}</div>
                 <div className="mt-0.5 text-[9px] text-slate-500">Team-wide spawn point</div>
               </>
+            )}
+            {!support && ui.selectedIds.length > 1 && (
+              <div className="mt-1 text-[9px] text-slate-500">Alt-click a selected vehicle to set the rotation pivot</div>
             )}
             {!support && squad && (
               <div className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-300">

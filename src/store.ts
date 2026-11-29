@@ -545,6 +545,7 @@ export const useUI = create<UIState & {
   setUnit: (unit: string) => void
   setAffiliation: (a: UIState['unitAffiliation']) => void
   setSelected: (id: string | null, kind: UIState['selectedKind']) => void
+  setPrimarySelected: (id: string, kind: UIState['selectedKind']) => void
   toggleSelected: (id: string, kind: UIState['selectedKind']) => void
   selectMany: (ids: string[], kind: UIState['selectedKind']) => void
   setRightTab: (tab: UIState['rightTab']) => void
@@ -651,6 +652,7 @@ export const useUI = create<UIState & {
   setUnit: (unitKind) => set({ unitKind }),
   setAffiliation: (unitAffiliation) => set({ unitAffiliation }),
   setSelected: (selectedId, selectedKind) => set({ selectedId, selectedKind, selectedIds: selectedId ? [selectedId] : [] }),
+  setPrimarySelected: (selectedId, selectedKind) => set({ selectedId, selectedKind }),
   toggleSelected: (id, selectedKind) => set((state) => {
     const selectedIds = state.selectedIds.includes(id)
       ? state.selectedIds.filter((current) => current !== id)
