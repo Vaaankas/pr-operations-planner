@@ -1003,7 +1003,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     }
     if (isVehicleHiddenByBounds(v, layer.world)) return false
     if (ui.startingOnly && !v.atStart) return false
-    if (v.team !== null && v.team !== plan.side && !ui.showEnemy) return false
+    if (v.category !== 'objective' && v.team !== null && v.team !== plan.side && !ui.showEnemy) return false
     if (isStaticAssetVehicle(v) && !ui.showAssets) return false
 
     return ui.showVehicles
@@ -1020,7 +1020,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     for (const vehicle of layer.vehicles.filter(vehicleVisible)) {
       const pos = vehiclePosition(vehicle)
       const d = worldToDisplayNorm(pos.x, pos.z, layer.world)
-      const s = vehicleIconPx(vehicle.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (vehicle.category === 'kit' ? 0.5 : 1)
+      const s = vehicle.category === 'objective' ? CACHE_ICON_PX * iconScale * iconSize : vehicleIconPx(vehicle.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (vehicle.category === 'kit' ? 0.5 : 1)
       const dx = p.x - d.x * mapW
       const dy = p.y - d.y * mapH
       const distance = Math.hypot(dx, dy)

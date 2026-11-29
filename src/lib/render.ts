@@ -470,7 +470,7 @@ export async function renderStageCanvas(
       if (isVehicleHiddenByBounds(v, layer.world)) continue
       if (v.team === null) {
         if (!opts.showAssets) continue
-      } else if (v.team !== plan.side && !opts.showEnemy) continue
+      } else if (v.category !== 'objective' && v.team !== plan.side && !opts.showEnemy) continue
       if (isStaticAssetVehicle(v) && !opts.showAssets) continue
       const move = stage.moves[v.id]
       const pos = move ?? basePos(v)
@@ -495,7 +495,7 @@ export async function renderStageCanvas(
           ctx.restore()
         }
       }
-      const s = exportPx(size, vehicleIconPx(v.category), ds) * iconSize
+      const s = v.category === 'objective' ? exportPx(size, CACHE_ICON_PX, ds) * iconSize : exportPx(size, vehicleIconPx(v.category), ds) * iconSize
       const iconPath = vehicleIconPath(opts.assets, v)
       const img = iconPath ? tintedAssetImage(iconPath, color) : iconImage(glyphFor('vehicle', v.category), color)
       ctx.save()
@@ -507,7 +507,7 @@ export async function renderStageCanvas(
       const ready = vehicleReady(v, stage.time, clockOn)
       const squadId = plan.claims[v.id]
       const squadIndex = plan.roster.squads.findIndex((sq) => sq.id === squadId)
-      const showVehicleName = squadId === 'commander' || squadIndex >= 0 || (opts.showLabels && (opts.frame?.size ?? 1) < 0.8)
+      const showVehicleName = v.category !== 'objective' && (squadId === 'commander' || squadIndex >= 0 || (opts.showLabels && (opts.frame?.size ?? 1) < 0.8))
       if (!ready && showVehicleName) {
         ctx.save()
         ctx.fillStyle = '#94a3b8'
