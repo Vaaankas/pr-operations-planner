@@ -2279,12 +2279,18 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   onDragStart={(e) => {
                     planner.checkpoint()
                     if (e.evt.shiftKey) {
-                      const start = vehiclePosition(v)
-                      const existingTurns = stage.turns?.[v.id] ?? []
-                      planner.setVehicleTurns(v.id, [
-                        ...existingTurns,
-                        { x: start.x, z: start.z },
-                      ])
+                      const ids = ui.selectedIds.filter((id) => id.startsWith('veh_'))
+                      const targets = ids.length ? ids : [`veh_${v.id}`]
+                      for (const id of targets) {
+                        const selectedVehicle = layer.vehicles.find((item) => `veh_${item.id}` === id)
+                        if (!selectedVehicle) continue
+                        const start = vehiclePosition(selectedVehicle)
+                        const existingTurns = stage.turns?.[selectedVehicle.id] ?? []
+                        planner.setVehicleTurns(selectedVehicle.id, [
+                          ...existingTurns,
+                          { x: start.x, z: start.z },
+                        ])
+                      }
                     }
                     const ids = ui.selectedIds.filter((id) => id.startsWith('veh_'))
                     if (ids.includes(nodeId) && ids.length > 1) {
