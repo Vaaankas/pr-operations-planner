@@ -2457,6 +2457,30 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                         </>
                       )
                     }
+                    if (v.template.startsWith('paradrop')) {
+                      const outline = s + 4 * iconScale
+                      const y = -s * (45 / 64)
+                      return (
+                        <>
+                          <KonvaImage
+                            image={tintedAssetImage(iconPath, '#07110a')}
+                            x={-outline / 2}
+                            y={y - 2 * iconScale}
+                            width={outline}
+                            height={outline}
+                            listening={false}
+                          />
+                          <KonvaImage
+                            image={tintedAssetImage(iconPath, selectedColor)}
+                            x={-s / 2}
+                            y={y}
+                            width={s}
+                            height={s}
+                            listening={false}
+                          />
+                        </>
+                      )
+                    }
                     return (
                       <KonvaImage
                         image={tintedAssetImage(iconPath, selectedColor)}
@@ -2624,14 +2648,39 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   <Group
                     rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.category === 'objective' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(pos.rotation)}
                   >
-                    <KonvaImage
-                      image={tintedAssetImage(iconPath, selectedColor)}
-                      x={-s / 2}
-                      y={v.template.startsWith('paradrop') ? -s * (45 / 64) : -s / 2}
-                      width={s}
-                      height={s}
-                      listening={false}
-                    />
+                    {v.template.startsWith('paradrop') ? (() => {
+                      const outline = s + 4 * iconScale
+                      const y = -s * (45 / 64)
+                      return (
+                        <>
+                          <KonvaImage
+                            image={tintedAssetImage(iconPath, '#07110a')}
+                            x={-outline / 2}
+                            y={y - 2 * iconScale}
+                            width={outline}
+                            height={outline}
+                            listening={false}
+                          />
+                          <KonvaImage
+                            image={tintedAssetImage(iconPath, selectedColor)}
+                            x={-s / 2}
+                            y={y}
+                            width={s}
+                            height={s}
+                            listening={false}
+                          />
+                        </>
+                      )
+                    })() : (
+                      <KonvaImage
+                        image={tintedAssetImage(iconPath, selectedColor)}
+                        x={-s / 2}
+                        y={-s / 2}
+                        width={s}
+                        height={s}
+                        listening={false}
+                      />
+                    )}
                   </Group>
                   <Text
                     text={v.label}
