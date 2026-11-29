@@ -286,17 +286,15 @@ export function PreviewBoard({ map, layer, plan, stage, previewEntry = 'stage' }
   const stageIndex = stages.findIndex((item) => item.id === stage.id)
   const stagePage = stageIndex + 2
   const [page, setPage] = useState(previewEntry === 'roster' ? 1 : stagePage)
-  const firstStageEffect = useRef(true)
+  const previousStageId = useRef(stage.id)
   const cacheKey = stagePreviewKey(plan, map, layer, stage, ui)
   const [preview, setPreview] = useState<{ key: string; data: string } | null>(null)
   const pending = useRef(new Set<string>())
   const wheelAt = useRef(0)
 
   useEffect(() => {
-    if (firstStageEffect.current) {
-      firstStageEffect.current = false
-      return
-    }
+    if (previousStageId.current === stage.id) return
+    previousStageId.current = stage.id
     setPage(stageIndex + 2)
   }, [stage.id, stageIndex])
 
