@@ -49,6 +49,7 @@ LAYER_NAMES = {
     "aasalternative": "AAS Alternative",
     "aasfullassets": "AAS Standard",
     "aaslarge": "AAS Large",
+    "aasfulllarge": "AAS Large",
     "aasstandard": "AAS Standard",
     "insurgency": "Insurgency",
     "skirmish": "Skirmish",
