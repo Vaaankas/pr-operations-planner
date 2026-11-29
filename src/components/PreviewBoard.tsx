@@ -96,7 +96,7 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
   )
 }
 
-function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: LayerData }) {
+export function TitleSlide({ plan, map, layer, mapImage }: { plan: Plan; map: MapMeta; layer: LayerData; mapImage?: string }) {
   const assets = useAssets()
   const side = layer.factions[String(plan.side)]
   const enemy = layer.factions[String(plan.side === 1 ? 2 : 1)]
@@ -114,6 +114,9 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
     <div className="relative h-full w-full bg-[#0b110d] text-[#f8fafc]">
       {firstStage && (
         <div className="absolute right-[4%] top-[16%] aspect-square w-[42%] overflow-hidden rounded-sm border border-white/10 bg-[#080c0a]">
+          {mapImage ? (
+            <img src={mapImage} alt="" className="h-full w-full object-cover" />
+          ) : (
           <MapBoard
             preview
             map={map}
@@ -136,6 +139,7 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
               startingOnly: firstStage.startingOnly ?? false,
             }}
           />
+          )}
         </div>
       )}
       <div className="absolute left-[4%] top-[8%] font-mono text-[11px] font-bold tracking-[0.28em] text-slate-400">PROJECT REALITY</div>
@@ -178,7 +182,7 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
   )
 }
 
-function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: LayerData }) {
+export function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: LayerData }) {
   const view = buildRosterView(plan, map, layer)
   const reservesDense = view.reserves.length > 14
   const reserveLimit = reservesDense ? 24 : 14
@@ -306,7 +310,7 @@ function OrdersText({ text, plan, assets }: { text: string; plan: Plan; assets: 
   )
 }
 
-function StageSlideType({ slide, src, plan, assets }: {
+export function StageSlideType({ slide, src, plan, assets }: {
   slide: ReturnType<typeof stageSlideData>
   src?: string
   plan: Plan
