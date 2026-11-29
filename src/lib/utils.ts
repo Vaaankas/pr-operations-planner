@@ -94,7 +94,7 @@ export function parseTime(value: string): number {
 }
 
 export const ASSET_BASE = import.meta.env.BASE_URL
-export const ASSET_VERSION = '20261129-02'
+export const ASSET_VERSION = '20261129-03'
 
 export function dataUrl(path: string): string {
   return `${ASSET_BASE}data/${path}?v=${ASSET_VERSION}`
