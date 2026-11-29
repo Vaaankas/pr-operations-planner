@@ -117,6 +117,10 @@ export function ExportDialog({ plan, map, layer }: Props) {
             </div>
           </div>
 
+          <p className="text-[10px] leading-relaxed text-slate-500">
+            Preview approximates the exported layout. PowerPoint and PDF fonts, spacing, and wrapping can differ by viewer.
+          </p>
+
           {!rosterOnly && <div className="grid grid-cols-2 gap-4">
             <div>
               <div className="mb-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-slate-500">Stages</div>

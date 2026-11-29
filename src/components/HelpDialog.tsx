@@ -68,6 +68,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
               Preview the roster and stage slides at the export layout before generating files.
               Export a 16:9 PowerPoint, a matching PDF, a ZIP of stage PNGs, or a roster-only brief.
               The amber frame sets the crop; stage notes become slide notes; map PNGs render at 2048 or 3072 px.
+              Preview approximates the export; PowerPoint and PDF fonts and spacing can differ by viewer.
             </p>
           </section>
 
