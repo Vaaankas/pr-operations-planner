@@ -3146,10 +3146,12 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           >
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-100">
               <span className="truncate">{vehicle.label}</span>
-              {delayed && <Lock className="h-3 w-3 shrink-0 text-slate-400" />}
             </div>
             {delayed && (
-              <div className="mt-1 font-mono text-[10px] text-slate-400">Will spawn in {formatTime(delayRemaining)}</div>
+              <div className="mt-1 flex items-center gap-1.5 font-mono text-[10px] text-slate-400">
+                <Lock className="h-3 w-3 shrink-0" />
+                <span>Will spawn in {formatTime(delayRemaining)}</span>
+              </div>
             )}
             {vehicle.neutralCrate && (
               <div className="mt-1 text-[9px] text-slate-500">
