@@ -105,20 +105,19 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
       <div className="absolute inset-y-0 left-0 w-[1.2%] bg-amber-400" />
       <div className="absolute left-[4%] top-[8%] font-mono text-[10px] font-bold tracking-[0.28em] text-slate-400">PROJECT REALITY</div>
       <div className="absolute left-[4%] top-[17%] w-[86%] font-semibold leading-none" style={{ fontSize: 'clamp(28px, 4vw, 56px)' }}>{plan.operation}</div>
-      <div className="absolute left-[4%] top-[36%] w-[86%] text-slate-200" style={{ fontSize: 'clamp(12px, 1.35vw, 17px)' }}>{mapLayer}</div>
-      <div className="absolute left-[4%] top-[41%] w-[86%] font-mono text-slate-500" style={{ fontSize: 'clamp(10px, 1vw, 13px)' }}>{faction}</div>
-      <div className="absolute left-[4%] top-[47%] h-[2px] w-[26%] bg-amber-400" />
-      <div className="absolute left-[4%] top-[52%] font-mono text-[10px] font-bold tracking-[0.18em] text-amber-400">OPERATION ORDER</div>
-      <div className="absolute left-[4%] top-[57%] text-slate-400" style={{ fontSize: 'clamp(10px, 1vw, 13px)' }}>
-        {players} players - {plan.roster.squads.length} squads
+      <div className="absolute left-[4%] top-[36%] w-[86%] font-medium text-slate-200" style={{ fontSize: 'clamp(14px, 1.5vw, 19px)' }}>{mapLayer}</div>
+      <div className="absolute left-[4%] top-[42%] w-[86%] font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">{faction}</div>
+      <div className="absolute left-[4%] top-[48%] h-[2px] w-[26%] bg-amber-400" />
+      <div className="absolute left-[4%] top-[53%] flex items-center gap-5 font-mono text-slate-400">
+        <span><span className="text-amber-400" style={{ fontSize: 'clamp(13px, 1.2vw, 16px)' }}>{players}</span> <span className="text-[10px] uppercase tracking-wider">players</span></span>
+        <span><span className="text-amber-400" style={{ fontSize: 'clamp(13px, 1.2vw, 16px)' }}>{plan.roster.squads.length}</span> <span className="text-[10px] uppercase tracking-wider">squads</span></span>
+        <span><span className="text-amber-400" style={{ fontSize: 'clamp(13px, 1.2vw, 16px)' }}>{plan.stages.length}</span> <span className="text-[10px] uppercase tracking-wider">stages</span></span>
       </div>
-      <div className="absolute left-[4%] top-[66%] font-mono text-[9px] font-bold tracking-[0.18em] text-amber-400">STAGES</div>
-      <div className="absolute left-[4%] top-[71%] flex flex-col gap-[1.1%] text-slate-400" style={{ fontSize: 'clamp(9px, 0.9vw, 12px)' }}>
+      <div className="absolute left-[4%] top-[64%] font-mono text-[9px] font-bold tracking-[0.18em] text-amber-400">STAGES</div>
+      <div className="absolute left-[4%] top-[69%] flex flex-col gap-[1.2%] text-slate-300" style={{ fontSize: 'clamp(10px, 0.95vw, 13px)' }}>
         {plan.stages.map((candidate) => (
           <div key={candidate.id} className="flex items-baseline gap-3">
-            {candidate.timeEnabled !== false && (
-              <span className="w-12 shrink-0 font-mono text-[9px] text-amber-400">{stageTimeLabel(candidate)}</span>
-            )}
+            <span className="w-12 shrink-0 font-mono text-[9px] text-amber-400">{candidate.timeEnabled !== false ? stageTimeLabel(candidate) : ''}</span>
             <span>{candidate.name}</span>
           </div>
         ))}
