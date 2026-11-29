@@ -79,6 +79,13 @@ function MarkerGlyph({ icon, size, color }: { icon: string; size: number; color:
   return <IconGlyph icon={glyphFor('marker', icon)} color={color} size={size} x={0} y={0} />
 }
 
+const PARADROP_ACCELERATION = 20 // paradrop_forwardforce constantForce
+
+function paradropTravelSeconds(distance: number | null | undefined): number | null {
+  if (typeof distance !== 'number' || distance <= 0) return null
+  return Math.sqrt((2 * distance) / PARADROP_ACCELERATION)
+}
+
 const PENCIL = '#f8fafc'
 const FLAG_ANCHOR_X = 0.148
 const FLAG_ANCHOR_Y = 0.727
@@ -3205,6 +3212,25 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 <span>Spawns in {formatTime(delayRemaining)}</span>
               </div>
             )}
+            {vehicle.template.startsWith('paradrop') && (() => {
+              const waves = layer.vehicles.filter((other) =>
+                other.template.startsWith('paradrop')
+                && other.cp === vehicle.cp
+                && other.team === vehicle.team,
+              )
+              const wave = waves.findIndex((other) => other.id === vehicle.id) + 1
+              const travel = paradropTravelSeconds(vehicle.paradropDistance)
+              return (
+                <>
+                  <div className="mt-1 font-mono text-[10px] text-slate-400">
+                    Travel time: {travel == null ? 'unknown' : formatTime(travel)}
+                  </div>
+                  <div className="mt-0.5 text-[9px] text-slate-500">
+                    Wave {wave} of {waves.length}{vehicle.paradropMax ? ` · ${vehicle.paradropMax} drops per wave` : ''}
+                  </div>
+                </>
+              )
+            })()}
             {vehicle.neutralCrate && (
               <div className="mt-1 text-[9px] text-slate-500">
                 Nothing is present at the neutral flag. After a side captures the flag, that side&apos;s supply crate spawns.
