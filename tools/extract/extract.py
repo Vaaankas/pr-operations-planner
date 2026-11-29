@@ -327,6 +327,11 @@ TEMPLATE_LABEL_OVERRIDES = {
     "insrg_bipod": "PKM Bipod",
     "gb_bipod": "L108A1 Bipod",
     "us_bipod": "M249 Bipod",
+    "ru_bipod": "PKP Bipod",
+    "ch_bipod": "QBB-95 Bipod",
+    "mec_bipod": "MG3 Bipod",
+    "pl_bipod": "NSVT Bipod",
+    "cf_bipod": "C9 Bipod",
     "iskander_obj_objective": "Iskander Missile",
 }
 
