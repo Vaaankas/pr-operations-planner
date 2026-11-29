@@ -4,7 +4,7 @@ import type { LayerData, MapMeta, Plan, Stage } from '../types'
 import { usePlanner, useUI } from '../store'
 import { useAssets } from '../lib/assets'
 import { GameIcon } from '../lib/gameIcons'
-import { stageTimeLabel } from '../lib/utils'
+import { playerCount, stageTimeLabel } from '../lib/utils'
 import { layerDisplayName } from '../lib/layerLabels'
 import { stageSlideData } from '../lib/slide'
 import { buildRosterView, type RosterViewMember, type RosterViewSquad } from '../lib/rosterView'
@@ -97,24 +97,32 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
 
 function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: LayerData }) {
   const side = layer.factions[String(plan.side)]
-  const subtitle = `${map.name} - ${layerDisplayName(layer)} - ${side?.name ?? `Team ${plan.side}`}`
-  const stages = plan.stages.map((candidate) => {
-    const time = candidate.timeEnabled !== false ? `${stageTimeLabel(candidate)} ` : ''
-    return `${time}${candidate.name}`
-  }).join('  |  ')
+  const mapLayer = `${map.name} - ${layerDisplayName(layer)}`
+  const faction = side?.name ?? `Team ${plan.side}`
+  const players = playerCount(plan)
   return (
     <div className="relative h-full w-full bg-[#0b110d] text-[#f8fafc]">
       <div className="absolute inset-y-0 left-0 w-[1.2%] bg-amber-400" />
       <div className="absolute left-[4%] top-[8%] font-mono text-[10px] font-bold tracking-[0.28em] text-slate-400">PROJECT REALITY</div>
       <div className="absolute left-[4%] top-[17%] w-[86%] font-semibold leading-none" style={{ fontSize: 'clamp(28px, 4vw, 56px)' }}>{plan.operation}</div>
-      <div className="absolute left-[4%] top-[37%] w-[86%] text-slate-300" style={{ fontSize: 'clamp(12px, 1.4vw, 18px)' }}>{subtitle}</div>
-      <div className="absolute left-[4%] top-[45%] h-[2px] w-[26%] bg-amber-400" />
-      <div className="absolute left-[4%] top-[50%] font-mono text-[10px] font-bold tracking-[0.18em] text-amber-400">OPERATION ORDER</div>
-      <div className="absolute left-[4%] top-[55%] text-slate-400" style={{ fontSize: 'clamp(10px, 1vw, 13px)' }}>
-        {plan.roster.squads.length} squads - {plan.stages.length} stages - {layer.controlPoints.length} control points
+      <div className="absolute left-[4%] top-[36%] w-[86%] text-slate-200" style={{ fontSize: 'clamp(12px, 1.35vw, 17px)' }}>{mapLayer}</div>
+      <div className="absolute left-[4%] top-[41%] w-[86%] font-mono text-slate-500" style={{ fontSize: 'clamp(10px, 1vw, 13px)' }}>{faction}</div>
+      <div className="absolute left-[4%] top-[47%] h-[2px] w-[26%] bg-amber-400" />
+      <div className="absolute left-[4%] top-[52%] font-mono text-[10px] font-bold tracking-[0.18em] text-amber-400">OPERATION ORDER</div>
+      <div className="absolute left-[4%] top-[57%] text-slate-400" style={{ fontSize: 'clamp(10px, 1vw, 13px)' }}>
+        {players} players - {plan.roster.squads.length} squads
       </div>
-      <div className="absolute left-[4%] top-[64%] font-mono text-[9px] font-bold tracking-[0.18em] text-amber-400">STAGES</div>
-      <div className="absolute left-[4%] right-[4%] top-[69%] text-slate-400" style={{ fontSize: 'clamp(9px, 0.9vw, 12px)' }}>{stages}</div>
+      <div className="absolute left-[4%] top-[66%] font-mono text-[9px] font-bold tracking-[0.18em] text-amber-400">STAGES</div>
+      <div className="absolute left-[4%] top-[71%] flex flex-col gap-[1.1%] text-slate-400" style={{ fontSize: 'clamp(9px, 0.9vw, 12px)' }}>
+        {plan.stages.map((candidate) => (
+          <div key={candidate.id} className="flex items-baseline gap-3">
+            {candidate.timeEnabled !== false && (
+              <span className="w-12 shrink-0 font-mono text-[9px] text-amber-400">{stageTimeLabel(candidate)}</span>
+            )}
+            <span>{candidate.name}</span>
+          </div>
+        ))}
+      </div>
       <div className="absolute bottom-[7%] left-[4%] font-mono text-[9px] text-slate-500">{new Date(plan.createdAt).toLocaleDateString()}</div>
     </div>
   )
