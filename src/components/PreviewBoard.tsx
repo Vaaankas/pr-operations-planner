@@ -189,7 +189,6 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
       <div className="absolute inset-x-0 top-0 h-[0.8%] bg-amber-400" />
       <div className="absolute left-[3.4%] right-[3.4%] top-[3%] flex items-baseline gap-4">
         <div className="shrink-0 font-semibold leading-none text-[#0f172a]" style={{ fontSize: 'clamp(20px, 2.1vw, 30px)' }}>Roster</div>
-        <div className="min-w-0 flex-1 truncate text-[#64748b]" style={{ fontSize: 'clamp(8px, 0.72vw, 10px)' }}>{view.meta}</div>
         <div className="shrink-0 whitespace-nowrap font-mono leading-none text-[#475569]" style={{ fontSize: 'clamp(10px, 0.9vw, 12px)' }}>
           <span className="font-bold text-[#0f172a]" style={{ fontSize: 'clamp(12px, 1.05vw, 14px)' }}>{view.total}</span>
           <span className="text-[#64748b]">/50 players</span>
