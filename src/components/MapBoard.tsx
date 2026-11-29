@@ -1095,20 +1095,16 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     planner.updateElement(el.id, patch)
   }
 
-  const drawElementNode = (el: DrawElement) => {
-    const selected = !preview && ui.selectedIds.includes(el.id)
-    const color = selected ? '#fbbf24' : el.color
-    const sw = Math.max(0.25, el.width * strokeScale)
+  const drawElementNode = (el: DrawElement, outlineOnly = false) => {
+    const selected = !outlineOnly && !preview && ui.selectedIds.includes(el.id)
+    const color = outlineOnly ? '#000000' : selected ? '#fbbf24' : el.color
+    const sw = Math.max(0.25, (el.width + (outlineOnly ? 2.4 : 0)) * strokeScale)
     const outline = el.type === 'text' ? el.outline !== false : el.outline === true
     const common = {
-      id: el.id,
-      draggable: ui.tool === 'select',
-      listening: ui.tool === 'select' || ui.tool === 'erase' || (isMarkerTool(ui.tool) && el.type === 'icon'),
-      opacity: el.opacity,
-      shadowColor: '#000000',
-      shadowBlur: outline && el.type !== 'text' ? Math.max(1.5, sw * 1.15) : 0,
-      shadowOpacity: outline && el.type !== 'text' ? 1 : 0,
-      shadowForStrokeEnabled: outline && el.type !== 'text',
+      id: outlineOnly ? `${el.id}__outline` : el.id,
+      draggable: !outlineOnly && ui.tool === 'select',
+      listening: !outlineOnly && (ui.tool === 'select' || ui.tool === 'erase' || (isMarkerTool(ui.tool) && el.type === 'icon')),
+      opacity: outlineOnly ? Math.min(1, el.opacity) : el.opacity,
       onMouseDown: (e: KonvaEventObject<MouseEvent>) => {
         if (isMarkerTool(ui.tool) && el.type === 'icon') e.cancelBubble = true
       },
@@ -1838,7 +1834,10 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         </Layer>
 
         <Layer>
-          {ui.showDrawings && stage.elements.filter((el) => !isIconElement(el)).map(drawElementNode)}
+          {ui.showDrawings && stage.elements
+            .filter((el) => ['pen', 'line', 'ruler', 'rect', 'ellipse', 'polygon'].includes(el.type) && (el as { outline?: boolean }).outline)
+            .map((el) => drawElementNode(el, true))}
+          {ui.showDrawings && stage.elements.filter((el) => !isIconElement(el)).map((el) => drawElementNode(el))}
           {polygon.length > 0 && (
             <Line
               points={polygon.flatMap((p) => { const s = normToScreen(p); return [s.x, s.y] })}
@@ -2449,7 +2448,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         </Layer>
 
         <Layer imageSmoothingEnabled={false}>
-          {ui.showMarkers && stage.elements.filter(isIconElement).map(drawElementNode)}
+          {ui.showMarkers && stage.elements.filter(isIconElement).map((el) => drawElementNode(el))}
         </Layer>
 
         <Layer listening={false}>
