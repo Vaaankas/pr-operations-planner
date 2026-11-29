@@ -513,9 +513,10 @@ def parse_gpo(text: str) -> dict:
             continue
         s = line.strip()
         if current_type == "ObjectSpawner":
-            mm = re.match(r"ObjectTemplate\.setObjectTemplate\s+\d+\s+(\S+)", s)
+            mm = re.match(r"ObjectTemplate\.setObjectTemplate\s+(\d+)\s+(\S+)", s)
             if mm:
-                spawners[current]["template"] = mm.group(1)
+                spawners[current]["template"] = mm.group(2)
+                spawners[current]["templateTeam"] = int(mm.group(1))
             mm = re.match(r"ObjectTemplate\.team\s+(\d+)", s)
             if mm:
                 spawners[current]["team"] = int(mm.group(1))
@@ -886,7 +887,7 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         cat = classify(obj)
         if not is_vehicle_category(cat):
             continue
-        team = tpl.get("team")
+        team = tpl.get("templateTeam", tpl.get("team"))
         # In BF2, spawnDelayAtStart=1 marks an asset that is held back at round
         # start for its spawn delay. Default (field absent) is on the pad.
         at_start = not tpl.get("atStart", False)
