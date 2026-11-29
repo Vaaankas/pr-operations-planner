@@ -141,6 +141,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const [previewRotation, setPreviewRotation] = useState<number | null>(null)
   const [hoveredCache, setHoveredCache] = useState<number | null>(null)
   const [dragVehicle, setDragVehicle] = useState<{ id: string; x: number; z: number; rotation: number; screenX: number; screenY: number } | null>(null)
+  const vehicleDragActive = useRef(false)
+  const suppressContextMenuUntil = useRef(0)
   const [dragTurn, setDragTurn] = useState<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
   const [dragNewTurn, setDragNewTurn] = useState<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
   const dragNewTurnRef = useRef<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
@@ -173,11 +175,14 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const [marquee, setMarquee] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
   const marqueeRef = useRef<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
   useEffect(() => {
-    if (!dragVehicle) return
-    const suppressContextMenu = (event: MouseEvent) => event.preventDefault()
+    const suppressContextMenu = (event: MouseEvent) => {
+      if (vehicleDragActive.current || Date.now() < suppressContextMenuUntil.current) {
+        event.preventDefault()
+      }
+    }
     window.addEventListener('contextmenu', suppressContextMenu, true)
     return () => window.removeEventListener('contextmenu', suppressContextMenu, true)
-  }, [dragVehicle])
+  }, [])
 
   const stopPanning = useCallback(() => {
     if (!panStart.current) return
@@ -2270,6 +2275,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     }
                     multiDragRef.current = null
                     setDragVehicle(null)
+                    vehicleDragActive.current = false
+                    suppressContextMenuUntil.current = Date.now() + 1000
                     ;(e.target as Konva.Node).stopDrag()
                     return
                   }
@@ -2357,6 +2364,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     }
                   }}
                   onDragStart={(e) => {
+                    vehicleDragActive.current = true
                     if (marqueeRef.current) {
                       marqueeRef.current = null
                       setMarquee(null)
@@ -2431,6 +2439,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                       planner.moveVehicle(v.id, { x: world.x, z: world.z, rotation: pos.rotation })
                     }
                     setDragVehicle(null)
+                    vehicleDragActive.current = false
+                    suppressContextMenuUntil.current = Date.now() + 1000
                   }}
                   onTransformEnd={(e) => {
                     const node = e.target
