@@ -2538,6 +2538,53 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           })}
         </Layer>
 
+        <Layer listening={false}>
+          {(() => {
+            const active = layer.vehicles
+              .filter(vehicleVisible)
+              .filter((v) => ui.selectedIds.includes(`veh_${v.id}`) || hoverVehicleId === v.id)
+            return active.map((v) => {
+              const pos = vehiclePosition(v)
+              const p = worldToDisplayNorm(pos.x, pos.z, layer.world)
+              const iconPath = vehicleIconPath(assets, v)
+              if (!iconPath) return null
+              const s = vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1) * (v.template.startsWith('rallypoint_') ? 0.5 : 1) * (v.category === 'crate' ? 0.75 : 1)
+              const selectedColor = vehicleReady(v, stage.time, clockOn) ? '#fbbf24' : '#94a3b8'
+              return (
+                <Group
+                  key={`active-vehicle-${v.id}`}
+                  x={p.x * mapW}
+                  y={p.y * mapH}
+                  rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(pos.rotation)}
+                >
+                  <KonvaImage
+                    image={tintedAssetImage(iconPath, selectedColor)}
+                    x={-s / 2}
+                    y={v.template.startsWith('paradrop') ? -s * (45 / 64) : -s / 2}
+                    width={s}
+                    height={s}
+                    listening={false}
+                  />
+                  <Text
+                    text={v.label}
+                    fontSize={9 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                    fontFamily="Inter, Segoe UI, sans-serif"
+                    fontStyle="bold"
+                    fill={selectedColor}
+                    stroke={MAP_TEXT_OUTLINE}
+                    strokeWidth={MAP_TEXT_OUTLINE_PX * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                    fillAfterStrokeEnabled
+                    x={-80 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                    y={s * 0.56}
+                    width={160 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                    align="center"
+                  />
+                </Group>
+              )
+            })
+          })()}
+        </Layer>
+
       </Stage>
 
       {marquee && (
