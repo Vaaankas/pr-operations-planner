@@ -255,6 +255,7 @@ export const usePlanner = create<PlannerStore>((set, get) => ({
       stage.iconSize = previous.iconSize ?? 1
       stage.visibleRoutes = previous.visibleRoutes ? [...previous.visibleRoutes] : undefined
       stage.hiddenCps = [...(previous.hiddenCps ?? [])]
+      stage.hiddenVehicleIds = [...(previous.hiddenVehicleIds ?? [])]
       stage.startingOnly = previous.startingOnly ?? false
     }
     get().mutate((draft) => {
@@ -651,11 +652,17 @@ export const useUI = create<UIState & {
   toggle: (key) => set((s) => ({ [key]: !s[key] }) as Partial<UIState>),
   setHoveredCp: (hoveredCpId, hoveredCpSource = null) => set({ hoveredCpId, hoveredCpSource }),
   setHoveredVehicle: (hoveredVehicleId, hoveredVehicleSource = null) => set({ hoveredVehicleId, hoveredVehicleSource }),
-  toggleVehicleVisibility: (vehicleId) => set((s) => ({
-    hiddenVehicleIds: s.hiddenVehicleIds.includes(vehicleId)
-      ? s.hiddenVehicleIds.filter((id) => id !== vehicleId)
-      : [...s.hiddenVehicleIds, vehicleId],
-  })),
+  toggleVehicleVisibility: (vehicleId) => {
+    const current = useUI.getState()
+    const hiddenVehicleIds = current.hiddenVehicleIds.includes(vehicleId)
+      ? current.hiddenVehicleIds.filter((id) => id !== vehicleId)
+      : [...current.hiddenVehicleIds, vehicleId]
+    set({ hiddenVehicleIds })
+    const planner = usePlanner.getState()
+    const plan = planner.plan
+    const active = plan?.stages.find((stage) => stage.id === plan.activeStageId)
+    if (active) planner.updateStage(active.id, { hiddenVehicleIds })
+  },
   toggleVehiclePath: (vehicleId) => set((s) => ({
     hiddenVehiclePaths: s.hiddenVehiclePaths.includes(vehicleId)
       ? s.hiddenVehiclePaths.filter((id) => id !== vehicleId)

@@ -51,6 +51,7 @@ export interface RenderOptions {
   assets: AssetManifest
   visibleRoutes: string[]
   hiddenCps: number[]
+  hiddenVehicleIds?: string[]
   frame?: StageFrame
   detailScale?: number
   iconSize?: number
@@ -463,6 +464,7 @@ export async function renderStageCanvas(
     }
     for (const v of layer.vehicles) {
       if (isHiddenVehicle(v.template)) continue
+      if ((opts.hiddenVehicleIds ?? []).includes(v.id)) continue
       if (isVehicleHiddenByBounds(v, layer.world)) continue
       if (v.team === null) {
         if (!opts.showAssets) continue

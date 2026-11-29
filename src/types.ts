@@ -253,6 +253,7 @@ export interface Stage {
   iconSize?: number
   visibleRoutes?: string[]
   hiddenCps?: number[]
+  hiddenVehicleIds?: string[]
   startingOnly?: boolean
   notes: string
   elements: DrawElement[]

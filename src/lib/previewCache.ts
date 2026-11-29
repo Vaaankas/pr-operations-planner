@@ -27,6 +27,7 @@ export function stagePreviewKey(plan: Plan, map: MapMeta, layer: LayerData, stag
       startingOnly: ui.startingOnly,
       hiddenVehiclePaths: ui.hiddenVehiclePaths,
       hiddenCps: ui.hiddenCps,
+      hiddenVehicleIds: ui.hiddenVehicleIds,
       visibleRoutes: ui.visibleRoutes,
       iconSize: ui.iconSize,
     },

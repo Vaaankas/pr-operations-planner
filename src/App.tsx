@@ -226,6 +226,7 @@ function AppInner() {
       visibleRoutes: active?.visibleRoutes ?? (layer?.routes ?? []).map((route) => route.id),
       hiddenCps: active?.hiddenCps ?? [],
       startingOnly: active?.startingOnly ?? false,
+      hiddenVehicleIds: active?.hiddenVehicleIds ?? [],
     })
   }, [plan?.activeStageId, plan?.stages, layer?.id, layer?.routes])
 

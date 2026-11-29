@@ -45,6 +45,7 @@ export async function captureStageDataUrl(
         iconSize: stage.iconSize ?? 1,
         visibleRoutes: stage.visibleRoutes ?? (src.layer.routes ?? []).map((route) => route.id),
         hiddenCps: stage.hiddenCps ?? [],
+        hiddenVehicleIds: stage.hiddenVehicleIds ?? [],
         startingOnly: stage.startingOnly ?? false,
       },
     })
