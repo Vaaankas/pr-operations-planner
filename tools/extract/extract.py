@@ -318,6 +318,7 @@ def vehicle_icon_key(cat: str, template: str) -> str:
 TEMPLATE_LABEL_OVERRIDES = {
     "insrg_bipod": "PKM Bipod",
     "gb_bipod": "L108A1 Bipod",
+    "us_bipod": "M249 Bipod",
 }
 
 TOKEN_NAMES = {
