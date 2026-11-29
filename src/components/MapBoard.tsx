@@ -1718,6 +1718,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       ref={wrapRef}
       className="relative h-full w-full overflow-hidden bg-[#080c0a]"
       style={{ cursor: preview ? 'default' : stageCursor, pointerEvents: preview ? 'none' : undefined }}
+      onContextMenu={(e) => e.preventDefault()}
       onPointerDown={() => {
         setFrameSelected(false)
         setPinnedSquadId(null)
