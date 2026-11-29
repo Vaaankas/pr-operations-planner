@@ -101,7 +101,6 @@ jet                 2 ch_jet_j11b
 jet                 2 ch_jet_su30
 boat                2 ch_ship_type75_lpd_atc
 transport_heli     13 ch_the_mi17
-transport_heli      1 ch_the_mi171sh
 transport_heli     21 ch_the_z8
 transport_heli     20 ch_the_z9b
 mbt                 4 ch_tnk_type98
@@ -135,7 +134,6 @@ forklift            5 civ_jep_forklift
 car               108 civ_jep_support
 car                 8 civ_jep_support_arf
 logistics           7 civ_jep_support_fsa_logistics
-logistics           2 civ_jep_support_hamas_logistics
 logistics          44 civ_jep_support_logistics
 car                16 civ_jep_support_militia
 car                63 civ_jep_technical
@@ -146,21 +144,18 @@ car                49 civ_jep_technical_militia
 car                40 civ_jep_technical_red
 car               136 civ_jep_zastava900ak
 car                31 civ_jep_zastava900ak_militia
-car                 2 civ_tow_technical
 logistics          42 civ_trk_dumpster
 logistics          25 civ_trk_dumpster_bomber
 logistics           9 civ_trk_dumpster_bomber_uparmored
 logistics          33 civ_trk_semi
 logistics           4 civ_trk_semi_bomber
 logistics          37 civ_trk_zil131
-emplacement         3 deployable_50cal_tripod_us_is
 asset               1 deployable_commandpost_cf
 asset               2 deployable_commandpost_ch
 asset              46 deployable_commandpost_meins
 asset              16 deployable_commandpost_us
 emplacement         3 deployable_spike_sp
 aa                  6 deployable_stinger
-car                 1 engineer_pickup
 crate             536 fixed_supply_crate
 crate              44 fixed_supply_crate_arg
 crate              25 fixed_supply_crate_cf
@@ -227,7 +222,6 @@ jet                 4 gb_jet_harrier
 jet                 4 gb_jet_harrier_gr3
 jet                 4 gb_jet_harrier_gr3b
 jet                 4 gb_jet_harrier_gr3c
-jet                 1 gb_jet_harrier_gr9
 jet                 3 gb_jet_harrier_gr9_asf
 jet                10 gb_jet_seaharrier
 jet                 5 gb_jet_seaharrier_mk17
@@ -272,7 +266,6 @@ jet                10 ger_jet_eurofighter
 jet                 7 ger_jet_ju87b
 jet                 5 ger_jet_tornadogr4_mw1
 boat                2 ger_shp_lcvp
-car                 2 ger_support_pickup
 transport_heli     21 ger_the_nh90
 transport_heli      7 ger_the_uh1d
 transport_heli      2 ger_the_uh1d_mg3
@@ -382,8 +375,6 @@ jeep               21 nl_jep_gwagon_support
 landrover           6 nl_jep_landrover
 jet                 1 nl_jet_f16
 jet                 1 nl_jet_f16_cas
-jet                 2 nl_jet_f35a
-jet                 1 nl_jet_f35a_asf
 transport_heli     12 nl_the_chinook
 transport_heli      6 nl_the_nh90
 mbt                 4 nl_tnk_leo2a6
@@ -413,7 +404,6 @@ emplacement         1 pl_bipod
 ifv                10 pl_ifv_bwp1
 recon               4 pl_jep_brdm2
 jeep                3 pl_jep_dzik
-jeep                1 pl_jep_hmmwv
 jeep               23 pl_jep_hmmwv_uparmored
 jeep                8 pl_jep_hmmwv_uparmored_mk19
 jeep               33 pl_jep_honker
@@ -506,7 +496,6 @@ apc                14 ru_apc_m3
 apc                58 ru_apc_m3_alt
 apc                17 ru_apc_mtlb
 apc                38 ru_apc_mtlb_hmg
-apc                 1 ru_apc_mtlb_logi
 apc                15 ru_apc_mtplb
 emplacement         6 ru_atm_shturm
 recon               3 ru_atm_spandrel
@@ -640,7 +629,6 @@ jet                 1 us_jet_a4
 jet                 1 us_jet_f15
 jet                 5 us_jet_f16
 jet                 3 us_jet_f18c
-jet                 1 us_jet_f35b
 jet                 5 us_jet_harrier
 jet                 3 us_jet_harrierb
 jet                 9 us_jet_p51d

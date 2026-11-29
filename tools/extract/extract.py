@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import io
+from functools import lru_cache
 import json
 import math
 import os
@@ -300,6 +301,45 @@ def classify(template: str) -> str:
     if "supply" in t or "crate" in t:
         return "crate"
     return "other"
+
+
+@lru_cache(maxsize=1)
+def shared_prefab_stems() -> set[str]:
+    stems: set[str] = set()
+    for archive in sorted((PR_ROOT / "content").glob("objects_*_server.zip")):
+        try:
+            with zipfile.ZipFile(archive) as z:
+                for name in z.namelist():
+                    if name.lower().endswith((".con", ".tweak")):
+                        stems.add(Path(name).stem.lower())
+        except (OSError, zipfile.BadZipFile):
+            continue
+    return stems
+
+
+@lru_cache(maxsize=32)
+def layer_prefab_stems(level_dir: Path) -> set[str]:
+    stems = set(shared_prefab_stems())
+    archive = level_dir / "objects_server.zip"
+    if archive.exists():
+        try:
+            with zipfile.ZipFile(archive) as z:
+                for name in z.namelist():
+                    if name.lower().endswith((".con", ".tweak")):
+                        stems.add(Path(name).stem.lower())
+        except (OSError, zipfile.BadZipFile):
+            pass
+    return stems
+
+
+def has_prefab(template: str, level_dir: Path) -> bool:
+    """A spawner can name an object whose prefab is not shipped with the map."""
+    key = template.lower()
+    # Rally placeables are kit-side objects whose prefab filenames do not
+    # consistently match the spawner template name.
+    if key.startswith("rallypoint_"):
+        return True
+    return key in layer_prefab_stems(level_dir)
 
 
 def is_vehicle_category(cat: str) -> bool:
@@ -974,6 +1014,8 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
                 targets.append((obj, team, None))
 
         for obj, team, required_team in targets:
+            if not has_prefab(obj, level_dir):
+                continue
             cat = classify(obj)
             if not is_vehicle_category(cat):
                 continue
