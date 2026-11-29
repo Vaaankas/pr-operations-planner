@@ -2692,6 +2692,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         if (!vehicle) return null
         const delayed = !vehicleReady(vehicle, stage.time, clockOn)
         const support = isSupportAsset(vehicle)
+        const rallyExpiry = vehicle.rallyCount
+          ? (vehicle.ttl && vehicle.ttl < 99999 ? `Expires after ${formatTime(vehicle.ttl)}` : 'Never expires')
+          : null
         const crew = plan.vehicleCrew?.[vehicle.id] ?? []
         const allMembers = [
           ...(plan.roster.commander ? [plan.roster.commander] : []),
@@ -2719,6 +2722,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               <span className="truncate">{vehicle.label}</span>
               {delayed && <Lock className="h-3 w-3 shrink-0 text-slate-400" />}
             </div>
+            {rallyExpiry && <div className="mt-1 font-mono text-[9px] text-slate-400">{rallyExpiry}</div>}
             {!support && squad && (
               <div className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-300">
                 {squadIcon && <GameIcon path={squadIcon} tint={squad.color} size={24} />}
