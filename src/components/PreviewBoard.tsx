@@ -108,16 +108,17 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
     ...(layer.night ? ['NIGHT'] : []),
     ...(layer.conditions ?? []).map((condition) => condition.toUpperCase()),
   ])]
+  const firstStage = plan.stages[0]
   return (
     <div className="relative h-full w-full bg-[#0b110d] text-[#f8fafc]">
-      {plan.stages[0] && (
+      {firstStage && (
         <div className="absolute right-[4%] top-[16%] aspect-square w-[42%] overflow-hidden rounded-sm border border-white/10 bg-[#080c0a]">
           <MapBoard
             preview
             map={map}
             layer={layer}
             plan={plan}
-            stage={plan.stages[0]}
+            stage={firstStage}
             uiOverride={{
               showVehicles: false,
               showAssets: false,
@@ -128,10 +129,10 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
               showFlags: true,
               showProtection: true,
               showRestricted: true,
-              visibleRoutes: (layer.routes ?? []).map((route) => route.id),
-              hiddenCps: [],
-              hiddenVehicleIds: [],
-              startingOnly: false,
+              visibleRoutes: firstStage.visibleRoutes ?? (layer.routes ?? []).map((route) => route.id),
+              hiddenCps: firstStage.hiddenCps ?? [],
+              hiddenVehicleIds: firstStage.hiddenVehicleIds ?? [],
+              startingOnly: firstStage.startingOnly ?? false,
             }}
           />
         </div>
