@@ -2071,6 +2071,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const nodeId = `veh_${v.id}`
               const selected = !preview && ui.selectedIds.includes(nodeId)
               if (isDepotVehicle(v.template)) return null
+              // Selected/hovered vehicles get one upright label in the top overlay.
+              if (selected || hoverVehicleId === v.id) return null
               // Crate and static-asset labels are map clutter; reveal them only
               // on hover or selection instead of stacking them at dense spawns.
               if ((v.category === 'crate' || v.category === 'asset') && !selected && hoverVehicleId !== v.id) return null
@@ -2581,6 +2583,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     y={s * 0.56}
                     width={160 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
                     align="center"
+                    wrap="none"
                   />
                 </Group>
               )
