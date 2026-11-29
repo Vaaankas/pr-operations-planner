@@ -106,7 +106,10 @@ export function Timeline({ plan, stage }: { plan: Plan; stage: Stage }) {
           )
         })}
         <button
-          onClick={() => planner.addStage()}
+          onClick={() => {
+            planner.addStage()
+            useUI.getState().setRightTab('stage')
+          }}
           className="relative z-10 flex h-10 w-[80px] shrink-0 flex-col items-center justify-center gap-0.5 rounded border border-dashed border-white/15 text-slate-500 hover:border-amber-400/50 hover:text-amber-300"
           title="Add stage — copies current drawings and vehicle positions"
         >
