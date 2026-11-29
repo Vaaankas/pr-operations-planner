@@ -253,6 +253,15 @@ function AppInner() {
       usePlanner.getState().setPlan(next)
       setPickerOpen(false)
       setLoadError(null)
+      try {
+        const key = 'prplanner.help-seen.v1'
+        if (!localStorage.getItem(key)) {
+          localStorage.setItem(key, '1')
+          setHelpOpen(true)
+        }
+      } catch {
+        // Storage unavailable: do not block plan creation.
+      }
     } catch (err) {
       setLoadError(`Could not open ${nextMap.name}. ${err instanceof Error ? err.message : ''}`)
     }
