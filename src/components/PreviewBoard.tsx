@@ -33,7 +33,7 @@ function RosterMemberLine({ member }: { member: RosterViewMember }) {
     ? <span className="text-[9px] font-bold text-emerald-600">✓</span>
     : member.state === 'uncertain'
       ? <span className="text-[9px] font-bold text-amber-600">?</span>
-      : <span className="w-[8px]" />
+      : null
   return (
     <div className="flex min-w-0 items-center gap-1 border-t border-[#e2e8f0] px-1 py-[3px] text-[11px] leading-[1.3]">
       <span className="min-w-0 flex-1 truncate font-medium text-[#0f172a]" title={member.name}>{member.name}</span>
