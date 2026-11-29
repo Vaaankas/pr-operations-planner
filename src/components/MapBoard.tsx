@@ -2112,11 +2112,11 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const activeLabel = selected || hoverVehicleId === v.id
               // Crate and static-asset labels are map clutter; reveal them only
               // on hover or selection instead of stacking them at dense spawns.
-              if ((v.category === 'crate' || v.category === 'asset') && !activeLabel) return null
+              if ((v.category === 'crate' || v.category === 'asset' || v.category === 'objective') && !activeLabel) return null
               const baseShowName = activeLabel
                 || (ui.showVehicleNames && (preview || view.scale >= 0.55) && (!denseLabels || Boolean(plan.claims[v.id])))
               if (!baseShowName) return null
-              const s = vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1) * (v.template.startsWith('rallypoint_') ? 0.5 : 1) * (v.category === 'crate' ? 0.75 : 1)
+              const s = v.category === 'objective' ? CACHE_ICON_PX * iconScale * iconSize : vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1) * (v.template.startsWith('rallypoint_') ? 0.5 : 1) * (v.category === 'crate' ? 0.75 : 1)
               const labelSize = 9 * iconScale * VEHICLE_TEXT_SCALE * iconSize
               const commanderClaim = plan.claims[v.id] === 'commander'
               const claimIndex = plan.roster.squads.findIndex((q) => q.id === plan.claims[v.id])
@@ -2214,7 +2214,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             const p = worldToDisplayNorm(pos.x, pos.z, layer.world)
             const move = stage.moves[v.id]
             const color = vehicleColor(v, plan, squadColors)
-            const s = vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1) * (v.template.startsWith('rallypoint_') ? 0.5 : 1) * (v.category === 'crate' ? 0.75 : 1)
+            const s = v.category === 'objective' ? CACHE_ICON_PX * iconScale * iconSize : vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1) * (v.template.startsWith('rallypoint_') ? 0.5 : 1) * (v.category === 'crate' ? 0.75 : 1)
             const nodeId = `veh_${v.id}`
             const selected = !preview && ui.selectedIds.includes(nodeId)
             const commanderClaim = plan.claims[v.id] === 'commander'
@@ -2319,7 +2319,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   id={nodeId}
                   x={p.x * mapW}
                   y={p.y * mapH}
-                  rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(pos.rotation)}
+                  rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.category === 'objective' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(pos.rotation)}
                   draggable={ui.tool === 'select' && ready && !isStaticAssetVehicle(v)}
                   listening={ui.tool === 'select' || ui.tool === 'erase'}
                   opacity={1}
@@ -2433,6 +2433,29 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     const selectedColor = selected || (ui.hoveredVehicleSource === 'assets' && hoverVehicleId === v.id) ? (ready ? '#fbbf24' : '#94a3b8') : color
                     if (!iconPath) {
                       return <IconGlyph icon={glyphFor('vehicle', v.category)} color={selectedColor} size={s} x={0} y={0} />
+                    }
+                    if (v.category === 'objective') {
+                      const outline = s + 4 * iconScale
+                      return (
+                        <>
+                          <KonvaImage
+                            image={tintedAssetImage(iconPath, '#07110a')}
+                            x={-outline / 2}
+                            y={-outline / 2}
+                            width={outline}
+                            height={outline}
+                            listening={false}
+                          />
+                          <KonvaImage
+                            image={tintedAssetImage(iconPath, selectedColor)}
+                            x={-s / 2}
+                            y={-s / 2}
+                            width={s}
+                            height={s}
+                            listening={false}
+                          />
+                        </>
+                      )
                     }
                     return (
                       <KonvaImage
@@ -2586,7 +2609,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const p = worldToDisplayNorm(pos.x, pos.z, layer.world)
               const iconPath = vehicleIconPath(assets, v)
               if (!iconPath) return null
-              const s = vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1) * (v.template.startsWith('rallypoint_') ? 0.5 : 1) * (v.category === 'crate' ? 0.75 : 1)
+              const s = v.category === 'objective' ? CACHE_ICON_PX * iconScale * iconSize : vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1) * (v.template.startsWith('rallypoint_') ? 0.5 : 1) * (v.category === 'crate' ? 0.75 : 1)
               const ready = vehicleReady(v, stage.time, clockOn)
               const delayRemaining = vehicleDelayRemaining(v, stage.time, clockOn)
               const selectedColor = ready ? '#fbbf24' : '#94a3b8'
@@ -2599,7 +2622,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   y={p.y * mapH}
                 >
                   <Group
-                    rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(pos.rotation)}
+                    rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.category === 'objective' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(pos.rotation)}
                   >
                     <KonvaImage
                       image={tintedAssetImage(iconPath, selectedColor)}
@@ -3052,6 +3075,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               <div className="mt-1 text-[9px] text-slate-500">
                 Nothing is present at the neutral flag. After a side captures the flag, that side&apos;s supply crate spawns.
               </div>
+            )}
+            {vehicle.category === 'objective' && (
+              <div className="mt-1 text-[9px] text-rose-300/80">Destructible missile objective</div>
             )}
             {rallyExpiry && (
               <>

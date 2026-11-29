@@ -303,6 +303,7 @@ logistics          32 idf_trk_logistics
 supply             32 idf_trk_support
 aa                 49 igla_djigit
 emplacement        16 insrg_bipod
+objective           8 iskander_obj_objective
 apc                 9 mec_aav_gaskin
 apc                 8 mec_aav_gopher
 apc                11 mec_aav_shilka

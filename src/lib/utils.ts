@@ -4,7 +4,7 @@ export const PLAYER_CAP = 50
 export const SQUAD_SIZE = 8
 export const SQUAD_HARD_CAP = 20
 export const isHiddenVehicle = (template: string): boolean =>
-  /artillery_team[12]|mortar_team[12]|deployable_commandpost|(^|_)acv(_|$)|(^|_)c47_destroyed|carrier|uss_|ship|soundtrigger|eureka|iskander|wasp|plane_sign|(^|_)dummy($|_)|(^|_)target_/i.test(template)
+  /artillery_team[12]|mortar_team[12]|deployable_commandpost|(^|_)acv(_|$)|(^|_)c47_destroyed|carrier|uss_|ship|soundtrigger|eureka|iskander_(launch|hit|alarm|dummy)|wasp|plane_sign|(^|_)dummy($|_)|(^|_)target_/i.test(template)
 
 export const isDepotVehicle = (template: string): boolean => /^vehicle_depot(_|$)/i.test(template)
 
@@ -17,7 +17,7 @@ export function isRallyExpired(v: { template: string; ttl?: number | null }, tim
 }
 
 export function isStaticAssetVehicle(v: { template: string; category: string; static?: boolean }): boolean {
-  if (['asset', 'crate', 'emplacement', 'kit'].includes(v.category)) return true
+  if (['asset', 'crate', 'emplacement', 'kit', 'objective'].includes(v.category)) return true
   if (v.static && (v.category === 'aa' || v.category === 'artillery')) return true
   return v.category === 'aa' && /(stinger|deployable|fixed|static|tow|igla|djigit)/i.test(v.template)
 }

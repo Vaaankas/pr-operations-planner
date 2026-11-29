@@ -284,6 +284,8 @@ def classify(template: str) -> str:
         return "asset"
     if t.startswith("paradrop"):
         return "asset"
+    if t == "iskander_obj_objective":
+        return "objective"
     if t in kit_templates():
         return "kit"
     if "civ_trk_" in t and "bomb" in t:
@@ -306,6 +308,8 @@ def is_vehicle_category(cat: str) -> bool:
 
 def vehicle_icon_key(cat: str, template: str) -> str:
     t = template.lower()
+    if cat == "objective":
+        return "cache_objective"
     if cat == "aa":
         if "jep" in t or "avenger" in t or "linebacker" in t:
             return "aa"
@@ -323,6 +327,7 @@ TEMPLATE_LABEL_OVERRIDES = {
     "insrg_bipod": "PKM Bipod",
     "gb_bipod": "L108A1 Bipod",
     "us_bipod": "M249 Bipod",
+    "iskander_obj_objective": "Destroyable Missile",
 }
 
 TOKEN_NAMES = {

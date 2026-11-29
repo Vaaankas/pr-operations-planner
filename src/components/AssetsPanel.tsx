@@ -19,7 +19,7 @@ const ORDER = [
   'mbt', 'ifv', 'apc', 'recon', 'jeep', 'landrover', 'tigr', 'tigr_rws', 'car', 'dirtbike', 'atv', 'forklift',
   'logistics', 'supply', 'aa', 'artillery',
   'transport_heli', 'attack_heli', 'jet', 'bomber', 'boat', 'carrier',
-  'emplacement', 'asset', 'crate', 'kit', 'other',
+  'emplacement', 'asset', 'objective', 'crate', 'kit', 'other',
 ]
 
 export function AssetsPanel({ layer, plan, stage }: Props) {
