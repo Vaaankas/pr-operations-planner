@@ -64,14 +64,26 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {squad.members.map((member) => <RosterMemberLine key={member.id} member={member} />)}
         {squad.members.length === 0 && <div className="px-1 py-1 text-[9px] italic text-[#94a3b8]">Empty squad</div>}
-        {squad.vehicles.slice(0, 2).map((vehicle) => (
-          <div key={vehicle.id} className="flex min-w-0 items-center gap-1 border-t border-[#e2e8f0] px-1 py-[1px] text-[7.5px] text-[#475569]">
-            <span className="shrink-0 font-bold">▣</span>
-            <span className="min-w-0 flex-1 truncate">{vehicle.label}</span>
-            {vehicle.crew.length > 0 && <span className="max-w-[42%] truncate text-[#64748b]">{vehicle.crew.join(', ')}</span>}
+        {squad.extraMembers.length > 0 && (
+          <div className="border-t border-[#e2e8f0] px-1 py-[3px] text-[9px] leading-[1.25] text-[#475569]">
+            <span className="font-mono font-bold">+{squad.extraMembers.length}:</span>{' '}
+            {squad.extraMembers.map((member) => member.name).join(', ')}
+          </div>
+        )}
+        {squad.vehicles.slice(0, 3).map((vehicle) => (
+          <div key={vehicle.id} className="border-t border-[#e2e8f0] px-1 py-[2px] text-[8.5px] text-[#475569]">
+            <div className="flex min-w-0 items-center gap-1">
+              <span className="shrink-0 font-bold">#</span>
+              <span className="min-w-0 flex-1 truncate" title={vehicle.label}>{vehicle.label}</span>
+            </div>
+            {vehicle.crew.length > 0 && (
+              <div className="mt-[1px] truncate pl-[13px] text-[8px] text-[#64748b]" title={vehicle.crew.join(', ')}>
+                {vehicle.crew.join(', ')}
+              </div>
+            )}
           </div>
         ))}
-        {squad.vehicles.length > 2 && <div className="px-1 text-[7.5px] text-[#64748b]">+{squad.vehicles.length - 2} more assets</div>}
+        {squad.vehicles.length > 3 && <div className="px-1 text-[8px] text-[#64748b]">+{squad.vehicles.length - 3} more assets</div>}
       </div>
     </div>
   )
