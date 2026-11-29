@@ -2583,7 +2583,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const iconPath = vehicleIconPath(assets, v)
               if (!iconPath) return null
               const s = vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1) * (v.template.startsWith('rallypoint_') ? 0.5 : 1) * (v.category === 'crate' ? 0.75 : 1)
-              const selectedColor = vehicleReady(v, stage.time, clockOn) ? '#fbbf24' : '#94a3b8'
+              const ready = vehicleReady(v, stage.time, clockOn)
+              const delayRemaining = vehicleDelayRemaining(v, stage.time, clockOn)
+              const selectedColor = ready ? '#fbbf24' : '#94a3b8'
               const activeFontSize = 9 * iconScale * VEHICLE_TEXT_SCALE * iconSize
               const activeLabelWidth = Math.max(1, measureLabel(v.label, activeFontSize))
               return (
@@ -2619,6 +2621,22 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     align="center"
                     wrap="none"
                   />
+                  {!ready && (
+                    <Text
+                      text={formatTime(delayRemaining)}
+                      fontSize={10 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                      fontFamily="Inter, Segoe UI, sans-serif"
+                      fontStyle="bold"
+                      fill="#94a3b8"
+                      stroke="rgba(2,6,4,0.92)"
+                      strokeWidth={3 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                      fillAfterStrokeEnabled
+                      x={-50 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                      y={s * 0.56 + 11 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                      width={100 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                      align="center"
+                    />
+                  )}
                 </Group>
               )
             })
@@ -2991,6 +3009,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         const vehicle = popupVehicleId ? layer.vehicles.find((item) => item.id === popupVehicleId) : undefined
         if (!vehicle) return null
         const delayed = !vehicleReady(vehicle, stage.time, clockOn)
+        const delayRemaining = vehicleDelayRemaining(vehicle, stage.time, clockOn)
         const support = isSupportAsset(vehicle)
         const rallyExpiry = vehicle.rallyCount
           ? (vehicle.ttl && vehicle.ttl < 99999 ? `Expires after ${formatTime(vehicle.ttl)}` : 'Never expires')
@@ -3022,6 +3041,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               <span className="truncate">{vehicle.label}</span>
               {delayed && <Lock className="h-3 w-3 shrink-0 text-slate-400" />}
             </div>
+            {delayed && (
+              <div className="mt-1 font-mono text-[10px] text-slate-400">Will spawn in {formatTime(delayRemaining)}</div>
+            )}
             {rallyExpiry && (
               <>
                 <div className="mt-1 font-mono text-[9px] text-slate-400">{rallyExpiry}</div>
