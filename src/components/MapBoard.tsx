@@ -1716,10 +1716,17 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 ctx.rect(0, 0, mapW, mapH)
                 for (const area of layer.restrictedAreas ?? []) {
                   if (area.points.length < 3) continue
-                  area.points.forEach((point, index) => {
-                    const p = worldToDisplayNorm(point.x, point.z, layer.world)
-                    if (index === 0) ctx.moveTo(p.x * mapW, p.y * mapH)
-                    else ctx.lineTo(p.x * mapW, p.y * mapH)
+                  const points = area.points.map((point) => worldToDisplayNorm(point.x, point.z, layer.world))
+                  const minX = Math.min(...points.map((point) => point.x))
+                  const maxX = Math.max(...points.map((point) => point.x))
+                  const minY = Math.min(...points.map((point) => point.y))
+                  const maxY = Math.max(...points.map((point) => point.y))
+                  // A full-map boundary area is the outer playable bounds, not a
+                  // restriction. Adding it after the base rect would invert the fill.
+                  if (minX <= 0.001 && maxX >= 0.999 && minY <= 0.001 && maxY >= 0.999) continue
+                  points.forEach((point, index) => {
+                    if (index === 0) ctx.moveTo(point.x * mapW, point.y * mapH)
+                    else ctx.lineTo(point.x * mapW, point.y * mapH)
                   })
                   ctx.closePath()
                 }
