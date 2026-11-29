@@ -2206,9 +2206,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 {route.length > 1 && ui.showVehiclePaths && !ui.hiddenVehiclePaths.includes(v.id) && (
                   <Line
                     points={route.flatMap(([x, y]) => [x, y])}
-                    stroke={color}
-                    strokeWidth={2 * iconScale}
-                    opacity={0.82}
+                    stroke={selected ? '#fbbf24' : color}
+                    strokeWidth={(selected ? 3 : 2) * iconScale}
+                    opacity={selected ? 1 : 0.82}
                     lineCap="round"
                     lineJoin="round"
                     hitStrokeWidth={20 * iconScale}
