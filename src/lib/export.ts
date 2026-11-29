@@ -200,7 +200,7 @@ function addPptxRoster(pptx: any, src: Source): void {
   slide.addText('SPECIALIST KITS', { x: sideX + 0.06, y: specY + 0.055, w: sideW - 0.12, h: 0.14, fontFace: 'Consolas', fontSize: 7.5, bold: true, color: 'FDE68A', margin: 0 })
   view.kits.forEach((kit, index) => {
     const y = specY + 0.31 + index * 0.235
-    slide.addText(kit.name, { x: sideX + 0.06, y, w: sideW - 0.6, h: 0.18, fontFace: 'Segoe UI', fontSize: 7.2, color: '334155', margin: 0, fit: 'shrink' })
+    slide.addText(`${kit.short}  ${kit.name}`, { x: sideX + 0.06, y, w: sideW - 0.6, h: 0.18, fontFace: 'Segoe UI', fontSize: 7.2, color: '334155', margin: 0, fit: 'shrink' })
     slide.addText(`${kit.count}/${kit.limit}`, { x: sideX + sideW - 0.5, y, w: 0.42, h: 0.18, fontFace: 'Consolas', fontSize: 7, bold: true, color: kit.count > kit.limit ? 'E11D48' : kit.count ? 'B45309' : '94A3B8', align: 'right', margin: 0 })
   })
 
@@ -438,7 +438,7 @@ function addPdfRoster(doc: any, src: Source): void {
     doc.setTextColor(51, 65, 85)
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(6.8)
-    doc.text(kit.name, sideX + 0.06, y, { maxWidth: sideW - 0.6 })
+    doc.text(`${kit.short}  ${kit.name}`, sideX + 0.06, y, { maxWidth: sideW - 0.6 })
     doc.setFont('courier', 'bold')
     doc.setFontSize(6.5)
     const [cr, cg, cb] = kit.count > kit.limit ? [225, 29, 72] : kit.count ? [180, 83, 9] : [148, 163, 184]
