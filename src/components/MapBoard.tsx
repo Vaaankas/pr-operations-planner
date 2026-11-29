@@ -1224,6 +1224,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               points={[a.x, a.y, b.x, b.y]}
               stroke={color}
               strokeWidth={Math.max(1, sw * 0.8)}
+              lineCap={outlineOnly ? 'round' : undefined}
               dash={el.dash ? [sw * 3, sw * 2.4] : undefined}
             />
             <Line points={[a.x - nx, a.y - ny, a.x + nx, a.y + ny]} stroke={color} strokeWidth={sw} />
