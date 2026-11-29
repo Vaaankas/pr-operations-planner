@@ -17,6 +17,7 @@ interface Props {
   layer: LayerData
   plan: Plan
   stage: Stage
+  previewEntry?: 'roster' | 'stage'
 }
 
 function slideTextColor(color: string): string {
@@ -277,22 +278,27 @@ function StageSlideType({ slide, src, plan, assets }: {
   )
 }
 
-export function PreviewBoard({ map, layer, plan, stage }: Props) {
+export function PreviewBoard({ map, layer, plan, stage, previewEntry = 'stage' }: Props) {
   const planner = usePlanner()
   const ui = useUI()
   const assets = useAssets()
   const stages = plan.stages
   const stageIndex = stages.findIndex((item) => item.id === stage.id)
   const stagePage = stageIndex + 2
-  const [page, setPage] = useState(stagePage)
+  const [page, setPage] = useState(previewEntry === 'roster' ? 1 : stagePage)
+  const firstStageEffect = useRef(true)
   const cacheKey = stagePreviewKey(plan, map, layer, stage, ui)
   const [preview, setPreview] = useState<{ key: string; data: string } | null>(null)
   const pending = useRef(new Set<string>())
   const wheelAt = useRef(0)
 
   useEffect(() => {
-    setPage(stageIndex + 1)
-  }, [stage.id])
+    if (firstStageEffect.current) {
+      firstStageEffect.current = false
+      return
+    }
+    setPage(stageIndex + 2)
+  }, [stage.id, stageIndex])
 
   useEffect(() => {
     const cached = getStagePreview(cacheKey)

@@ -341,7 +341,7 @@ function AppInner() {
       {ui.view === 'roster' ? (
         <RosterBoard layer={layer} />
       ) : ui.mode === 'preview' ? (
-        <PreviewBoard key={`preview:${map.id}:${layer.id}:${stage.id}`} map={map} layer={layer} plan={plan} stage={stage} />
+        <PreviewBoard key={`preview:${map.id}:${layer.id}`} map={map} layer={layer} plan={plan} stage={stage} previewEntry={ui.previewEntry} />
       ) : (
         <div className="flex min-h-0 flex-1">
           <div className="flex w-12 shrink-0 flex-col">

@@ -117,7 +117,7 @@ export function Header({ plan, map, layer, onOpenPicker, onExport, onHelp, saveE
             Edit Plan
           </button>
           <button
-            onClick={() => { ui.setView('plan'); ui.setMode('preview') }}
+            onClick={() => { ui.setPreviewEntry(ui.view === 'roster' ? 'roster' : 'stage'); ui.setView('plan'); ui.setMode('preview') }}
             className={`rounded px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider ${ui.view === 'plan' && ui.mode === 'preview' ? 'bg-amber-400 text-black' : 'text-slate-400 hover:text-slate-200'}`}
           >
             Preview

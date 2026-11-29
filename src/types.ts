@@ -315,6 +315,7 @@ export type Tool =
 export interface UIState {
   view: 'plan' | 'roster'
   mode: 'edit' | 'preview'
+  previewEntry?: 'roster' | 'stage'
   iconSize: number
   tool: Tool
   color: string
