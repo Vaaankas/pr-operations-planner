@@ -219,7 +219,7 @@ function addPptxRoster(pptx: any, src: Source): void {
     slide.addText(`+${view.reserves.length - reserves.length} more`, { x: sideX + 0.06, y: reserveY + 0.3 + reserves.length * 0.17, w: sideW - 0.12, h: 0.14, fontFace: 'Segoe UI', fontSize: 6.5, italic: true, color: '94A3B8', margin: 0 })
   }
 
-  slide.addText(src.plan.operation, { x: 0.45, y: 7.15, w: 8, h: 0.18, fontFace: 'Segoe UI', fontSize: 8, color: '94A3B8', margin: 0 })
+  slide.addText(`${src.plan.operation} · ${view.meta}`, { x: 0.45, y: 7.15, w: 8, h: 0.18, fontFace: 'Segoe UI', fontSize: 8, color: '94A3B8', margin: 0 })
   slide.addText(view.extraSquads ? `+${view.extraSquads} squads not shown` : '', { x: 9.2, y: 7.15, w: 3.68, h: 0.18, fontFace: 'Consolas', fontSize: 7, color: '94A3B8', align: 'right', margin: 0 })
 }
 
@@ -478,7 +478,7 @@ function addPdfRoster(doc: any, src: Source): void {
   doc.setTextColor(148, 163, 184)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(6.5)
-  doc.text(src.plan.operation, 0.45, 7.22)
+  doc.text(`${src.plan.operation} · ${view.meta}`, 0.45, 7.22, { maxWidth: 9 })
   if (view.extraSquads) doc.text(`+${view.extraSquads} squads not shown`, 9.78, 7.22, { maxWidth: 3.1, align: 'right' })
 }
 

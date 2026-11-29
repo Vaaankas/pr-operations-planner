@@ -260,7 +260,7 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
       </div>
 
       <div className="absolute bottom-[2%] left-[3.4%] right-[3.4%] flex items-center justify-between font-mono text-[#94a3b8]" style={{ fontSize: 'clamp(7px, 0.62vw, 9px)' }}>
-        <span>{plan.operation}</span>
+        <span>{plan.operation} · {view.meta}</span>
         {view.extraSquads ? <span>+{view.extraSquads} squads not shown</span> : null}
       </div>
     </div>
