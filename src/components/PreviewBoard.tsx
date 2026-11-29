@@ -98,7 +98,7 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
   const view = buildRosterView(plan, map, layer)
   const reservesDense = view.reserves.length > 14
   const reserveLimit = reservesDense ? 24 : 14
-  const hiddenReserves = Math.max(0, view.reserves.length - reserveLimit)
+  const hiddenReserves = view.reserves.length > reserveLimit ? view.reserves.length - (reserveLimit - 1) : 0
   const visibleReserves = hiddenReserves > 0
     ? view.reserves.slice(0, reserveLimit - 1)
     : view.reserves
