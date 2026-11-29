@@ -237,7 +237,7 @@ function addPptxRoster(pptx: any, src: Source): void {
   slide.background = { color: 'FFFFFF' }
   const amber = 'FBBF24'
   slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: PAGE_W, h: 0.08, fill: { color: amber } })
-  slide.addText('ROSTER', { x: 0.45, y: 0.26, w: 5, h: 0.46, fontFace: 'Segoe UI', fontSize: 24, bold: true, color: '0F172A', charSpacing: 2, margin: 0 })
+  slide.addText('Roster', { x: 0.45, y: 0.26, w: 5, h: 0.46, fontFace: 'Segoe UI', fontSize: 24, bold: true, color: '0F172A', charSpacing: 2, margin: 0 })
   slide.addText(
     [
       { text: `${view.total}/50 players`, options: { bold: true, color: '0F172A' } },
@@ -323,12 +323,17 @@ export async function buildPptx(src: Source, opts: ExportOptions, onProgress?: (
     title.addText('PROJECT REALITY', { x: 0.55, y: 0.52, w: 5.5, h: 0.22, fontFace: 'Consolas', fontSize: 10, bold: true, color: '94A3B8', charSpacing: 3, margin: 0 })
     title.addText(src.plan.operation, { x: 0.55, y: 1.15, w: 6.25, h: 1.45, fontFace: 'Segoe UI', fontSize: 36, bold: true, color: 'F8FAFC', margin: 0, fit: 'shrink' })
     title.addText(`${src.map.name} - ${layerDisplayName(src.layer)}`, { x: 0.55, y: 3.15, w: 6.25, h: 0.34, fontFace: 'Segoe UI', fontSize: 14, color: 'E2E8F0', margin: 0, fit: 'shrink' })
-    title.addText(sideName, { x: 0.55, y: 3.55, w: 2.0, h: 0.28, fontFace: 'Consolas', fontSize: 10, bold: true, color: 'CBD5E1', margin: 0 })
-    if (images.sideFlag) title.addImage({ data: images.sideFlag, x: 2.55, y: 3.53, w: 0.3, h: 0.22 })
+    const sideW = Math.max(0.45, sideName.length * 0.075)
+    const sideFlagX = 0.55 + sideW + 0.12
+    const vsX = sideFlagX + 0.42
+    const enemyFlagX = vsX + 0.38
+    const enemyNameX = enemyFlagX + 0.42
+    title.addText(sideName, { x: 0.55, y: 3.55, w: sideW + 0.1, h: 0.28, fontFace: 'Consolas', fontSize: 10, bold: true, color: 'CBD5E1', margin: 0 })
+    if (images.sideFlag) title.addImage({ data: images.sideFlag, x: sideFlagX, y: 3.53, w: 0.3, h: 0.22 })
     if (images.enemy) {
-      title.addText('vs', { x: 2.95, y: 3.55, w: 0.3, h: 0.28, fontFace: 'Consolas', fontSize: 10, bold: true, color: '64748B', margin: 0 })
-      if (images.enemyFlag) title.addImage({ data: images.enemyFlag, x: 3.3, y: 3.53, w: 0.3, h: 0.22 })
-      title.addText(enemyName, { x: 3.7, y: 3.55, w: 2.6, h: 0.28, fontFace: 'Consolas', fontSize: 10, bold: true, color: 'CBD5E1', margin: 0 })
+      title.addText('vs', { x: vsX, y: 3.55, w: 0.28, h: 0.28, fontFace: 'Consolas', fontSize: 10, bold: true, color: '64748B', margin: 0 })
+      if (images.enemyFlag) title.addImage({ data: images.enemyFlag, x: enemyFlagX, y: 3.53, w: 0.3, h: 0.22 })
+      title.addText(enemyName, { x: enemyNameX, y: 3.55, w: 2.6, h: 0.28, fontFace: 'Consolas', fontSize: 10, bold: true, color: 'CBD5E1', margin: 0 })
     }
     const conditions = layerConditions(src.layer)
     let cursor = 4.05
@@ -463,7 +468,7 @@ function addPdfRoster(doc: any, src: Source): void {
   doc.setTextColor(15, 23, 42)
   doc.setFont('SegoeUI', 'bold')
   doc.setFontSize(22)
-  doc.text('ROSTER', 0.45, 0.58)
+  doc.text('Roster', 0.45, 0.58)
   doc.setFont('SegoeUI', 'normal')
   doc.setFont('Consolas', 'bold')
   doc.setFontSize(7)
@@ -565,7 +570,7 @@ function addPdfRoster(doc: any, src: Source): void {
   doc.setTextColor(148, 163, 184)
   doc.setFont('SegoeUI', 'normal')
   doc.setFontSize(6.5)
-  doc.text(clipText(`${src.plan.operation} - ${view.meta}`, 80), 0.45, 7.22)
+  doc.text(`${src.plan.operation} - ${view.meta}`, 0.45, 7.22)
   if (view.extraSquads) doc.text(`+${view.extraSquads} squads not shown`, 9.78, 7.22, { align: 'right' })
 }
 
@@ -632,14 +637,19 @@ export async function buildPdf(src: Source, opts: ExportOptions, onProgress?: (d
     doc.setFont('Consolas', 'bold')
     doc.setFontSize(9)
     doc.setTextColor(203, 213, 225)
+    const sideW = Math.max(0.45, sideName.length * 0.075)
+    const sideFlagX = 0.55 + sideW + 0.12
+    const vsX = sideFlagX + 0.42
+    const enemyFlagX = vsX + 0.38
+    const enemyNameX = enemyFlagX + 0.42
     doc.text(sideName, 0.55, 3.65)
-    if (images.sideFlag) doc.addImage(images.sideFlag, 'PNG', 2.55, 3.52, 0.3, 0.22)
+    if (images.sideFlag) doc.addImage(images.sideFlag, 'PNG', sideFlagX, 3.52, 0.3, 0.22)
     if (images.enemy) {
       doc.setTextColor(100, 116, 139)
-      doc.text('vs', 2.95, 3.65)
-      if (images.enemyFlag) doc.addImage(images.enemyFlag, 'PNG', 3.3, 3.52, 0.3, 0.22)
+      doc.text('vs', vsX, 3.65)
+      if (images.enemyFlag) doc.addImage(images.enemyFlag, 'PNG', enemyFlagX, 3.52, 0.3, 0.22)
       doc.setTextColor(203, 213, 225)
-      doc.text(enemyName, 3.7, 3.65)
+      doc.text(enemyName, enemyNameX, 3.65)
     }
     const conditions = layerConditions(src.layer)
     let cursor = 4.1

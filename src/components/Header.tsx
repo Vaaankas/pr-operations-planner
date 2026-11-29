@@ -92,13 +92,13 @@ export function Header({ plan, map, layer, onOpenPicker, onExport, onHelp, saveE
           </span>
         </div>
 
-        <div className="pointer-events-none absolute left-1/2 top-1/2 flex w-full max-w-[390px] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 flex w-full max-w-[680px] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
           <input
             value={operation}
             onChange={(e) => setOperation(e.target.value)}
             onBlur={() => operation.trim() && operation !== plan.operation && planner.setMeta({ operation: operation.trim() })}
             onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-            className="pointer-events-auto w-[230px] max-w-full truncate rounded-sm border border-transparent bg-transparent px-1 text-center text-[14px] font-semibold leading-5 text-slate-100 outline-none hover:border-white/10 focus:border-amber-400/40"
+            className="pointer-events-auto w-[min(62vw,560px)] max-w-full truncate rounded-sm border border-transparent bg-transparent px-1 text-center text-[14px] font-semibold leading-5 text-slate-100 outline-none hover:border-white/10 focus:border-amber-400/40"
             title="Operation name"
           />
           <div

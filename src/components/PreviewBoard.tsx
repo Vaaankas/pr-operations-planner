@@ -109,6 +109,7 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
     ...(layer.conditions ?? []).map((condition) => condition.toUpperCase()),
   ])]
   const firstStage = plan.stages[0]
+  const titleLength = plan.operation.length
   return (
     <div className="relative h-full w-full bg-[#0b110d] text-[#f8fafc]">
       {firstStage && (
@@ -138,7 +139,10 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
         </div>
       )}
       <div className="absolute left-[4%] top-[8%] font-mono text-[11px] font-bold tracking-[0.28em] text-slate-400">PROJECT REALITY</div>
-      <div className="absolute left-[4%] top-[17%] w-[50%] font-semibold leading-none" style={{ fontSize: 'clamp(28px, 4vw, 56px)' }}>{plan.operation}</div>
+      <div
+        className="absolute left-[4%] top-[17%] w-[50%] font-semibold leading-[0.96]"
+        style={{ fontSize: titleLength > 42 ? 'clamp(18px, 2.2vw, 30px)' : titleLength > 30 ? 'clamp(22px, 2.8vw, 40px)' : 'clamp(28px, 4vw, 56px)' }}
+      >{plan.operation}</div>
       <div className="absolute left-[4%] top-[36%] w-[50%] font-medium text-slate-200" style={{ fontSize: 'clamp(15px, 1.6vw, 20px)' }}>{mapLayer}</div>
       <div className="absolute left-[4%] top-[42%] flex w-[50%] items-center gap-3 font-mono text-[12px] uppercase tracking-[0.14em] text-slate-400">
         <span className="text-slate-300">{faction}</span>
