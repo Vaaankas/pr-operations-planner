@@ -134,16 +134,17 @@ def size_km(world: int) -> int:
 
 def layer_display_name(mode: str, raw_type: str | None, players: int | None = None) -> str:
     raw = (raw_type or "").strip().lower()
+    suffix = {16: "Infantry", 32: "Alternative", 64: "Standard", 128: "Large"}.get(players, "")
     if raw == "headon" and mode == "gpm_cq":
-        return {16: "AAS Infantry", 32: "AAS Alternative", 64: "AAS Standard", 128: "AAS Large"}.get(players, "AAS")
+        return f"AAS {suffix}" if suffix else "AAS"
     if raw == "aasfullassets" and players == 128:
         return "AAS Large"
     if raw in LAYER_NAMES:
         return LAYER_NAMES[raw]
     if mode == "gpm_insurgency":
-        return "Insurgency"
+        return f"Insurgency {suffix}" if suffix else "Insurgency"
     if mode == "gpm_skirmish":
-        return "Skirmish"
+        return f"Skirmish {suffix}" if suffix else "Skirmish"
     return PvP_MODES.get(mode, mode)
 
 
