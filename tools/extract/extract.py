@@ -278,6 +278,8 @@ def classify(template: str) -> str:
         return "other"
     if t.startswith("rallypoint_"):
         return "asset"
+    if t.startswith("paradrop"):
+        return "asset"
     if t in kit_templates():
         return "kit"
     if "civ_trk_" in t and "bomb" in t:
@@ -883,6 +885,7 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         at_start = not tpl.get("atStart", False)
         base_label = (
             "Rally Point" if obj.lower().startswith("rallypoint_")
+            else "Paradrop Spawn" if obj.lower().startswith("paradrop")
             else TEMPLATE_LABEL_OVERRIDES.get(obj.lower())
             or (kit_label(obj) if cat == "kit" else (vehicle_names.get(obj.lower()) or prettify_template(obj)))
         )

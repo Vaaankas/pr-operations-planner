@@ -66,5 +66,6 @@
   "friendly_bunker": "icons/markers/friendly/bunker.webp",
   "friendly_rallyflag": "icons/markers/friendly/rallyflag.webp",
   "friendly_foxhole": "icons/markers/friendly/foxhole.webp",
-  "friendly_wire": "icons/markers/friendly/wire.webp"
+  "friendly_wire": "icons/markers/friendly/wire.webp",
+  "paradrop": "icons/markers/paradrop.webp"
 }

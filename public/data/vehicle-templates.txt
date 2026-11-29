@@ -399,6 +399,7 @@ supply             22 nva_trk_support
 logistics          22 nva_trk_zis5
 emplacement        18 pak36
 emplacement        23 pak40
+asset              25 paradrop
 aa                  8 pl_aa
 apc                 4 pl_aav_shilka
 apc                21 pl_acv_star1466

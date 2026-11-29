@@ -35,6 +35,9 @@ export function vehicleIconPath(assets: AssetManifest, vehicle: VehicleSpawn): s
   if (vehicle.template.startsWith('rallypoint_')) {
     return assets.markers.friendly_rallypoint
   }
+  if (vehicle.template.startsWith('paradrop')) {
+    return assets.markers.paradrop
+  }
   return assets.vehicleTemplates?.[vehicle.template]
     ?? assets.vehicles[vehicle.icon]
     ?? assets.vehicles[vehicle.category]
