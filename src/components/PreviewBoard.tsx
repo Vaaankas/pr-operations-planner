@@ -4,7 +4,7 @@ import type { LayerData, MapMeta, Plan, Stage } from '../types'
 import { usePlanner, useUI } from '../store'
 import { factionFlag, useAssets } from '../lib/assets'
 import { GameIcon } from '../lib/gameIcons'
-import { dataUrl, playerCount, stageTimeLabel } from '../lib/utils'
+import { dataUrl, hasRoster, stageTimeLabel } from '../lib/utils'
 import { layerDisplayName } from '../lib/layerLabels'
 import { stageSlideData } from '../lib/slide'
 import { buildRosterView, type RosterViewMember, type RosterViewSquad } from '../lib/rosterView'
@@ -336,10 +336,10 @@ export function PreviewBoard({ map, layer, plan, stage, previewEntry = 'stage' }
   const assets = useAssets()
   const stages = plan.stages
   const stageIndex = stages.findIndex((item) => item.id === stage.id)
-  const hasRoster = playerCount(plan) > 0
-  const stageOffset = hasRoster ? 2 : 1
+  const rosterPage = hasRoster(plan)
+  const stageOffset = rosterPage ? 2 : 1
   const stagePage = stageIndex + stageOffset
-  const [page, setPage] = useState(previewEntry === 'roster' && hasRoster ? 1 : stagePage)
+  const [page, setPage] = useState(previewEntry === 'roster' && rosterPage ? 1 : stagePage)
   const previousStageId = useRef(stage.id)
   const cacheKey = stagePreviewKey(plan, map, layer, stage, ui)
   const [preview, setPreview] = useState<{ key: string; data: string } | null>(null)
@@ -373,7 +373,7 @@ export function PreviewBoard({ map, layer, plan, stage, previewEntry = 'stage' }
 
   const src = preview?.key === cacheKey ? preview.data : getStagePreview(cacheKey)
   const slide = stageSlideData(plan, map, layer, stage)
-  const pageCount = stages.length + 1 + (hasRoster ? 1 : 0)
+  const pageCount = stages.length + 1 + (rosterPage ? 1 : 0)
 
   const switchPage = (direction: -1 | 1) => {
     const next = Math.max(0, Math.min(pageCount - 1, page + direction))
@@ -395,7 +395,7 @@ export function PreviewBoard({ map, layer, plan, stage, previewEntry = 'stage' }
 
   const pageName = page === 0
     ? 'Title'
-    : hasRoster && page === 1
+    : rosterPage && page === 1
       ? 'Roster'
       : stages[page - stageOffset]?.name ?? stage.name
   const pageSub = `${page + 1} / ${pageCount}${page >= stageOffset && stageTimeLabel(stages[page - stageOffset] ?? stage) ? ` - ${stageTimeLabel(stages[page - stageOffset] ?? stage)}` : ''}`
@@ -415,7 +415,7 @@ export function PreviewBoard({ map, layer, plan, stage, previewEntry = 'stage' }
       <div className="relative aspect-video w-full max-w-[1280px] overflow-hidden bg-[#f8fafc] shadow-2xl">
         {page === 0 ? (
           <TitleSlide plan={plan} map={map} layer={layer} />
-        ) : hasRoster && page === 1 ? (
+        ) : rosterPage && page === 1 ? (
           <RosterSlide plan={plan} map={map} layer={layer} />
         ) : (
           <StageSlideType slide={slide} src={src} plan={plan} assets={assets} />

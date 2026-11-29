@@ -1,5 +1,5 @@
 import type { AssetManifest, LayerData, MapMeta, Plan, Stage } from '../types'
-import { formatTime, playerCount, safeName } from './utils'
+import { formatTime, hasRoster, safeName } from './utils'
 import { layerDisplayName } from './layerLabels'
 import { buildRosterView, type RosterViewSquad } from './rosterView'
 import { captureStageDataUrl } from './konvaExport'
@@ -259,7 +259,7 @@ export async function buildPptx(src: Source, opts: ExportOptions, onProgress?: (
   }
 
   // roster
-  if ((opts.includeRoster || opts.rosterOnly) && playerCount(src.plan) > 0) addPptxRoster(pptx, src)
+  if ((opts.includeRoster || opts.rosterOnly) && hasRoster(src.plan)) addPptxRoster(pptx, src)
 
   const images = await renderAll(src, opts, onProgress)
 
@@ -527,7 +527,7 @@ export async function buildPdf(src: Source, opts: ExportOptions, onProgress?: (d
     doc.text(new Date(src.plan.createdAt).toLocaleDateString(), 0.7, 7.05)
   }
 
-  if ((opts.includeRoster || opts.rosterOnly) && playerCount(src.plan) > 0) {
+  if ((opts.includeRoster || opts.rosterOnly) && hasRoster(src.plan)) {
     newPage()
     addPdfRoster(doc, src)
   }

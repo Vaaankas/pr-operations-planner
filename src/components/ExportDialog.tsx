@@ -3,7 +3,7 @@ import { Download, FileImage, FileJson, FileText, Loader2, Presentation, X } fro
 import type { LayerData, MapMeta, Plan } from '../types'
 import { useUI } from '../store'
 import { buildPdf, buildPngZip, buildPptx, type ExportFormat, type ExportOptions } from '../lib/export'
-import { downloadBlob, safeName } from '../lib/utils'
+import { downloadBlob, hasRoster, safeName } from '../lib/utils'
 import { useAssets } from '../lib/assets'
 
 interface Props {
@@ -15,6 +15,7 @@ interface Props {
 export function ExportDialog({ plan, map, layer }: Props) {
   const ui = useUI()
   const assets = useAssets()
+  const rosterAvailable = hasRoster(plan)
   const [format, setFormat] = useState<ExportFormat>('pptx')
   const [resolution, setResolution] = useState<2048 | 3072>(2048)
   const [stages, setStages] = useState<'all' | 'active'>('all')
@@ -152,15 +153,16 @@ export function ExportDialog({ plan, map, layer }: Props) {
               <input type="checkbox" checked={includeRoster} disabled={rosterOnly} onChange={(e) => setIncludeRoster(e.target.checked)} className="accent-amber-400" />
               Include roster slide
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-[12px] text-slate-300">
+            <label className={`flex items-center gap-2 text-[12px] ${rosterAvailable ? 'cursor-pointer text-slate-300' : 'cursor-not-allowed text-slate-600'}`}>
               <input
                 type="checkbox"
-                checked={rosterOnly}
+                checked={rosterOnly && rosterAvailable}
+                disabled={!rosterAvailable}
                 onChange={(e) => {
                   setRosterOnly(e.target.checked)
                   if (e.target.checked && format === 'png') setFormat('pdf')
                 }}
-                className="accent-amber-400"
+                className="accent-amber-400 disabled:opacity-40"
               />
               Roster only
             </label>

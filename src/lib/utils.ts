@@ -162,6 +162,12 @@ export function defaultRoster(): Plan['roster'] {
   }
 }
 
+export function hasRoster(plan: Plan): boolean {
+  return Boolean(plan.roster.commander)
+    || plan.roster.squads.length > 0
+    || plan.roster.unassigned.length > 0
+}
+
 export function playerCount(plan: Plan): number {
   return (
     (plan.roster.commander ? 1 : 0) +
