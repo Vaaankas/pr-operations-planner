@@ -6,7 +6,7 @@ import { captureTeam, isCapturable, teamName } from '../lib/flags'
 import { groupRoute, routeGroupLabel } from '../lib/routes'
 import { dataUrl } from '../lib/utils'
 
-export const ROUTE_COLORS = ['#38bdf8', '#fb923c', '#a78bfa', '#34d399', '#f472b6', '#facc15']
+export const ROUTE_COLORS = ['#1d4ed8', '#fb923c', '#a78bfa', '#34d399', '#f472b6', '#facc15']
 
 export function routeColor(index: number): string {
   return ROUTE_COLORS[index % ROUTE_COLORS.length]
