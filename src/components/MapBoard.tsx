@@ -3237,7 +3237,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     Approximate, based on measured paradrop travel.
                   </div>
                   <div className="mt-0.5 text-[9px] text-slate-500">
-                    {waveCount} wave{waveCount === 1 ? '' : 's'} · next wave ~5s after previous
+                    {waveCount} wave{waveCount === 1 ? '' : 's'}. Next wave ~5s after previous
                   </div>
                 </>
               )
