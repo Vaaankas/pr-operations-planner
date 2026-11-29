@@ -2246,7 +2246,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                       <KonvaImage
                         image={tintedAssetImage(iconPath, selectedColor)}
                         x={-s / 2}
-                        y={-s / 2}
+                        y={v.template.startsWith('paradrop') ? -s * (45 / 64) : -s / 2}
                         width={s}
                         height={s}
                         listening={false}
