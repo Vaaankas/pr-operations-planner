@@ -56,7 +56,7 @@ LAYER_NAMES = {
 }
 
 ROUTE_COLORS = ["#38bdf8", "#fb923c", "#a78bfa", "#34d399"]
-EXCLUDED_LEVELS = {"saaremaa_winter", "grostok2", "daqing_oilfields_rmp", "desert_storm_rmp"}
+EXCLUDED_LEVELS = {"saaremaa_winter", "grostok2", "daqing_oilfields_rmp", "desert_storm_rmp", "shikotan_island"}
 SIZE_KM_OVERRIDES = {"gaza_2": 1, "fallujah_west": 1}
 
 FACTIONS = {

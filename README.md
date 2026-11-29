@@ -8,7 +8,7 @@ Static site. No accounts, no backend, no tracking. Plans live in the browser.
 
 ## What it does
 
-- **84 maps / 402 PvP layers** extracted from a local PR install: AAS (`gpm_cq`), Insurgency (`gpm_insurgency`) and Skirmish (`gpm_skirmish`). CNC is deliberately excluded.
+- **83 maps / 400 PvP layers** extracted from a local PR install: AAS (`gpm_cq`), Insurgency (`gpm_insurgency`) and Skirmish (`gpm_skirmish`). CNC and non-vanilla levels are deliberately excluded.
 - **Accurate 2D map art** - the in-game minimap and its A-M / 1-13 grid. Overlays are mirrored against the texture axis so flags, vehicles and drawings land on the correct terrain.
 - **Complete vehicle and asset manifest** - every spawner, with team, localized name, weapon variant, template, rotation, respawn and real world position. Includes tanks, helicopters, boats, logistics, static guns, ATGMs, bipods, kits, crates, ammocaches, rally points, paradrops and depots. Vehicle icons come from each template's own minimap icon; kit pickups use PR kit icons.
 - **Stage visibility** - toggle vehicles, enemy vehicles, static assets, objectives, markers, base protection, restricted areas, drawings, labels and vehicle paths. Individual asset visibility is stored per stage; clicking an Assets icon hides or restores it for that stage.
