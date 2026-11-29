@@ -29,7 +29,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-white/15 bg-[#0b110d] shadow-2xl">
+      <div onClick={(e) => e.stopPropagation()} className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-white/15 bg-[#0b110d] shadow-2xl">
         <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3">
           <ShieldCheck className="h-4 w-4 text-amber-400" />
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-slate-200">Field manual</span>
@@ -39,19 +39,13 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 text-[12px] leading-relaxed text-slate-300">
           <section>
             <h3 className="mb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400/90">Build the plan</h3>
-            <div className="grid gap-x-4 gap-y-1.5 text-slate-400 sm:grid-cols-[110px_1fr]">
-              <span className="text-slate-200">Roster</span>
-              <span>commander, up to nine squads; drag to reorder or drop on map.</span>
-              <span className="text-slate-200">Routes</span>
-              <span>show lanes and flags.</span>
-              <span className="text-slate-200">Assets &amp; vehicles</span>
-              <span>move, claim, edit routes; click an icon to hide/show.</span>
-              <span className="text-slate-200">Draw</span>
-              <span>lines, areas, labels and markers.</span>
-              <span className="text-slate-200">Stages</span>
-              <span>reorder cards; new stages inherit; clocks optional.</span>
-              <span className="text-slate-200">Orders</span>
-              <span>drop squad or CMD rows into the Stage Orders box.</span>
+            <div className="space-y-1.5 text-slate-400">
+              <p><span className="text-slate-200">Roster</span> - commander, up to nine squads; reorder or drop a squad/CMD row on the map.</p>
+              <p><span className="text-slate-200">Routes</span> - show lanes and flags; multiple lanes can be visible.</p>
+              <p><span className="text-slate-200">Assets and vehicles</span> - move, claim and route vehicles; click icons to hide/show; locked assets cannot move.</p>
+              <p><span className="text-slate-200">Draw</span> - freehand, shapes, labels and markers.</p>
+              <p><span className="text-slate-200">Stages</span> - reorder cards; new stages inherit drawings and positions; clocks optional; visibility is per stage.</p>
+              <p><span className="text-slate-200">Orders</span> - drop squad or CMD rows into the Stage Orders box.</p>
             </div>
           </section>
 
