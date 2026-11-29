@@ -16,8 +16,6 @@ const CONTROL_ROWS: Array<[string, string]> = [
   ['Shift + drag selected', 'Start a route point from the move-start position'],
   ['Shift + rotate handle', 'Rotate selected vehicles individually'],
   ['Drag selected group', 'Move all movable, spawned vehicles together'],
-  ['Amber frame', 'Click once to select; drag inside to move; drag handles to resize the export crop'],
-  ['Frame reset', 'Stage panel frame button restores the full-map crop'],
 ]
 
 export function HelpDialog({ onClose }: { onClose: () => void }) {
@@ -47,6 +45,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
               <p><span className="text-slate-200">Assets and vehicles</span> - move, claim and route vehicles; click icons to hide/show; locked assets cannot move.</p>
               <p><span className="text-slate-200">Draw</span> - freehand, shapes, labels and markers.</p>
               <p><span className="text-slate-200">Stages</span> - reorder cards; new stages inherit drawings and positions; clocks optional; visibility is per stage.</p>
+              <p><span className="text-slate-200">Frame</span> - amber box sets the stage export crop; click it, drag inside to move, drag handles to resize; reset it from the stage panel.</p>
               <p><span className="text-slate-200">Orders</span> - drop squad or CMD icons into the Stage Orders box.</p>
             </div>
           </section>
@@ -69,7 +68,6 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
               Preview the roster and stage slides at the export layout before generating files.
               Export a 16:9 PowerPoint, a matching PDF, a ZIP of stage PNGs, or a roster-only brief.
               The amber frame sets the crop; stage notes become slide notes; map PNGs render at 2048 or 3072 px.
-              The frame is per stage and is used by both the preview and the exported map.
             </p>
           </section>
 
