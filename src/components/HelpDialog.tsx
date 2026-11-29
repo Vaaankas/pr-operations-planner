@@ -38,25 +38,22 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 text-[12px] leading-relaxed text-slate-300">
           <section>
-            <h3 className="mb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400/90">Start</h3>
-            <p className="text-slate-400">
-              Pick a map, layer and planning side. Each layer has its own assets, flags and AAS routes.
-              A moon beside a layer name marks night lighting.
-            </p>
-            <ul className="mt-2 space-y-1 text-slate-400">
-              <li><span className="text-slate-200">Routes</span> - toggle lanes and individual flags in the Routes tab. Multiple lanes can be visible at once.</li>
-              <li><span className="text-slate-200">Flag owner</span> - click the faction control in Routes to cycle owner or neutral.</li>
-            </ul>
-          </section>
-
-          <section>
             <h3 className="mb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400/90">Build the plan</h3>
             <ul className="space-y-1 text-slate-400">
               <li><span className="text-slate-200">Roster</span> - commander, up to nine squads, and a 50-player reference. Drag players or squads to reorder.</li>
               <li><span className="text-slate-200">Assets</span> - vehicles, static weapons, rallies, crates and paradrops. Click an asset icon to hide or show it for the active stage; locked assets cannot move.</li>
-              <li><span className="text-slate-200">Vehicles</span> - drag to move, claim for a squad, and select a route to add turning points.</li>
+              <li><span className="text-slate-200">Vehicles</span> - drag to move, claim for a squad, and edit turning points. Use Routes to show lanes and flags.</li>
               <li><span className="text-slate-200">Draw</span> - use the drawing tools for lines, areas, labels and markers. Outline and label size are in the drawing options bar.</li>
             </ul>
+          </section>
+
+          <section>
+            <h3 className="mb-1 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400/90"><Clock className="h-3 w-3" /> Stages</h3>
+            <p className="text-slate-400">
+              Drag stage cards to set briefing order. New stages inherit the previous stage's drawings and vehicle positions.
+              Mission clocks are optional; hover a stage and press Delete to remove it.
+              Asset visibility, drawings and vehicle moves are saved per stage.
+            </p>
           </section>
 
           <section>
@@ -72,15 +69,6 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
           </section>
 
           <section>
-            <h3 className="mb-1 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400/90"><Clock className="h-3 w-3" /> Stages</h3>
-            <p className="text-slate-400">
-              Drag stage cards to set briefing order. New stages inherit the previous stage's drawings and vehicle positions.
-              Mission clocks are optional; hover a stage and press Delete to remove it.
-              Asset visibility, drawings and vehicle moves are saved per stage.
-            </p>
-          </section>
-
-          <section>
             <h3 className="mb-1 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400/90"><Download className="h-3 w-3" /> Export</h3>
             <p className="text-slate-400">
               Export a 16:9 PowerPoint, a matching PDF, a ZIP of stage PNGs, or a roster-only brief.
@@ -91,7 +79,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
           <section className="rounded border border-white/10 bg-black/25 px-3 py-2">
             <h3 className="mb-1 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400"><Moon className="h-3 w-3" /> Data</h3>
             <p className="text-[11px] text-slate-500">
-              Vanilla Project Reality: BF2 map, flag and spawn data. Night layers are detected from each layer's active lighting files.
+              Vanilla Project Reality: BF2 map, flag and spawn data. A moon marks night layers, detected from the active lighting files.
               The planner is a static site: no accounts, no server, and plans stay in the browser.
             </p>
           </section>
