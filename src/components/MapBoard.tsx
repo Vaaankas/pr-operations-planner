@@ -1457,7 +1457,10 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         const at = normToScreen(el.at)
         const r = (SQUAD_ICON_PX / 2) * iconScale * iconSize
         const commander = el.squadNumber === 0
-        const icon = commander ? assets.commander : assets.squads[String(el.squadNumber)]
+        const liveIndex = plan.roster.squads.findIndex((squad) => squad.id === el.squadId)
+        const squadNumber = commander ? 0 : liveIndex >= 0 ? liveIndex + 1 : el.squadNumber
+        const squadColor = commander ? '#2563eb' : liveIndex >= 0 ? plan.roster.squads[liveIndex].color : el.squadColor
+        const icon = commander ? assets.commander : assets.squads[String(squadNumber)]
         return (
           <Group
             key={el.id}
@@ -1486,11 +1489,11 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               commander ? (
                 <KonvaImage image={assetImage(icon)} x={-r} y={-r} width={r * 2} height={r * 2} listening={false} />
               ) : (
-                <KonvaImage image={tintedAssetImage(icon, el.squadColor)} x={-r} y={-r} width={r * 2} height={r * 2} listening={false} />
+                <KonvaImage image={tintedAssetImage(icon, squadColor)} x={-r} y={-r} width={r * 2} height={r * 2} listening={false} />
               )
             ) : (
               <Text
-                text={commander ? '★' : String(el.squadNumber)}
+                text={commander ? '★' : String(squadNumber)}
                 x={-r}
                 y={-r * 0.66}
                 width={r * 2}
