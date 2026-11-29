@@ -2412,7 +2412,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   id={nodeId}
                   x={p.x * mapW}
                   y={p.y * mapH}
-                  rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.category === 'objective' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(dragVehicle?.id === v.id ? vehiclePosition(v).rotation : pos.rotation)}
+                  rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.category === 'objective' || v.category === 'kit' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(dragVehicle?.id === v.id ? vehiclePosition(v).rotation : pos.rotation)}
                   draggable={ui.tool === 'select' && ready && !isStaticAssetVehicle(v)}
                   listening={ui.tool === 'select' || ui.tool === 'erase'}
                   opacity={1}
@@ -2744,7 +2744,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   y={p.y * mapH}
                 >
                   <Group
-                    rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.category === 'objective' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(dragVehicle?.id === v.id ? vehiclePosition(v).rotation : pos.rotation)}
+                    rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.category === 'objective' || v.category === 'kit' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(dragVehicle?.id === v.id ? vehiclePosition(v).rotation : pos.rotation)}
                   >
                     {v.template.startsWith('paradrop') ? (() => {
                       const outline = s + 4 * iconScale
