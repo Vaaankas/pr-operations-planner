@@ -290,7 +290,7 @@ export async function buildPptx(src: Source, opts: ExportOptions, onProgress?: (
     const mapSize = 7.0
     slide.addImage({ data, x: PAGE_W - mapSize - 0.28, y: 0.25, w: mapSize, h: mapSize })
     slide.addText(slideData.footer, {
-      x: 0.45, y: 7.12, w: 8.0, h: 0.2, fontFace: 'Segoe UI', fontSize: 8, color: '94A3B8',
+      x: 0.45, y: 7.3, w: 8.0, h: 0.16, fontFace: 'Segoe UI', fontSize: 7.5, color: '94A3B8',
     })
     if (notes) slide.addNotes(ordersPlainText(notes, src.plan))
   }
@@ -566,7 +566,7 @@ export async function buildPdf(src: Source, opts: ExportOptions, onProgress?: (d
     doc.addImage(data, 'JPEG', PAGE_W - mapSize - 0.28, 0.25, mapSize, mapSize)
     doc.setFontSize(7)
     doc.setTextColor(148, 163, 184)
-    doc.text(slideData.footer, 0.45, 7.2)
+    doc.text(slideData.footer, 0.45, 7.32)
   }
 
   return doc.output('blob')
