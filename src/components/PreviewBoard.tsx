@@ -141,7 +141,7 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
           <span className="text-[#64748b]">/50 players</span>
         </div>
       </div>
-      <div className="absolute bottom-[6%] left-[76.5%] right-[3.4%] top-[16%] flex min-h-0 flex-col gap-1.5">
+      <div className="absolute bottom-[6%] left-[76.5%] right-[3.4%] top-[12%] flex min-h-0 flex-col gap-1.5">
         <div className="shrink-0 border border-[#cbd5e1] bg-white">
           <div className="bg-[#111827] px-1.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fde68a]">Commander</div>
           {view.commander ? (
@@ -196,7 +196,7 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
       </div>
 
       <div
-        className="absolute bottom-[6%] left-[3.4%] right-[26%] top-[16%] grid gap-1.5"
+        className="absolute bottom-[6%] left-[3.4%] right-[26%] top-[12%] grid gap-1.5"
         style={{
           gridTemplateColumns: `repeat(${squadColumns}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${squadRows}, minmax(0, 1fr))`,
