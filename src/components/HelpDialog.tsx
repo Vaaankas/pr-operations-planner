@@ -37,7 +37,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
             <div className="grid grid-cols-2 gap-x-6 gap-y-1 font-mono text-[11px] text-slate-400">
               <span>Wheel</span><span>Zoom to cursor (20×)</span>
               <span>Drag empty map</span><span>Pan (Select tool)</span>
-              <span>Middle mouse drag</span><span>Pan with any tool</span>
+              <span>Middle mouse drag</span><span>Pan only; never selects or edits</span>
               <span>Click / drag</span><span>Draw lines, arrows and areas</span>
               <span>V / P / L / A / D</span><span>Select, draw, line, arrow, ruler</span>
               <span>R / O / G / T</span><span>Rect, ellipse, polygon, label</span>
@@ -51,10 +51,15 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
               <span>Ctrl/Cmd + click</span><span>Add or remove an asset/drawing from the selection</span>
               <span>Shift + drag</span><span>Box-select visible vehicles</span>
               <span>Shift + click selected</span><span>Set that vehicle as the group rotation pivot</span>
+              <span>Shift + drag selected</span><span>Start a route point from the vehicle's move-start position</span>
               <span>Shift + rotate handle</span><span>Rotate each selected vehicle in place</span>
+              <span>Drag selected group</span><span>Move all movable, spawned vehicles together</span>
               <span>Click asset icon</span><span>Hide/show the asset for the current stage</span>
               <span>Drag vehicle path</span><span>Insert or move a turning point</span>
               <span>Right-click turn point</span><span>Remove that turning point</span>
+              <span>Outline</span><span>Black stroke around drawing tools and labels</span>
+              <span>Label SIZE</span><span>Font size for new labels</span>
+              <span>Dashed</span><span>Available for line, arrow, ruler, rect, ellipse and polygon</span>
             </div>
           </section>
 
