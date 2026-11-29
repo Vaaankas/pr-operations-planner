@@ -26,6 +26,7 @@ export interface RosterViewSquad {
   color: string
   kits: string[]
   members: RosterViewMember[]
+  extraMembers: RosterViewMember[]
   hiddenMembers: number
   vehicles: RosterViewVehicle[]
 }
@@ -117,6 +118,7 @@ export function buildRosterView(plan: Plan, map: MapMeta, layer: LayerData): Ros
       members: squad.members.slice(0, 8).map((member, memberIndex) =>
         memberView(member, assignments, memberIndex === 0 ? 'SL' : memberIndex === 1 ? '2IC' : undefined),
       ),
+      extraMembers: squad.members.slice(8).map((member) => memberView(member, assignments)),
       hiddenMembers: Math.max(0, squad.members.length - 8),
       vehicles,
     }
