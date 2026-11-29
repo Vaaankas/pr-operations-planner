@@ -618,6 +618,13 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       const box = { ...marqueeRef.current, x2: p.x, y2: p.y }
       marqueeRef.current = box
       setMarquee(box)
+      if (Math.abs(box.x2 - box.x1) >= 3 && Math.abs(box.y2 - box.y1) >= 3) {
+        const ids = vehiclesInMarquee(box)
+        const current = useUI.getState().selectedIds
+        if (ids.length !== current.length || ids.some((id) => !current.includes(id))) {
+          useUI.getState().selectMany(ids, 'vehicle')
+        }
+      }
       return
     }
     if (!preview && ui.tool === 'select' && !panStart.current && !pendingRef.current && !draft) {
@@ -703,19 +710,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         if (id && useUI.getState().selectedIds.includes(id)) useUI.getState().setPrimarySelected(id, 'vehicle')
         return
       }
-      const left = Math.min(box.x1, box.x2)
-      const right = Math.max(box.x1, box.x2)
-      const top = Math.min(box.y1, box.y2)
-      const bottom = Math.max(box.y1, box.y2)
-      const ids: string[] = []
-      for (const vehicle of layer.vehicles.filter(vehicleVisible)) {
-        const pos = vehiclePosition(vehicle)
-        const point = worldToDisplayNorm(pos.x, pos.z, layer.world)
-        const x = point.x * mapW * view.scale + view.x
-        const y = point.y * mapH * view.scale + view.y
-        if (x >= left && x <= right && y >= top && y <= bottom) ids.push(`veh_${vehicle.id}`)
-      }
-      useUI.getState().selectMany(ids, 'vehicle')
+      useUI.getState().selectMany(vehiclesInMarquee(box), 'vehicle')
       return
     }
     if (panStart.current) {
@@ -1034,6 +1029,22 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       }
     }
     return best
+  }
+
+  const vehiclesInMarquee = (box: { x1: number; y1: number; x2: number; y2: number }): string[] => {
+    const left = Math.min(box.x1, box.x2)
+    const right = Math.max(box.x1, box.x2)
+    const top = Math.min(box.y1, box.y2)
+    const bottom = Math.max(box.y1, box.y2)
+    const ids: string[] = []
+    for (const vehicle of layer.vehicles.filter(vehicleVisible)) {
+      const pos = vehiclePosition(vehicle)
+      const point = worldToDisplayNorm(pos.x, pos.z, layer.world)
+      const x = point.x * mapW * view.scale + view.x
+      const y = point.y * mapH * view.scale + view.y
+      if (x >= left && x <= right && y >= top && y <= bottom) ids.push(`veh_${vehicle.id}`)
+    }
+    return ids
   }
 
   const stageCursor = panning ? 'grabbing' : ui.tool === 'select' ? 'default' : 'crosshair'
