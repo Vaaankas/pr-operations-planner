@@ -70,6 +70,7 @@ export interface VehicleSpawn {
   ttl?: number | null
   rallyCount?: number
   requiredTeam?: number
+  neutralCrate?: boolean
   paradropDistance?: number | null
   paradropMax?: number | null
   cp: number | null

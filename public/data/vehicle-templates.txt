@@ -161,7 +161,7 @@ asset              16 deployable_commandpost_us
 emplacement         3 deployable_spike_sp
 aa                  6 deployable_stinger
 car                 1 engineer_pickup
-crate             529 fixed_supply_crate
+crate             538 fixed_supply_crate
 crate              44 fixed_supply_crate_arg
 crate              25 fixed_supply_crate_cf
 crate              84 fixed_supply_crate_ch
@@ -177,11 +177,11 @@ crate              44 fixed_supply_crate_pl
 crate             258 fixed_supply_crate_ru
 crate              67 fixed_supply_crate_saf
 crate              33 fixed_supply_crate_tal
-crate             173 fixed_supply_crate_us
-crate              20 fixed_supply_crate_vnnva
-crate             136 fixed_supply_crate_ww2ger
-crate              66 fixed_supply_crate_ww2rus
-crate              87 fixed_supply_crate_ww2usa
+crate             171 fixed_supply_crate_us
+crate              18 fixed_supply_crate_vnnva
+crate             129 fixed_supply_crate_ww2ger
+crate              63 fixed_supply_crate_ww2rus
+crate              83 fixed_supply_crate_ww2usa
 apc                18 fr_acv_vab
 attack_heli         5 fr_ahe_sa342
 attack_heli         2 fr_ahe_tiger

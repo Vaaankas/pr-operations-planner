@@ -3048,6 +3048,11 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             {delayed && (
               <div className="mt-1 font-mono text-[10px] text-slate-400">Will spawn in {formatTime(delayRemaining)}</div>
             )}
+            {vehicle.neutralCrate && (
+              <div className="mt-1 text-[9px] text-slate-500">
+                Neutral supply crate. Becomes the owning faction&apos;s crate when the flag is captured.
+              </div>
+            )}
             {rallyExpiry && (
               <>
                 <div className="mt-1 font-mono text-[9px] text-slate-400">{rallyExpiry}</div>

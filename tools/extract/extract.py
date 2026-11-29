@@ -900,7 +900,11 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
             and cp_team not in variants
         )
         targets: list[tuple[str, int | None, int | None]] = []
-        if unresolved_neutral:
+        neutral_crate = False
+        if unresolved_neutral and all(classify(value) == "crate" for value in variants.values()):
+            neutral_crate = True
+            targets.append(("fixed_supply_crate", 0, None))
+        elif unresolved_neutral:
             for target_team, target_obj in variants.items():
                 targets.append((target_obj, target_team, target_team))
         else:
@@ -924,7 +928,8 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
             # start for its spawn delay. Default (field absent) is on the pad.
             at_start = not tpl.get("atStart", False)
             base_label = (
-                "Rally Point" if obj.lower().startswith("rallypoint_")
+                "Supply Crate" if neutral_crate
+                else "Rally Point" if obj.lower().startswith("rallypoint_")
                 else "Paradrop Spawn" if obj.lower().startswith("paradrop")
                 else TEMPLATE_LABEL_OVERRIDES.get(obj.lower())
                 or (kit_label(obj) if cat == "kit" else (vehicle_names.get(obj.lower()) or prettify_template(obj)))
@@ -961,6 +966,8 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
             }
             if required_team is not None:
                 row["requiredTeam"] = required_team
+            if neutral_crate:
+                row["neutralCrate"] = True
             vehicles.append(row)
 
     # Rallyplaceable objects are map-authored spawn positions. Collapse nearby
