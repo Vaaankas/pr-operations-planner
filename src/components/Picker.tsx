@@ -200,7 +200,18 @@ export function Picker({ index, currentMapId, currentLayerId, currentSide, onSta
                             className={`flex w-full items-center gap-2 rounded border px-3 py-2.5 text-left transition ${active ? 'border-amber-400/60 bg-amber-400/10' : 'border-white/5 bg-black/20 hover:border-white/15'}`}
                           >
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate text-[13px] font-medium text-slate-100">{layerDisplayName(l)}</span>
+                              <span className="flex min-w-0 items-center gap-1.5">
+                                <span className="truncate text-[13px] font-medium text-slate-100">{layerDisplayName(l)}</span>
+                                {l.night && (
+                                  <span
+                                    className="shrink-0 text-indigo-300"
+                                    title="Night layer - dark lighting"
+                                    aria-label="Night layer"
+                                  >
+                                    <Moon className="h-3.5 w-3.5" />
+                                  </span>
+                                )}
+                              </span>
                               <span className="mt-1 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider">
                                 <span className="flex min-w-0 max-w-[92px] items-center gap-1 text-rose-400">
                                   {flag1 && <img src={dataUrl(flag1)} alt="" className="h-3 w-4 shrink-0 object-fill" />}
@@ -213,15 +224,6 @@ export function Picker({ index, currentMapId, currentLayerId, currentSide, onSta
                                 </span>
                               </span>
                             </span>
-                            {l.night && (
-                              <span
-                                className="flex h-4 w-4 shrink-0 items-center justify-center text-indigo-300"
-                                title="Night layer - dark lighting"
-                                aria-label="Night layer"
-                              >
-                                <Moon className="h-3.5 w-3.5" />
-                              </span>
-                            )}
                             {active && <ChevronRight className="h-4 w-4 text-amber-400" />}
                           </button>
                         )
