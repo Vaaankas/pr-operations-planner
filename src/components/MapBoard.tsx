@@ -172,6 +172,13 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const [panning, setPanning] = useState(false)
   const [marquee, setMarquee] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
   const marqueeRef = useRef<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
+  useEffect(() => {
+    if (!dragVehicle) return
+    const suppressContextMenu = (event: MouseEvent) => event.preventDefault()
+    window.addEventListener('contextmenu', suppressContextMenu, true)
+    return () => window.removeEventListener('contextmenu', suppressContextMenu, true)
+  }, [dragVehicle])
+
   const stopPanning = useCallback(() => {
     if (!panStart.current) return
     panStart.current = null
