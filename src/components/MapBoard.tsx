@@ -141,6 +141,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const [dragTurn, setDragTurn] = useState<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
   const [dragNewTurn, setDragNewTurn] = useState<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
   const dragNewTurnRef = useRef<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
+  const multiDragRef = useRef<{ primaryId: string; starts: { id: string; x: number; z: number; rotation: number }[] } | null>(null)
+  const multiRotateRef = useRef<{ pivotX: number; pivotZ: number; starts: { id: string; x: number; z: number; rotation: number }[] } | null>(null)
   const allowedFrame = useMemo(() => restrictedFrame(layer), [layer.restrictedAreas, layer.world])
   const [frameDraft, setFrameDraft] = useState<StageFrame>(stage.frame ?? allowedFrame)
   const frameDraftRef = useRef<StageFrame>(stage.frame ?? allowedFrame)
@@ -939,6 +941,22 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     while (delta < -180) delta += 360
     const rotation = (rotateStart.current.rotation + delta + 720) % 360
     setPreviewRotation(rotation)
+    const multi = multiRotateRef.current
+    if (multi && multi.starts.length > 1) {
+      const radians = (delta * Math.PI) / 180
+      const cos = Math.cos(radians)
+      const sin = Math.sin(radians)
+      for (const start of multi.starts) {
+        const x = start.x - multi.pivotX
+        const z = start.z - multi.pivotZ
+        planner.moveVehicle(start.id, {
+          x: multi.pivotX + x * cos - z * sin,
+          z: multi.pivotZ + x * sin + z * cos,
+          rotation: (start.rotation + delta + 720) % 360,
+        })
+      }
+      return
+    }
     planner.moveVehicle(selectedVehicle.id, {
       x: selectedVehiclePos.x,
       z: selectedVehiclePos.z,
@@ -2232,10 +2250,36 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                       planner.clearVehicleMove(v.id)
                     }
                   }}
-                  onDragStart={() => planner.checkpoint()}
+                  onDragStart={() => {
+                    planner.checkpoint()
+                    const ids = ui.selectedIds.filter((id) => id.startsWith('veh_'))
+                    if (ids.includes(nodeId) && ids.length > 1) {
+                      const starts = ids.flatMap((id) => {
+                        const vehicle = layer.vehicles.find((item) => `veh_${item.id}` === id)
+                        if (!vehicle) return []
+                        const p = vehiclePosition(vehicle)
+                        return [{ id: vehicle.id, x: p.x, z: p.z, rotation: p.rotation }]
+                      })
+                      multiDragRef.current = { primaryId: v.id, starts }
+                    } else {
+                      multiDragRef.current = null
+                    }
+                  }}
                   onDragMove={(e) => {
                     const node = e.target
                     const world = displayNormToWorld({ x: node.x() / mapW, y: node.y() / mapH }, layer.world)
+                    const multi = multiDragRef.current
+                    if (multi) {
+                      const start = multi.starts.find((item) => item.id === v.id)
+                      if (start) {
+                        const dx = world.x - start.x
+                        const dz = world.z - start.z
+                        for (const other of multi.starts) {
+                          if (other.id === v.id) continue
+                          planner.moveVehicle(other.id, { x: other.x + dx, z: other.z + dz, rotation: other.rotation })
+                        }
+                      }
+                    }
                     setDragVehicle({
                       id: v.id,
                       x: world.x,
@@ -2247,7 +2291,20 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   onDragEnd={(e) => {
                     const node = e.target
                     const world = displayNormToWorld({ x: node.x() / mapW, y: node.y() / mapH }, layer.world)
-                    planner.moveVehicle(v.id, { x: world.x, z: world.z, rotation: pos.rotation })
+                    const multi = multiDragRef.current
+                    if (multi) {
+                      const start = multi.starts.find((item) => item.id === v.id)
+                      if (start) {
+                        const dx = world.x - start.x
+                        const dz = world.z - start.z
+                        for (const item of multi.starts) {
+                          planner.moveVehicle(item.id, { x: item.x + dx, z: item.z + dz, rotation: item.rotation })
+                        }
+                      }
+                      multiDragRef.current = null
+                    } else {
+                      planner.moveVehicle(v.id, { x: world.x, z: world.z, rotation: pos.rotation })
+                    }
                     setDragVehicle(null)
                   }}
                   onTransformEnd={(e) => {
@@ -2520,6 +2577,16 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     angle: pointerAngle(e.clientX, e.clientY),
                     rotation: selectedVehiclePos.rotation,
                   }
+                  const ids = ui.selectedIds.filter((id) => id.startsWith('veh_'))
+                  if (ids.length > 1) {
+                    const starts = ids.flatMap((id) => {
+                      const vehicle = layer.vehicles.find((item) => `veh_${item.id}` === id)
+                      if (!vehicle) return []
+                      const p = vehiclePosition(vehicle)
+                      return [{ id: vehicle.id, x: p.x, z: p.z, rotation: p.rotation }]
+                    })
+                    multiRotateRef.current = { pivotX: selectedVehiclePos.x, pivotZ: selectedVehiclePos.z, starts }
+                  }
                   setPreviewRotation(selectedVehiclePos.rotation)
                 }
               }}
@@ -2531,10 +2598,12 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   e.currentTarget.releasePointerCapture(e.pointerId)
                 }
                 rotateStart.current = null
+                multiRotateRef.current = null
                 setPreviewRotation(null)
               }}
               onPointerCancel={() => {
                 rotateStart.current = null
+                multiRotateRef.current = null
                 setPreviewRotation(null)
               }}
               style={{
