@@ -94,6 +94,31 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
   )
 }
 
+function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: LayerData }) {
+  const side = layer.factions[String(plan.side)]
+  const subtitle = `${map.name} - ${layerDisplayName(layer)} - ${side?.name ?? `Team ${plan.side}`}`
+  const stages = plan.stages.map((candidate) => {
+    const time = candidate.timeEnabled !== false ? `${stageTimeLabel(candidate)} ` : ''
+    return `${time}${candidate.name}`
+  }).join('  |  ')
+  return (
+    <div className="relative h-full w-full bg-[#0b110d] text-[#f8fafc]">
+      <div className="absolute inset-y-0 left-0 w-[1.2%] bg-amber-400" />
+      <div className="absolute left-[4%] top-[8%] font-mono text-[10px] font-bold tracking-[0.28em] text-slate-400">PROJECT REALITY</div>
+      <div className="absolute left-[4%] top-[17%] w-[86%] font-semibold leading-none" style={{ fontSize: 'clamp(28px, 4vw, 56px)' }}>{plan.operation}</div>
+      <div className="absolute left-[4%] top-[37%] w-[86%] text-slate-300" style={{ fontSize: 'clamp(12px, 1.4vw, 18px)' }}>{subtitle}</div>
+      <div className="absolute left-[4%] top-[45%] h-[2px] w-[26%] bg-amber-400" />
+      <div className="absolute left-[4%] top-[50%] font-mono text-[10px] font-bold tracking-[0.18em] text-amber-400">OPERATION ORDER</div>
+      <div className="absolute left-[4%] top-[55%] text-slate-400" style={{ fontSize: 'clamp(10px, 1vw, 13px)' }}>
+        {plan.roster.squads.length} squads - {plan.stages.length} stages - {layer.controlPoints.length} control points
+      </div>
+      <div className="absolute left-[4%] top-[64%] font-mono text-[9px] font-bold tracking-[0.18em] text-amber-400">STAGES</div>
+      <div className="absolute left-[4%] right-[4%] top-[69%] text-slate-400" style={{ fontSize: 'clamp(9px, 0.9vw, 12px)' }}>{stages}</div>
+      <div className="absolute bottom-[7%] left-[4%] font-mono text-[9px] text-slate-500">{new Date(plan.createdAt).toLocaleDateString()}</div>
+    </div>
+  )
+}
+
 function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: LayerData }) {
   const view = buildRosterView(plan, map, layer)
   const reservesDense = view.reserves.length > 14
@@ -258,7 +283,7 @@ export function PreviewBoard({ map, layer, plan, stage }: Props) {
   const assets = useAssets()
   const stages = plan.stages
   const stageIndex = stages.findIndex((item) => item.id === stage.id)
-  const stagePage = stageIndex + 1
+  const stagePage = stageIndex + 2
   const [page, setPage] = useState(stagePage)
   const cacheKey = stagePreviewKey(plan, map, layer, stage, ui)
   const [preview, setPreview] = useState<{ key: string; data: string } | null>(null)
@@ -290,12 +315,12 @@ export function PreviewBoard({ map, layer, plan, stage }: Props) {
 
   const src = preview?.key === cacheKey ? preview.data : getStagePreview(cacheKey)
   const slide = stageSlideData(plan, map, layer, stage)
-  const pageCount = stages.length + 1
+  const pageCount = stages.length + 2
 
   const switchPage = (direction: -1 | 1) => {
     const next = Math.max(0, Math.min(pageCount - 1, page + direction))
     setPage(next)
-    if (next > 0) planner.setActiveStage(stages[next - 1].id)
+    if (next >= 2) planner.setActiveStage(stages[next - 2].id)
   }
 
   useEffect(() => {
@@ -310,10 +335,8 @@ export function PreviewBoard({ map, layer, plan, stage }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [page, stages])
 
-  const pageName = page === 0 ? 'Roster' : stages[page - 1]?.name ?? stage.name
-  const pageSub = page === 0
-    ? `0 / ${stages.length}`
-    : `${page} / ${stages.length}${stageTimeLabel(stages[page - 1] ?? stage) ? ` · ${stageTimeLabel(stages[page - 1] ?? stage)}` : ''}`
+  const pageName = page === 0 ? 'Title' : page === 1 ? 'Roster' : stages[page - 2]?.name ?? stage.name
+  const pageSub = `${page + 1} / ${pageCount}${page >= 2 && stageTimeLabel(stages[page - 2] ?? stage) ? ` - ${stageTimeLabel(stages[page - 2] ?? stage)}` : ''}`
 
   return (
     <div
@@ -329,6 +352,8 @@ export function PreviewBoard({ map, layer, plan, stage }: Props) {
     >
       <div className="relative aspect-video w-full max-w-[1280px] overflow-hidden bg-[#f8fafc] shadow-2xl">
         {page === 0 ? (
+          <TitleSlide plan={plan} map={map} layer={layer} />
+        ) : page === 1 ? (
           <RosterSlide plan={plan} map={map} layer={layer} />
         ) : (
           <StageSlideType slide={slide} src={src} plan={plan} assets={assets} />
