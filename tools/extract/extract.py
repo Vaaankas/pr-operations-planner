@@ -134,6 +134,8 @@ def size_km(world: int) -> int:
 
 def layer_display_name(mode: str, raw_type: str | None, players: int | None = None) -> str:
     raw = (raw_type or "").strip().lower()
+    if raw == "headon":
+        return {16: "AAS Infantry", 32: "AAS Alternative", 64: "AAS Standard", 128: "AAS Large"}.get(players, "AAS")
     if raw == "aasfullassets" and players == 128:
         return "AAS Large"
     if raw in LAYER_NAMES:
