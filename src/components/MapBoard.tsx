@@ -2097,6 +2097,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               return da.y - db.y || da.x - db.x
             })
             const denseLabels = visibleVehicles.length > 12 && (preview || view.scale < 0.9)
+            const activeVehiclePresent = hoverVehicleId !== null || ui.selectedIds.some((id) => id.startsWith('veh_'))
             const labelCandidates = visibleVehicles.map((v) => {
               const pos = vehiclePosition(v)
               const p = worldToDisplayNorm(pos.x, pos.z, layer.world)
@@ -2107,6 +2108,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               if (isDepotVehicle(v.template)) return null
               // Selected/hovered vehicles get one upright label in the top overlay.
               if (selected || hoverVehicleId === v.id) return null
+              // While a vehicle is active, suppress its neighbours' normal labels
+              // so an adjacent unit cannot appear to own the highlighted title.
+              if (activeVehiclePresent) return null
               // Crate and static-asset labels are map clutter; reveal them only
               // on hover or selection instead of stacking them at dense spawns.
               if ((v.category === 'crate' || v.category === 'asset') && !selected && hoverVehicleId !== v.id) return null
