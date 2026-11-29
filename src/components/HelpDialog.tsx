@@ -45,7 +45,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
               <p><span className="text-slate-200">Assets and vehicles</span> - move, claim and route vehicles; click icons to hide/show; locked assets cannot move.</p>
               <p><span className="text-slate-200">Draw</span> - freehand, shapes, labels and markers.</p>
               <p><span className="text-slate-200">Stages</span> - reorder cards; new stages inherit drawings and positions; clocks optional; visibility is per stage.</p>
-              <p><span className="text-slate-200">Frame</span> - amber box sets the stage export crop; click it, drag inside to move, drag handles to resize; reset it from the stage panel.</p>
+              <p><span className="text-slate-200">Frame</span> - orange box sets the stage export crop; click it, drag inside to move, drag handles to resize; reset it from the stage panel.</p>
               <p><span className="text-slate-200">Orders</span> - drop squad or CMD icons into the Stage Orders box.</p>
             </div>
           </section>
