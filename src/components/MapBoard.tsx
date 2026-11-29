@@ -140,7 +140,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const stageRef = useRef<Konva.Stage>(null)
   const [previewRotation, setPreviewRotation] = useState<number | null>(null)
   const [hoveredCache, setHoveredCache] = useState<number | null>(null)
-  const [dragVehicle, setDragVehicle] = useState<{ id: string; x: number; z: number; screenX: number; screenY: number } | null>(null)
+  const [dragVehicle, setDragVehicle] = useState<{ id: string; x: number; z: number; rotation: number; screenX: number; screenY: number } | null>(null)
   const [dragTurn, setDragTurn] = useState<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
   const [dragNewTurn, setDragNewTurn] = useState<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
   const dragNewTurnRef = useRef<{ vehicleId: string; index: number; x: number; z: number } | null>(null)
@@ -2381,6 +2381,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                       id: v.id,
                       x: world.x,
                       z: world.z,
+                      rotation: pos.rotation,
                       screenX: node.x() * view.scale + view.x,
                       screenY: node.y() * view.scale + view.y,
                     })
