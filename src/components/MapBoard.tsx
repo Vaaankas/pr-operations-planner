@@ -1200,8 +1200,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             stroke={color}
             fill={color}
             strokeWidth={sw}
-            pointerLength={el.arrow === 'none' ? 0 : (el.width * 5 + (outlineOnly ? 2.4 : 0)) * strokeScale}
-            pointerWidth={el.arrow === 'none' ? 0 : (el.width * 4.4 + (outlineOnly ? 2.4 : 0)) * strokeScale}
+            pointerLength={el.arrow === 'none' ? 0 : el.width * 5 * strokeScale}
+            pointerWidth={el.arrow === 'none' ? 0 : el.width * 4.4 * strokeScale}
             pointerAtBeginning={el.arrow === 'both'}
             pointerAtEnding={el.arrow !== 'none'}
             dash={el.dash ? [sw * 3, sw * 2.4] : undefined}
