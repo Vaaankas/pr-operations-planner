@@ -39,18 +39,20 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 text-[12px] leading-relaxed text-slate-300">
           <section>
             <h3 className="mb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400/90">Build the plan</h3>
-            <ul className="space-y-1.5 text-slate-400">
-              <li><span className="text-slate-200">Roster</span> - commander and up to nine squads. Drag rows to reorder. Drop a squad or CMD row on the map to mark the active stage; markers follow live roster numbers and colours.</li>
-              <li><span className="text-slate-200">Routes</span> - show lanes and flags in the Routes tab.</li>
-              <li><span className="text-slate-200">Assets and vehicles</span> - drag to move, claim for a squad, edit turning points. Click an asset icon to hide/show it; locked assets cannot move.</li>
-              <li><span className="text-slate-200">Draw</span> - lines, areas, labels and markers.</li>
-              <li>
-                <span className="text-slate-200">Stages</span> - drag cards to reorder; new stages inherit drawings and vehicle positions; clocks are optional.
-                <ul className="mt-1 list-disc space-y-1 pl-5">
-                  <li><span className="text-slate-200">Orders</span> - drop squad or CMD rows into the Stage Orders box.</li>
-                </ul>
-              </li>
-            </ul>
+            <div className="grid gap-x-4 gap-y-1.5 text-slate-400 sm:grid-cols-[110px_1fr]">
+              <span className="text-slate-200">Roster</span>
+              <span>commander, up to nine squads; drag to reorder or drop on map.</span>
+              <span className="text-slate-200">Routes</span>
+              <span>show lanes and flags.</span>
+              <span className="text-slate-200">Assets &amp; vehicles</span>
+              <span>move, claim, edit routes; click an icon to hide/show.</span>
+              <span className="text-slate-200">Draw</span>
+              <span>lines, areas, labels and markers.</span>
+              <span className="text-slate-200">Stages</span>
+              <span>reorder cards; new stages inherit; clocks optional.</span>
+              <span className="text-slate-200">Orders</span>
+              <span>drop squad or CMD rows into the Stage Orders box.</span>
+            </div>
           </section>
 
           <section>
@@ -77,7 +79,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
             <h3 className="mb-1 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400"><Database className="h-3 w-3" /> Sources and storage</h3>
             <p className="text-[11px] text-slate-500">
               83 vanilla Project Reality: BF2 maps and 400 PvP layers. Map art, flags, tickets, spawns, static assets and AAS routes are extracted from the game.
-              A moon marks night layers, detected from their active lighting files. The planner is a static site: plans stay in this browser and can be exported as JSON.
+              The planner is a static site: plans stay in this browser and can be exported as JSON.
             </p>
           </section>
         </div>
