@@ -43,7 +43,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
               <li><span className="text-slate-200">Roster</span> - commander, up to nine squads, and a 50-player reference. Drag players or squads to reorder.</li>
               <li><span className="text-slate-200">Assets</span> - vehicles, static weapons, rallies, crates and paradrops. Click an asset icon to hide or show it for the active stage; locked assets cannot move.</li>
               <li><span className="text-slate-200">Vehicles</span> - drag to move, claim for a squad, and edit turning points. Use Routes to show lanes and flags.</li>
-              <li><span className="text-slate-200">Draw</span> - use the drawing tools for lines, areas, labels and markers. Outline and label size are in the drawing options bar.</li>
+              <li><span className="text-slate-200">Draw</span> - use the drawing tools for lines, areas, labels and markers.</li>
             </ul>
           </section>
 
