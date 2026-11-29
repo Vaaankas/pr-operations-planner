@@ -106,23 +106,26 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
   const players = playerCount(plan)
   return (
     <div className="relative h-full w-full bg-[#0b110d] text-[#f8fafc]">
-      <div className="absolute inset-y-0 left-0 w-[1.2%] bg-amber-400" />
+      <div className="pointer-events-none absolute left-[2%] top-[11%] h-[32%] w-[46%] bg-[radial-gradient(ellipse_at_left,rgba(251,191,36,0.10),transparent_68%)]" />
       {map.images && (
-        <img
-          src={dataUrl(`maps/${map.images.image}`)}
-          alt=""
-          className="absolute right-[4%] top-[16%] aspect-square w-[42%] rounded-sm border border-white/10 object-cover opacity-90"
-        />
+        <div className="absolute right-[4%] top-[16%] aspect-square w-[42%] overflow-hidden rounded-sm border border-white/10">
+          <img src={dataUrl(`maps/${map.images.image}`)} alt="" className="h-full w-full object-cover opacity-80" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0b110d] via-transparent to-transparent" />
+        </div>
       )}
-      <div className="absolute left-[4%] top-[8%] font-mono text-[10px] font-bold tracking-[0.28em] text-slate-400">PROJECT REALITY</div>
+      <div className="absolute left-[4%] top-[8%] flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.28em] text-slate-400">
+        <span className="h-1.5 w-1.5 rotate-45 bg-amber-400" />
+        PROJECT REALITY
+      </div>
       <div className="absolute left-[4%] top-[17%] w-[50%] font-semibold leading-none" style={{ fontSize: 'clamp(28px, 4vw, 56px)' }}>{plan.operation}</div>
       <div className="absolute left-[4%] top-[36%] w-[50%] font-medium text-slate-200" style={{ fontSize: 'clamp(14px, 1.5vw, 19px)' }}>{mapLayer}</div>
       <div className="absolute left-[4%] top-[42%] flex w-[50%] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
         <span>{faction}</span>
         {sideFlag && <img src={dataUrl(sideFlag)} alt="" className="h-4 w-6 object-fill" />}
-        {enemyFlag && <><span className="text-slate-600">vs</span><img src={dataUrl(enemyFlag)} alt="" className="h-4 w-6 object-fill" /></>}
+        {enemy && <span className="text-slate-600">vs</span>}
+        {enemyFlag && <img src={dataUrl(enemyFlag)} alt="" className="h-4 w-6 object-fill" />}
+        {enemy && <span className="text-slate-300">{enemy.name}</span>}
       </div>
-      <div className="absolute left-[4%] top-[48%] h-[2px] w-[26%] bg-amber-400" />
       <div className="absolute left-[4%] top-[53%] flex items-center gap-5 font-mono text-slate-400">
         <span><span className="text-amber-400" style={{ fontSize: 'clamp(13px, 1.2vw, 16px)' }}>{players}</span> <span className="text-[10px] uppercase tracking-wider">players</span></span>
         <span><span className="text-amber-400" style={{ fontSize: 'clamp(13px, 1.2vw, 16px)' }}>{plan.roster.squads.length}</span> <span className="text-[10px] uppercase tracking-wider">squads</span></span>
