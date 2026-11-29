@@ -214,7 +214,7 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
           <div className="shrink-0 bg-[#111827] px-1.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fde68a]">Specialist kits</div>
           <div className="overflow-hidden px-1.5 py-1">
             {view.kits.map((kit) => (
-              <div key={kit.id} className="flex items-center gap-1 border-b border-[#e2e8f0] py-[1.5px] font-mono text-[9px] text-[#334155]">
+              <div key={kit.id} className="flex items-center gap-1 border-b border-[#e2e8f0] py-[1.5px] font-mono text-[9px] text-[#334155] last:border-b-0">
                 <span className="shrink-0 border border-[#cbd5e1] px-0.5 text-[7.5px] font-bold text-[#475569]">{kit.short}</span>
                 <span className="min-w-0 flex-1 truncate">{kit.name}</span>
                 <span className={kit.count > kit.limit ? 'font-bold text-rose-600' : kit.count ? 'font-bold text-amber-600' : 'text-[#94a3b8]'}>{kit.count}/{kit.limit}</span>
