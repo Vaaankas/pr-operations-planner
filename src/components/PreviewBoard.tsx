@@ -73,7 +73,7 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
         {squad.vehicles.slice(0, 3).map((vehicle) => (
           <div key={vehicle.id} className="border-t border-[#e2e8f0] px-1 py-[2px] text-[8.5px] text-[#475569]">
             <div className="flex min-w-0 items-center gap-1">
-              <span className="shrink-0 font-bold">#</span>
+              <span className="shrink-0 font-bold">{'\u25a0'}</span>
               <span className="min-w-0 flex-1 truncate" title={vehicle.label}>{vehicle.label}</span>
             </div>
             {vehicle.crew.length > 0 && (
