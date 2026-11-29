@@ -99,8 +99,8 @@ function pptxRosterCard(pptx: any, slide: any, squad: RosterViewSquad, x: number
     x: x + 0.29, y: y + 0.03, w: w - 1.08, h: 0.22,
     fontFace: 'Segoe UI', fontSize: 9.5, bold: true, color: textOn(squad.color), margin: 0, fit: 'shrink',
   })
-  const squadMeta = `${squad.type}${squad.kits.length ? ` ${squad.kits.join(' ')}` : ''}`
-  slide.addText(squadMeta, {
+  const squadMeta = squad.kits.length ? squad.kits.join(' ') : ''
+  if (squadMeta) slide.addText(squadMeta, {
     x: x + w - 1.18, y: y + 0.045, w: 0.62, h: 0.18,
     fontFace: 'Consolas', fontSize: 5.8, bold: true, color: textOn(squad.color), align: 'right', margin: 0, fit: 'shrink',
   })
@@ -317,7 +317,8 @@ function pdfRosterCard(doc: any, squad: RosterViewSquad, x: number, y: number, w
   doc.text(squad.name, x + 0.27, y + 0.18, { maxWidth: w - 1.02 })
   doc.setFont('courier', 'bold')
   doc.setFontSize(5.8)
-  doc.text(`${squad.type}${squad.kits.length ? ` ${squad.kits.join(' ')}` : ''} ${squad.members.length}${squad.hiddenMembers ? `+${squad.hiddenMembers}` : ''}/8`, x + w - 0.95, y + 0.18, { maxWidth: 0.9 })
+  const kitText = squad.kits.length ? `${squad.kits.join(' ')} ` : ''
+  doc.text(`${kitText}${squad.members.length}${squad.hiddenMembers ? `+${squad.hiddenMembers}` : ''}/8`, x + w - 0.95, y + 0.18, { maxWidth: 0.9 })
   squad.members.forEach((member, index) => {
     const rowY = y + 0.3 + index * 0.16
     doc.setDrawColor(226, 232, 240)

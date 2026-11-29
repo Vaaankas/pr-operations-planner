@@ -56,7 +56,6 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
         <span className="flex h-4 w-4 shrink-0 items-center justify-center border border-current/40 text-[8px]">{squad.number}</span>
         <span className="min-w-0 flex-1 truncate">{squad.name}</span>
         {squad.kits.length > 0 && <span className="shrink-0 text-[7px] opacity-75">{squad.kits.join(" ")}</span>}
-        <span className="shrink-0 text-[8px] opacity-80">{squad.type}</span>
         <span className={`shrink-0 text-[9px] ${squad.members.length > 8 ? 'text-amber-200' : 'opacity-80'}`}>
           {squad.members.length}{squad.hiddenMembers ? `+${squad.hiddenMembers}` : ''}/8
         </span>
