@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUp, Lock, Minus, Plus } from 'lucide-react'
 import { Stage, Layer, Image as KonvaImage, Line, Rect, Ellipse, Text, Group, Arrow, Circle, Shape, Transformer } from 'react-konva'
-import type Konva from 'konva'
+import Konva from 'konva'
 import type { KonvaEventObject } from 'konva/lib/Node'
+
+// Middle mouse is reserved for map panning; it must never start a Konva drag.
+Konva.dragButtons = [0]
 import type { ControlPoint, DrawElement, LayerData, MapMeta, Plan, Point, Stage as PlanStage, StageFrame, UIState, VehicleSpawn } from '../types'
 import { usePlanner, useUI } from '../store'
 import { affiliationColor, clamp, dataUrl, formatTime, isDepotVehicle, isHiddenVehicle, isRallyExpired, isStaticAssetVehicle, isSupportAsset, isVehicleHiddenByBounds, SQUAD_COLORS, vehicleDelayRemaining, vehicleReady } from '../lib/utils'
@@ -1110,6 +1113,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         }
       },
       onClick: (e: KonvaEventObject<MouseEvent>) => {
+        if (e.evt.button !== 0) return
         if (ui.tool !== 'select' && ui.tool !== 'erase') return
         e.cancelBubble = true
         if (ui.tool === 'erase') {
@@ -1725,7 +1729,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         onMouseMove={(e) => onStageMove(e)}
         onMouseUp={onStageUp}
         onClick={(e) => {
-          if (preview || ui.tool !== 'select' || e.evt.shiftKey) return
+          if (e.evt.button !== 0 || preview || ui.tool !== 'select' || e.evt.shiftKey) return
           if (suppressClick.current) {
             suppressClick.current = false
             return
@@ -2279,6 +2283,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   listening={ui.tool === 'select' || ui.tool === 'erase'}
                   opacity={1}
                   onClick={(e) => {
+                    if (e.evt.button !== 0) return
                     if (ui.tool === 'erase') {
                       e.cancelBubble = true
                       planner.clearVehicleMove(v.id)
