@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { X, MousePointer2, Clock, Download, ExternalLink, ShieldCheck, Database } from 'lucide-react'
+import { X, MousePointer2, Download, ExternalLink, ShieldCheck, Database } from 'lucide-react'
 
 const CONTROL_ROWS: Array<[string, string]> = [
   ['Wheel', 'Zoom to the cursor'],
