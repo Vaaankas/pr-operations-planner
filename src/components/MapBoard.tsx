@@ -2555,16 +2555,19 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   key={`active-vehicle-${v.id}`}
                   x={p.x * mapW}
                   y={p.y * mapH}
-                  rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(pos.rotation)}
                 >
-                  <KonvaImage
-                    image={tintedAssetImage(iconPath, selectedColor)}
-                    x={-s / 2}
-                    y={v.template.startsWith('paradrop') ? -s * (45 / 64) : -s / 2}
-                    width={s}
-                    height={s}
-                    listening={false}
-                  />
+                  <Group
+                    rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(pos.rotation)}
+                  >
+                    <KonvaImage
+                      image={tintedAssetImage(iconPath, selectedColor)}
+                      x={-s / 2}
+                      y={v.template.startsWith('paradrop') ? -s * (45 / 64) : -s / 2}
+                      width={s}
+                      height={s}
+                      listening={false}
+                    />
+                  </Group>
                   <Text
                     text={v.label}
                     fontSize={9 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
