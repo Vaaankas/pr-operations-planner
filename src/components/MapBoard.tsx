@@ -2612,7 +2612,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 <Lock className="h-2.5 w-2.5 text-slate-300" />
               </span>
             )}
-            {vehicleReady(selectedVehicle, stage.time, clockOn) && !selectedVehicle.template.startsWith('paradrop') && (
+            {vehicleReady(selectedVehicle, stage.time, clockOn) && !isStaticAssetVehicle(selectedVehicle) && !selectedVehicle.template.startsWith('paradrop') && (
             <button
               title="Drag to rotate asset"
               onPointerDown={(e) => {
