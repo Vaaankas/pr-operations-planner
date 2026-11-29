@@ -245,7 +245,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
 
   useEffect(() => {
     if (!boxReady) return
-    const key = `${map.id}:${stage.id}:${preview ? 'preview' : 'edit'}:${layer.protectionAreas?.length ?? 0}`
+    const key = `${map.id}:${preview ? 'preview' : 'edit'}:${layer.protectionAreas?.length ?? 0}`
     const previousBox = viewBoxRef.current
     if (fitted.current === key) {
       if (previousBox.w !== box.w || previousBox.h !== box.h) {
@@ -285,7 +285,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       x: box.w / 2 - ((minX + maxX) / 2) * mapW * scale,
       y: box.h / 2 - ((minY + maxY) / 2) * mapH * scale,
     })
-  }, [box, boxReady, map.id, mapW, mapH, stage.id, preview, stage.frame, layer.protectionAreas, layer.restrictedAreas, allowedFrame.x, allowedFrame.y, allowedFrame.size])
+  }, [box, boxReady, map.id, mapW, mapH, preview, stage.frame, layer.protectionAreas, layer.restrictedAreas, allowedFrame.x, allowedFrame.y, allowedFrame.size])
 
   // Warm the base game-icon cache once per layer/assets change. Per-plan
   // tinted variants are loaded lazily when rendered; they must not force a
