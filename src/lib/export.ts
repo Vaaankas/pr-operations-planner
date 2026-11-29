@@ -167,7 +167,6 @@ function addPptxRoster(pptx: any, src: Source): void {
   slide.addText(
     [
       { text: `${view.total}/50 players`, options: { bold: true, color: '0F172A' } },
-      { text: `   ${view.confirmed} confirmed · ${view.uncertain} uncertain`, options: { color: '475569' } },
     ],
     { x: 9.2, y: 0.34, w: 3.68, h: 0.22, fontFace: 'Consolas', fontSize: 8, align: 'right', margin: 0 },
   )
@@ -218,8 +217,8 @@ function addPptxRoster(pptx: any, src: Source): void {
     slide.addText(`+${view.reserves.length - reserves.length} more`, { x: sideX + 0.06, y: reserveY + 0.3 + reserves.length * 0.17, w: sideW - 0.12, h: 0.14, fontFace: 'Segoe UI', fontSize: 6.5, italic: true, color: '94A3B8', margin: 0 })
   }
 
-  slide.addText(`${src.plan.operation}  ·  roster`, { x: 0.45, y: 7.15, w: 8, h: 0.18, fontFace: 'Segoe UI', fontSize: 8, color: '94A3B8', margin: 0 })
-  slide.addText(view.extraSquads ? `+${view.extraSquads} squads not shown` : 'PR OPERATIONS PLANNER', { x: 9.2, y: 7.15, w: 3.68, h: 0.18, fontFace: 'Consolas', fontSize: 7, color: '94A3B8', align: 'right', margin: 0 })
+  slide.addText(src.plan.operation, { x: 0.45, y: 7.15, w: 8, h: 0.18, fontFace: 'Segoe UI', fontSize: 8, color: '94A3B8', margin: 0 })
+  slide.addText(view.extraSquads ? `+${view.extraSquads} squads not shown` : '', { x: 9.2, y: 7.15, w: 3.68, h: 0.18, fontFace: 'Consolas', fontSize: 7, color: '94A3B8', align: 'right', margin: 0 })
 }
 
 export async function buildPptx(src: Source, opts: ExportOptions, onProgress?: (done: number, total: number, label: string) => void): Promise<Blob> {
@@ -381,7 +380,7 @@ function addPdfRoster(doc: any, src: Source): void {
   doc.setFont('courier', 'bold')
   doc.setFontSize(7)
   doc.setTextColor(71, 85, 105)
-  doc.text(`${view.total}/50 players   ${view.confirmed} confirmed · ${view.uncertain} uncertain`, 9.15, 0.58, { maxWidth: 3.72, align: 'right' })
+  doc.text(`${view.total}/50 players`, 9.15, 0.58, { maxWidth: 3.72, align: 'right' })
 
   const x0 = 0.45
   const top = 1.02
@@ -476,7 +475,7 @@ function addPdfRoster(doc: any, src: Source): void {
   doc.setTextColor(148, 163, 184)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(6.5)
-  doc.text(`${src.plan.operation}  ·  roster`, 0.45, 7.22)
+  doc.text(src.plan.operation, 0.45, 7.22)
   if (view.extraSquads) doc.text(`+${view.extraSquads} squads not shown`, 9.78, 7.22, { maxWidth: 3.1, align: 'right' })
 }
 

@@ -111,7 +111,6 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
       </div>
       <div className="absolute right-[3.4%] top-[3.2%] text-right font-mono text-[#475569]" style={{ fontSize: 'clamp(8px, 0.72vw, 10px)' }}>
         <div><span className="font-bold text-[#0f172a]">{view.total}</span>/50 players</div>
-        <div className="mt-0.5"><span className="font-bold text-emerald-600">{view.confirmed}</span> confirmed · <span className="font-bold text-amber-600">{view.uncertain}</span> uncertain</div>
       </div>
 
       <div
@@ -174,8 +173,8 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
       </div>
 
       <div className="absolute bottom-[2%] left-[3.4%] right-[3.4%] flex items-center justify-between font-mono text-[#94a3b8]" style={{ fontSize: 'clamp(7px, 0.62vw, 9px)' }}>
-        <span>{plan.operation} · roster</span>
-        <span>{view.extraSquads ? `+${view.extraSquads} squads not shown` : 'PR Operations Planner'}</span>
+        <span>{plan.operation}</span>
+        {view.extraSquads ? <span>+{view.extraSquads} squads not shown</span> : null}
       </div>
     </div>
   )
