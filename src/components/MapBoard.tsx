@@ -3077,12 +3077,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               </div>
             )}
             {vehicle.category === 'objective' && (
-              <>
-                <div className="mt-1 text-[9px] text-rose-300/80">Destructible objective</div>
-                <div className="mt-0.5 text-[9px] text-slate-500">
-                  1,400 HP. Destroying it causes a large explosion, fire and smoke, then leaves a burning wreck.
-                </div>
-              </>
+              <div className="mt-1 text-[9px] text-rose-300/80">Destructible objective</div>
             )}
             {rallyExpiry && (
               <>
