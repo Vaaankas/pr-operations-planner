@@ -898,6 +898,25 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         tpl = parsed["controlTemplates"].get(inst["name"], {})
         cp_teams_by_id[int(tpl.get("cpId", -1))] = int(tpl.get("team", 0))
 
+    def crate_matches_cp(obj: str, cp_team: int | None) -> bool:
+        if not obj.lower().startswith("fixed_supply_crate"):
+            return False
+        suffix = obj.lower()[len("fixed_supply_crate"):].strip("_")
+        if not suffix:
+            return True
+        faction_key = (factions.get(str(cp_team)) or {}).get("key", "").lower()
+        aliases = {
+            "us": {"usa", "usmc", "usa_para"},
+            "ru": {"ru90", "ru_iron", "ru_ziptie_iron"},
+            "ww2usa": {"ww2usa"},
+            "ww2rus": {"ww2rus", "ww2rusearly"},
+        }
+        if suffix == faction_key or suffix in aliases.get(faction_key, set()):
+            return True
+        if faction_key.startswith(suffix + "_") or suffix.startswith(faction_key + "_"):
+            return True
+        return False
+
     vehicles = []
     used_vehicle_ids: set[str] = set()
     for inst in parsed["instances"]:
@@ -984,7 +1003,7 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
             }
             # Supply crates belong to the flag that hosts them; the spawner's
             # team field is sometimes stale, especially on carrier/main decks.
-            if cat == "crate" and cp_team in (1, 2):
+            if cat == "crate" and cp_team in (1, 2) and crate_matches_cp(obj, cp_team):
                 row["team"] = cp_team
             if required_team is not None:
                 row["requiredTeam"] = required_team
