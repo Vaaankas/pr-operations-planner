@@ -684,7 +684,12 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       setMarquee(null)
       const width = Math.abs(box.x2 - box.x1)
       const height = Math.abs(box.y2 - box.y1)
-      if (width < 3 || height < 3) return
+      if (width < 3 || height < 3) {
+        const hit = e ? vehicleAt(e.evt.clientX, e.evt.clientY) : null
+        const id = hit ? `veh_${hit.id}` : null
+        if (id && useUI.getState().selectedIds.includes(id)) useUI.getState().setPrimarySelected(id, 'vehicle')
+        return
+      }
       const left = Math.min(box.x1, box.x2)
       const right = Math.max(box.x1, box.x2)
       const top = Math.min(box.y1, box.y2)
@@ -934,7 +939,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI + 90
   }, [selectedVehiclePos, layer.world, mapW, mapH, view])
 
-  const rotateFromPointer = useCallback((clientX: number, clientY: number) => {
+  const rotateFromPointer = useCallback((clientX: number, clientY: number, individual = false) => {
     if (!selectedVehicle || !selectedVehiclePos || !rotateStart.current) return
     let delta = pointerAngle(clientX, clientY) - rotateStart.current.angle
     while (delta > 180) delta -= 360
@@ -942,6 +947,16 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     const rotation = (rotateStart.current.rotation + delta + 720) % 360
     setPreviewRotation(rotation)
     const multi = multiRotateRef.current
+    if (multi && multi.starts.length > 1 && individual) {
+      for (const start of multi.starts) {
+        planner.moveVehicle(start.id, {
+          x: start.x,
+          z: start.z,
+          rotation: (start.rotation + delta + 720) % 360,
+        })
+      }
+      return
+    }
     if (multi && multi.starts.length > 1) {
       const radians = (delta * Math.PI) / 180
       const cos = Math.cos(radians)
@@ -2594,7 +2609,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 }
               }}
               onPointerMove={(e) => {
-                if (rotateStart.current) rotateFromPointer(e.clientX, e.clientY)
+                if (rotateStart.current) rotateFromPointer(e.clientX, e.clientY, e.shiftKey)
               }}
               onPointerUp={(e) => {
                 if (e.currentTarget.hasPointerCapture(e.pointerId)) {
@@ -2865,7 +2880,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               </>
             )}
             {!support && ui.selectedIds.length > 1 && (
-              <div className="mt-1 text-[9px] text-slate-500">Alt-click a selected vehicle to set the rotation pivot</div>
+              <div className="mt-1 text-[9px] text-slate-500">Shift-click a selected vehicle to set the rotation pivot</div>
             )}
             {!support && squad && (
               <div className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-300">
