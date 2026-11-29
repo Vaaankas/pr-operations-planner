@@ -25,7 +25,8 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
               <li>Pick a map and layer. Every PvP layer keeps its own vehicle manifest, control points and SGID attack routes.</li>
               <li>Toggle routes and individual flags in the Routes tab. Multiple routes can be visible at once.</li>
               <li>Fill the roster: 50-player reference, commander, up to nine squads. Drag the grip handles to move players or reorder squads.</li>
-              <li>Place or move vehicles, claim them for squads, then draw the scheme of manoeuvre. Drag a vehicle route to add turning points.</li>
+              <li>Place or move vehicles, claim them for squads, then draw the scheme of manoeuvre. Drag a vehicle route to add turning points; right-click a turning point to remove it.</li>
+              <li>Assets are split into Vehicles and Other. Click an asset icon to hide or show it on the current stage; static assets cannot be moved.</li>
               <li>Add stages, drag them into briefing order, and optionally give them a mission-clock time. A new stage inherits the previous stage's drawings and vehicle positions.</li>
               <li>Export a PowerPoint, PDF, PNG maps, or a roster-only brief. Everything autosaves in this browser.</li>
             </ol>
@@ -47,6 +48,13 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
               <span>Esc</span><span>Cancel current drawing</span>
               <span>Enter</span><span>Close polygon</span>
               <span>Left / Right</span><span>Previous / next stage</span>
+              <span>Ctrl/Cmd + click</span><span>Add or remove an asset/drawing from the selection</span>
+              <span>Shift + drag</span><span>Box-select visible vehicles</span>
+              <span>Shift + click selected</span><span>Set that vehicle as the group rotation pivot</span>
+              <span>Shift + rotate handle</span><span>Rotate each selected vehicle in place</span>
+              <span>Click asset icon</span><span>Hide/show the asset for the current stage</span>
+              <span>Drag vehicle path</span><span>Insert or move a turning point</span>
+              <span>Right-click turn point</span><span>Remove that turning point</span>
             </div>
           </section>
 
@@ -66,6 +74,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
             <p className="text-slate-400">
               Drag stage cards in the timeline to set briefing order. Mission clocks are optional; untimed stages omit the clock from the timeline and exports.
               Notes become the left column of the exported stage slide and the speaker notes of the PPTX.
+              Hiding an asset affects only the active stage; switching stages restores that stage's visibility list.
             </p>
           </section>
 
