@@ -893,59 +893,75 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         variant_team = tpl.get("team")
         variants = tpl.get("variants", {})
         cp_team = cp_teams_by_id.get(inst.get("cp") or -1)
-        if variant_team in variants:
-            obj = variants[variant_team]
-            team = variant_team
-        elif cp_team in variants:
-            obj = variants[cp_team]
-            team = cp_team
-        else:
-            obj = tpl.get("template")
-            team = tpl.get("templateTeam", variant_team)
-        if not obj:
-            continue
-        cat = classify(obj)
-        if not is_vehicle_category(cat):
-            continue
-        # In BF2, spawnDelayAtStart=1 marks an asset that is held back at round
-        # start for its spawn delay. Default (field absent) is on the pad.
-        at_start = not tpl.get("atStart", False)
-        base_label = (
-            "Rally Point" if obj.lower().startswith("rallypoint_")
-            else "Paradrop Spawn" if obj.lower().startswith("paradrop")
-            else TEMPLATE_LABEL_OVERRIDES.get(obj.lower())
-            or (kit_label(obj) if cat == "kit" else (vehicle_names.get(obj.lower()) or prettify_template(obj)))
+        unresolved_neutral = (
+            len(variants) > 1
+            and len(set(variants.values())) > 1
+            and variant_team not in variants
+            and cp_team not in variants
         )
-        variant_token = "" if cat == "kit" else vehicle_variant_token(obj)
-        variant = VEHICLE_VARIANTS.get(variant_token, "")
-        append_variant = bool(variant) and _normalize_label(variant_token) not in _normalize_label(base_label)
-        label = f"{base_label} {variant}" if append_variant else base_label
-        vehicle_id = inst["name"]
-        if vehicle_id in used_vehicle_ids:
-            suffix = 2
-            while f"{vehicle_id}__{suffix}" in used_vehicle_ids:
-                suffix += 1
-            vehicle_id = f"{vehicle_id}__{suffix}"
-        used_vehicle_ids.add(vehicle_id)
-        vehicles.append({
-            "id": vehicle_id,
-            "template": obj,
-            "label": label,
-            "variantLabel": variant if append_variant else "",
-            "category": cat,
-            "icon": vehicle_icon_key(cat, obj),
-            "team": team,
-            "x": round(inst["pos"][0], 2),
-            "z": round(inst["pos"][2], 2),
-            "rotation": round((inst["rot"] or (0, 0, 0))[0], 2),
-            "atStart": bool(at_start),
-            "static": bool(tpl.get("static", False)),
-            "respawn": tpl.get("minDelay"),
-            "ttl": tpl.get("ttl"),
-            "paradropDistance": tpl.get("distance"),
-            "paradropMax": tpl.get("maxNr"),
-            "cp": inst["cp"],
-        })
+        targets: list[tuple[str, int | None, int | None]] = []
+        if unresolved_neutral:
+            for target_team, target_obj in variants.items():
+                targets.append((target_obj, target_team, target_team))
+        else:
+            if variant_team in variants:
+                obj = variants[variant_team]
+                team = variant_team
+            elif cp_team in variants:
+                obj = variants[cp_team]
+                team = cp_team
+            else:
+                obj = tpl.get("template")
+                team = tpl.get("templateTeam", variant_team)
+            if obj:
+                targets.append((obj, team, None))
+
+        for obj, team, required_team in targets:
+            cat = classify(obj)
+            if not is_vehicle_category(cat):
+                continue
+            # In BF2, spawnDelayAtStart=1 marks an asset that is held back at round
+            # start for its spawn delay. Default (field absent) is on the pad.
+            at_start = not tpl.get("atStart", False)
+            base_label = (
+                "Rally Point" if obj.lower().startswith("rallypoint_")
+                else "Paradrop Spawn" if obj.lower().startswith("paradrop")
+                else TEMPLATE_LABEL_OVERRIDES.get(obj.lower())
+                or (kit_label(obj) if cat == "kit" else (vehicle_names.get(obj.lower()) or prettify_template(obj)))
+            )
+            variant_token = "" if cat == "kit" else vehicle_variant_token(obj)
+            variant = VEHICLE_VARIANTS.get(variant_token, "")
+            append_variant = bool(variant) and _normalize_label(variant_token) not in _normalize_label(base_label)
+            label = f"{base_label} {variant}" if append_variant else base_label
+            vehicle_id = inst["name"] + (f"__team{required_team}" if required_team else "")
+            if vehicle_id in used_vehicle_ids:
+                suffix = 2
+                while f"{vehicle_id}__{suffix}" in used_vehicle_ids:
+                    suffix += 1
+                vehicle_id = f"{vehicle_id}__{suffix}"
+            used_vehicle_ids.add(vehicle_id)
+            row = {
+                "id": vehicle_id,
+                "template": obj,
+                "label": label,
+                "variantLabel": variant if append_variant else "",
+                "category": cat,
+                "icon": vehicle_icon_key(cat, obj),
+                "team": team,
+                "x": round(inst["pos"][0], 2),
+                "z": round(inst["pos"][2], 2),
+                "rotation": round((inst["rot"] or (0, 0, 0))[0], 2),
+                "atStart": bool(at_start),
+                "static": bool(tpl.get("static", False)),
+                "respawn": tpl.get("minDelay"),
+                "ttl": tpl.get("ttl"),
+                "paradropDistance": tpl.get("distance"),
+                "paradropMax": tpl.get("maxNr"),
+                "cp": inst["cp"],
+            }
+            if required_team is not None:
+                row["requiredTeam"] = required_team
+            vehicles.append(row)
 
     # Rallyplaceable objects are map-authored spawn positions. Collapse nearby
     # positions assigned to the same CP/team/expiry into one map marker, while

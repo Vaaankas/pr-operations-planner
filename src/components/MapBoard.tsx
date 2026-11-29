@@ -997,6 +997,10 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     if (isHiddenVehicle(v.template)) return false
     if (ui.hiddenVehicleIds.includes(v.id)) return false
     if (isRallyExpired(v, stage.time)) return false
+    if (v.requiredTeam) {
+      const cp = layer.controlPoints.find((item) => item.id === v.cp)
+      if (!cp || captureTeam(plan, cp) !== v.requiredTeam) return false
+    }
     if (isVehicleHiddenByBounds(v, layer.world)) return false
     if (ui.startingOnly && !v.atStart) return false
     if (v.team !== null && v.team !== plan.side && !ui.showEnemy) return false

@@ -6,6 +6,7 @@ import { usePlanner, useUI } from '../store'
 import { dataUrl, formatRespawn, formatTime, isDepotVehicle, isHiddenVehicle, isRallyExpired, isStaticAssetVehicle, isSupportAsset, isVehicleHiddenByBounds } from '../lib/utils'
 import { vehicleColor } from '../lib/render'
 import { factionFlag, useAssets, vehicleIconPath } from '../lib/assets'
+import { captureTeam } from '../lib/flags'
 import { GameIcon } from '../lib/gameIcons'
 
 interface Props {
@@ -40,6 +41,11 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
       .filter((v) => !isVehicleHiddenByBounds(v, layer.world))
       .filter((v) => (ui.startingOnly ? v.atStart : true))
       .filter((v) => !isRallyExpired(v, stage.time))
+      .filter((v) => {
+        if (!v.requiredTeam) return true
+        const cp = layer.controlPoints.find((item) => item.id === v.cp)
+        return Boolean(cp && captureTeam(plan, cp) === v.requiredTeam)
+      })
       .filter((v) => (ui.showAssets ? true : !isStaticAssetVehicle(v)))
       .filter((v) => !q || `${v.label} ${v.template} ${v.category}`.toLowerCase().includes(q))
       .sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category))

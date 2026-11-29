@@ -178,8 +178,8 @@ crate             258 fixed_supply_crate_ru
 crate              67 fixed_supply_crate_saf
 crate              33 fixed_supply_crate_tal
 crate             173 fixed_supply_crate_us
-crate              18 fixed_supply_crate_vnnva
-crate             129 fixed_supply_crate_ww2ger
+crate              20 fixed_supply_crate_vnnva
+crate             136 fixed_supply_crate_ww2ger
 crate              66 fixed_supply_crate_ww2rus
 crate              87 fixed_supply_crate_ww2usa
 apc                18 fr_acv_vab
