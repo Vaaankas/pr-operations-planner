@@ -282,10 +282,11 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     })
   }, [box, boxReady, map.id, mapW, mapH, stage.id, preview, stage.frame, layer.protectionAreas, layer.restrictedAreas, allowedFrame.x, allowedFrame.y, allowedFrame.size])
 
-  // Warm the game-icon cache used by this layer and plan.
+  // Warm the base game-icon cache once per layer/assets change. Per-plan
+  // tinted variants are loaded lazily when rendered; they must not force a
+  // full icon sweep on every roster or vehicle edit.
   useEffect(() => {
     const jobs: Promise<void>[] = []
-    const squadColors = plan.roster.squads.map((s) => ({ id: s.id, color: s.color }))
     for (const faction of Object.values(layer.factions)) {
       const path = cpFlag(assets, faction.key)
       if (path) jobs.push(preloadAsset(path))
@@ -294,35 +295,16 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     if (neutralFlag) jobs.push(preloadAsset(neutralFlag))
     for (const v of layer.vehicles) {
       const path = vehicleIconPath(assets, v)
-      if (!path) continue
-      jobs.push(preloadAsset(path))
-      jobs.push(preloadAsset(path, vehicleColor(v, plan, squadColors)))
+      if (path) jobs.push(preloadAsset(path))
     }
-    if (assets.commander) {
-      jobs.push(preloadAsset(assets.commander))
-    }
-    if (assets.markers.cache_objective) {
-      jobs.push(preloadAsset(assets.markers.cache_objective, '#07110a'))
-      jobs.push(preloadAsset(assets.markers.cache_objective, '#ef4444'))
-    }
-    plan.roster.squads.forEach((squad, index) => {
-      const icon = assets.squads[String(index + 1)]
-      if (icon) jobs.push(preloadAsset(icon, squad.color))
-    })
     for (const path of Object.values(assets.markers)) jobs.push(preloadAsset(path))
     for (const path of Object.values(assets.orders)) jobs.push(preloadAsset(path))
-    for (const el of stage.elements) {
-      if (el.type === 'icon') {
-        const path = el.icon.startsWith('order_') ? assets.orders[el.icon.slice(6)] : assets.markers[el.icon]
-        if (path) jobs.push(preloadAsset(path))
-      }
-    }
     let alive = true
     Promise.all(jobs).then(() => alive && setTick((t) => t + 1))
     return () => {
       alive = false
     }
-  }, [assets, layer, plan, stage.elements])
+  }, [assets, layer])
 
   const mapCoords = useCallback((clientX?: number, clientY?: number) => {
     const st = stageRef.current
@@ -607,7 +589,12 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const onStageMove = (e: KonvaEventObject<MouseEvent>) => {
     if (!preview && ui.tool === 'select' && !panStart.current && !pendingRef.current && !draft) {
       const hit = vehicleAt(e.evt.clientX, e.evt.clientY)
-      ui.setHoveredVehicle(hit?.id ?? null, 'map')
+      const nextId = hit?.id ?? null
+      const nextSource = nextId ? 'map' : null
+      const current = useUI.getState()
+      if (current.hoveredVehicleId !== nextId || current.hoveredVehicleSource !== nextSource) {
+        current.setHoveredVehicle(nextId, nextSource)
+      }
     }
     if (erasing.current) {
       eraseAtPointer()
@@ -2116,10 +2103,6 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               <Group
                 key={v.id}
                 onMouseEnter={() => {
-                  const pointer = stageRef.current?.getPointerPosition()
-                  if (pointer) setHoverCrew({ id: v.id, x: pointer.x, y: pointer.y })
-                }}
-                onMouseMove={() => {
                   const pointer = stageRef.current?.getPointerPosition()
                   if (pointer) setHoverCrew({ id: v.id, x: pointer.x, y: pointer.y })
                 }}
