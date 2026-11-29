@@ -121,6 +121,23 @@ function restrictedHoles(areas: LayerData['restrictedAreas'] | undefined, world:
   return count
 }
 
+function restrictedOutside(
+  areas: LayerData['restrictedAreas'] | undefined,
+  world: number,
+): Array<Array<{ x: number; y: number }>> {
+  const outside: Array<Array<{ x: number; y: number }>> = []
+  for (const area of areas ?? []) {
+    if (area.points.length < 3) continue
+    const points = area.points.map((point) => worldToDisplayNorm(point.x, point.z, world))
+    const minX = Math.min(...points.map((point) => point.x))
+    const maxX = Math.max(...points.map((point) => point.x))
+    const minY = Math.min(...points.map((point) => point.y))
+    const maxY = Math.max(...points.map((point) => point.y))
+    if (maxX < 0 || minX > 1 || maxY < 0 || minY > 1) outside.push(points)
+  }
+  return outside
+}
+
 function restrictedFrame(layer: LayerData): StageFrame {
   const points = (layer.restrictedAreas ?? []).flatMap((area) => area.points)
   if (points.length < 3) return { x: 0, y: 0, size: 1 }
@@ -1887,6 +1904,25 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               }}
             />
           )}
+          {ui.showRestricted && restrictedOutside(layer.restrictedAreas, layer.world).map((points, index) => (
+            <Shape
+              key={`restricted-outside-${index}`}
+              listening={false}
+              sceneFunc={(context) => {
+                const ctx = (context as unknown as { _context: CanvasRenderingContext2D })._context
+                ctx.save()
+                ctx.beginPath()
+                points.forEach((point, pointIndex) => {
+                  if (pointIndex === 0) ctx.moveTo(point.x * mapW, point.y * mapH)
+                  else ctx.lineTo(point.x * mapW, point.y * mapH)
+                })
+                ctx.closePath()
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.48)'
+                ctx.fill()
+                ctx.restore()
+              }}
+            />
+          ))}
         </Layer>
 
         <Layer>
