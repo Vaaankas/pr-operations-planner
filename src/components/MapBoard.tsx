@@ -176,12 +176,26 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const marqueeRef = useRef<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
   useEffect(() => {
     const suppressContextMenu = (event: MouseEvent) => {
+      if (event.button === 2 && !event.shiftKey) return
       if (vehicleDragActive.current || Date.now() < suppressContextMenuUntil.current) {
         event.preventDefault()
       }
     }
+    const suppressRightDown = (event: MouseEvent) => {
+      if (event.button !== 2 || !event.shiftKey) return
+      if (!(vehicleDragActive.current || Date.now() < suppressContextMenuUntil.current)) return
+      event.preventDefault()
+    }
     window.addEventListener('contextmenu', suppressContextMenu, true)
-    return () => window.removeEventListener('contextmenu', suppressContextMenu, true)
+    window.addEventListener('mousedown', suppressRightDown, true)
+    window.addEventListener('pointerdown', suppressRightDown as EventListener, true)
+    window.addEventListener('mouseup', suppressRightDown, true)
+    return () => {
+      window.removeEventListener('contextmenu', suppressContextMenu, true)
+      window.removeEventListener('mousedown', suppressRightDown, true)
+      window.removeEventListener('pointerdown', suppressRightDown as EventListener, true)
+      window.removeEventListener('mouseup', suppressRightDown, true)
+    }
   }, [])
 
   const stopPanning = useCallback(() => {
