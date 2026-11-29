@@ -36,10 +36,12 @@ function RosterMemberLine({ member }: { member: RosterViewMember }) {
       : <span className="w-[8px]" />
   return (
     <div className="flex min-w-0 items-center gap-1 border-t border-[#e2e8f0] px-1 py-[3px] text-[11px] leading-[1.3]">
-      <span className="flex w-[21px] shrink-0 justify-center border border-[#cbd5e1] font-mono text-[7.5px] font-bold text-[#475569]">
-        {member.role ?? ''}
-      </span>
       <span className="min-w-0 flex-1 truncate font-medium text-[#0f172a]" title={member.name}>{member.name}</span>
+      {member.role && (
+        <span className="shrink-0 border border-[#cbd5e1] px-0.5 font-mono text-[7.5px] font-bold text-[#475569]">
+          {member.role}
+        </span>
+      )}
       {member.kit && <span className="shrink-0 border border-[#cbd5e1] px-0.5 font-mono text-[7.5px] font-bold text-[#475569]" title={member.kitName}>{member.kit}</span>}
       {status}
     </div>
