@@ -2399,6 +2399,27 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                       />
                     )
                   })()}
+                  {route.length > 1 && selected && ui.showVehiclePaths && !ui.hiddenVehiclePaths.includes(v.id) && (
+                    <Line
+                      points={route.flatMap(([x, y]) => [x, y])}
+                      stroke="rgba(0,0,0,0.001)"
+                      strokeWidth={1}
+                      hitStrokeWidth={24 * iconScale}
+                      listening={ui.tool === 'select' && ready}
+                      onMouseDown={(e) => {
+                        if (e.evt.button !== 0) return
+                        if (ui.tool !== 'select' || !ready) return
+                        e.cancelBubble = true
+                        const m = mapCoords()
+                        const world = displayNormToWorld({ x: m.x / mapW, y: m.y / mapH }, layer.world)
+                        const index = addVehicleTurn(v, world)
+                        if (index === null) return
+                        const next = { vehicleId: v.id, index, x: world.x, z: world.z }
+                        dragNewTurnRef.current = next
+                        setDragNewTurn(next)
+                      }}
+                    />
+                  )}
                 </Group>
               </Group>
             )
