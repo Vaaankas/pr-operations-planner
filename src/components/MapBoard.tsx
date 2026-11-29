@@ -2291,7 +2291,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                       const targets = ids.length ? ids : [`veh_${v.id}`]
                       for (const id of targets) {
                         const selectedVehicle = layer.vehicles.find((item) => `veh_${item.id}` === id)
-                        if (!selectedVehicle) continue
+                        if (!selectedVehicle || isStaticAssetVehicle(selectedVehicle)) continue
                         const start = vehiclePosition(selectedVehicle)
                         const existingTurns = stage.turns?.[selectedVehicle.id] ?? []
                         planner.setVehicleTurns(selectedVehicle.id, [
@@ -2304,7 +2304,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     if (ids.includes(nodeId) && ids.length > 1) {
                       const starts = ids.flatMap((id) => {
                         const vehicle = layer.vehicles.find((item) => `veh_${item.id}` === id)
-                        if (!vehicle) return []
+                        if (!vehicle || isStaticAssetVehicle(vehicle)) return []
                         const p = vehiclePosition(vehicle)
                         return [{ id: vehicle.id, x: p.x, z: p.z, rotation: p.rotation }]
                       })
@@ -2629,7 +2629,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   if (ids.length > 1) {
                     const starts = ids.flatMap((id) => {
                       const vehicle = layer.vehicles.find((item) => `veh_${item.id}` === id)
-                      if (!vehicle) return []
+                      if (!vehicle || isStaticAssetVehicle(vehicle)) return []
                       const p = vehiclePosition(vehicle)
                       return [{ id: vehicle.id, x: p.x, z: p.z, rotation: p.rotation }]
                     })
