@@ -137,24 +137,14 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
         <div className="font-semibold leading-none text-[#0f172a]" style={{ fontSize: 'clamp(20px, 2.1vw, 30px)' }}>Roster</div>
         <div className="mt-[2%] text-[#64748b]" style={{ fontSize: 'clamp(8px, 0.72vw, 10px)' }}>{view.meta}</div>
       </div>
-      <div className="absolute right-[3.4%] top-[3%] flex w-[20.1%] justify-end text-right font-mono leading-none text-[#475569]">
-        <div className="whitespace-nowrap leading-none" style={{ fontSize: 'clamp(10px, 0.9vw, 12px)' }}>
-          <span className="font-bold text-[#0f172a]" style={{ fontSize: 'clamp(12px, 1.05vw, 14px)' }}>{view.total}</span>
-          <span className="text-[#64748b]">/50 players</span>
+      <div className="absolute bottom-[6%] left-[76.5%] right-[3.4%] top-[3%] grid" style={{ gridTemplateRows: '14.3% minmax(0, 1fr)' }}>
+        <div className="flex justify-end text-right font-mono leading-none text-[#475569]">
+          <div className="whitespace-nowrap leading-none" style={{ fontSize: 'clamp(10px, 0.9vw, 12px)' }}>
+            <span className="font-bold text-[#0f172a]" style={{ fontSize: 'clamp(12px, 1.05vw, 14px)' }}>{view.total}</span>
+            <span className="text-[#64748b]">/50 players</span>
+          </div>
         </div>
-      </div>
-
-      <div
-        className="absolute bottom-[6%] left-[3.4%] right-[26%] top-[16%] grid gap-1.5"
-        style={{
-          gridTemplateColumns: `repeat(${squadColumns}, minmax(0, 1fr))`,
-          gridTemplateRows: `repeat(${squadRows}, minmax(0, 1fr))`,
-        }}
-      >
-        {view.squads.map((squad) => <RosterSquadCard key={squad.id} squad={squad} />)}
-      </div>
-
-      <div className="absolute bottom-[6%] left-[76.5%] right-[3.4%] top-[16%] flex flex-col gap-1.5">
+        <div className="flex min-h-0 flex-col gap-1.5">
         <div className="shrink-0 border border-[#cbd5e1] bg-white">
           <div className="bg-[#111827] px-1.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fde68a]">Commander</div>
           {view.commander ? (
@@ -206,6 +196,17 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
             )}
           </div>
         </div>
+        </div>
+      </div>
+
+      <div
+        className="absolute bottom-[6%] left-[3.4%] right-[26%] top-[16%] grid gap-1.5"
+        style={{
+          gridTemplateColumns: `repeat(${squadColumns}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${squadRows}, minmax(0, 1fr))`,
+        }}
+      >
+        {view.squads.map((squad) => <RosterSquadCard key={squad.id} squad={squad} />)}
       </div>
 
       <div className="absolute bottom-[2%] left-[3.4%] right-[3.4%] flex items-center justify-between font-mono text-[#94a3b8]" style={{ fontSize: 'clamp(7px, 0.62vw, 9px)' }}>
