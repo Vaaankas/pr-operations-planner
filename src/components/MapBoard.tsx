@@ -2552,6 +2552,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               if (!iconPath) return null
               const s = vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1) * (v.template.startsWith('rallypoint_') ? 0.5 : 1) * (v.category === 'crate' ? 0.75 : 1)
               const selectedColor = vehicleReady(v, stage.time, clockOn) ? '#fbbf24' : '#94a3b8'
+              const activeFontSize = 9 * iconScale * VEHICLE_TEXT_SCALE * iconSize
+              const activeLabelWidth = Math.max(1, measureLabel(v.label, activeFontSize))
               return (
                 <Group
                   key={`active-vehicle-${v.id}`}
@@ -2572,16 +2574,16 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   </Group>
                   <Text
                     text={v.label}
-                    fontSize={9 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                    fontSize={activeFontSize}
                     fontFamily="Inter, Segoe UI, sans-serif"
                     fontStyle="bold"
                     fill={selectedColor}
                     stroke={MAP_TEXT_OUTLINE}
                     strokeWidth={MAP_TEXT_OUTLINE_PX * iconScale * VEHICLE_TEXT_SCALE * iconSize}
                     fillAfterStrokeEnabled
-                    x={-80 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                    x={-activeLabelWidth / 2}
                     y={s * 0.56}
-                    width={160 * iconScale * VEHICLE_TEXT_SCALE * iconSize}
+                    width={activeLabelWidth}
                     align="center"
                     wrap="none"
                   />
