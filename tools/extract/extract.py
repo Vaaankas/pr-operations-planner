@@ -433,6 +433,20 @@ def parse_desc(level_dir: Path) -> dict:
     return {"name": name, "modes": modes}
 
 
+def layer_is_night(server: zipfile.ZipFile, mode: str, players: int) -> bool:
+    for init_name in layer_init_candidates(mode, players):
+        raw = read_zip_text(server, init_name)
+        if raw is None:
+            continue
+        expanded = expand_layer_includes(server, raw, mode, players)
+        text = (raw + "\n" + expanded).lower()
+        if any(marker in text for marker in (
+            "terrain_night", "sky_night", "water_night", "ambientobjects_night", "tmp_night",
+        )):
+            return True
+    return False
+
+
 def layer_type_label(raw: str) -> str:
     return layer_display_name("", raw)
 
@@ -861,6 +875,7 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
                 return None
             parsed = parse_gpo(text)
             world = world_size(server)
+            night = layer_is_night(server, mode, players)
             factions = {}
             for init_name in layer_init_candidates(mode, players):
                 layer_init = read_zip_text(server, init_name)
@@ -1193,6 +1208,7 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         "name": display,
         "sizeKm": SIZE_KM_OVERRIDES.get(level, size_km(world)),
         "world": world,
+        "night": night,
         "factions": {str(k): v for k, v in factions.items()},
         "tickets": tickets,
         "controlPoints": cps,
@@ -1633,6 +1649,7 @@ def main() -> None:
                     "displayName": layer_display_name(mode, (maptype or {}).get("type", ""), players),
                     "layerType": (maptype or {}).get("type", ""),
                     "layerTypeLabel": layer_display_name(mode, (maptype or {}).get("type", ""), players),
+                    "night": False,
                     "sizeKm": size_km(world),
                     "file": None, "vehicles": 0, "vehiclesAtStart": 0, "controlPoints": 0,
                 })
@@ -1648,6 +1665,7 @@ def main() -> None:
                 "id": layer["id"], "mode": mode, "modeLabel": layer["modeLabel"],
                 "players": players, "name": layer["displayName"], "displayName": layer["displayName"],
                 "layerType": layer["layerType"], "layerTypeLabel": layer["layerTypeLabel"],
+                "night": bool(layer.get("night")),
                 "sizeKm": layer["sizeKm"],
                 "factions": layer["factions"],
                 "tickets": layer["tickets"],

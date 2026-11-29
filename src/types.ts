@@ -16,6 +16,7 @@ export interface LayerRef {
   sizeKm: number
   layerType: string
   layerTypeLabel: string
+  night?: boolean
   factions: Record<string, Faction>
   tickets?: LayerTickets
   file: string | null

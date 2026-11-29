@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Search, ChevronRight, Crosshair } from 'lucide-react'
+import { Search, ChevronRight, Crosshair, Moon } from 'lucide-react'
 import type { LayerRef, MapIndex, MapMeta, Team } from '../types'
 import { dataUrl } from '../lib/utils'
 import { factionFlag, useAssets } from '../lib/assets'
@@ -213,6 +213,15 @@ export function Picker({ index, currentMapId, currentLayerId, currentSide, onSta
                                 </span>
                               </span>
                             </span>
+                            {l.night && (
+                              <span
+                                className="flex h-4 w-4 shrink-0 items-center justify-center text-indigo-300"
+                                title="Night layer - dark lighting"
+                                aria-label="Night layer"
+                              >
+                                <Moon className="h-3.5 w-3.5" />
+                              </span>
+                            )}
                             {active && <ChevronRight className="h-4 w-4 text-amber-400" />}
                           </button>
                         )
