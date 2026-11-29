@@ -39,17 +39,15 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 text-[12px] leading-relaxed text-slate-300">
           <section>
             <h3 className="mb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400/90">Build the plan</h3>
-            <ul className="space-y-1 text-slate-400">
-              <li><span className="text-slate-200">Roster</span> - commander, up to nine squads, and a 50-player reference. Drag players or squads to reorder.</li>
-              <li><span className="text-slate-200">Squad markers</span> - drag a squad or CMD row onto the map to place a marker on the active stage. Markers and order chips follow roster names, numbers and colours.</li>
-              <li><span className="text-slate-200">Routes</span> - open Routes to show lanes and flags for the layer.</li>
-              <li><span className="text-slate-200">Assets</span> - vehicles, static weapons, rallies, crates and paradrops. Click an asset icon to hide or show it for the active stage; locked assets cannot move.</li>
-              <li><span className="text-slate-200">Vehicles</span> - drag to move, claim for a squad, and edit turning points.</li>
-              <li><span className="text-slate-200">Draw</span> - use the drawing tools for lines, areas, labels and markers.</li>
+            <ul className="space-y-1.5 text-slate-400">
+              <li><span className="text-slate-200">Roster</span> - commander and up to nine squads. Drag rows to reorder. Drop a squad or CMD row on the map to mark the active stage; markers follow live roster numbers and colours.</li>
+              <li><span className="text-slate-200">Routes</span> - show lanes and flags in the Routes tab.</li>
+              <li><span className="text-slate-200">Assets and vehicles</span> - drag to move, claim for a squad, edit turning points. Click an asset icon to hide/show it; locked assets cannot move.</li>
+              <li><span className="text-slate-200">Draw</span> - lines, areas, labels and markers.</li>
               <li>
-                <span className="text-slate-200">Stages</span> - drag stage cards to set briefing order; new stages inherit drawings and vehicle positions. Mission clocks are optional.
+                <span className="text-slate-200">Stages</span> - drag cards to reorder; new stages inherit drawings and vehicle positions; clocks are optional.
                 <ul className="mt-1 list-disc space-y-1 pl-5">
-                  <li><span className="text-slate-200">Orders</span> - drag squad or CMD rows into the stage Orders box to insert briefing chips.</li>
+                  <li><span className="text-slate-200">Orders</span> - drop squad or CMD rows into the Stage Orders box.</li>
                 </ul>
               </li>
             </ul>
