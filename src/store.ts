@@ -533,6 +533,8 @@ export const useUI = create<UIState & {
   setTextBold: (value: boolean) => void
   setTextItalic: (value: boolean) => void
   setTextUnderline: (value: boolean) => void
+  setDrawOutline: (value: boolean) => void
+  setTextOutline: (value: boolean) => void
   setArrowBoth: (value: boolean) => void
   setFillShapes: (value: boolean) => void
   setVisibleRoutes: (ids: string[]) => void
@@ -570,6 +572,8 @@ export const useUI = create<UIState & {
   textBold: true,
   textItalic: false,
   textUnderline: false,
+  drawOutline: false,
+  textOutline: true,
   arrowBoth: false,
   fillShapes: false,
   visibleRoutes: [],
@@ -616,6 +620,8 @@ export const useUI = create<UIState & {
   setTextBold: (textBold) => set({ textBold }),
   setTextItalic: (textItalic) => set({ textItalic }),
   setTextUnderline: (textUnderline) => set({ textUnderline }),
+  setDrawOutline: (drawOutline) => set({ drawOutline }),
+  setTextOutline: (textOutline) => set({ textOutline }),
   setArrowBoth: (arrowBoth) => set({ arrowBoth }),
   setFillShapes: (fillShapes) => set({ fillShapes }),
   setVisibleRoutes: (visibleRoutes) => set({ visibleRoutes }),

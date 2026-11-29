@@ -213,7 +213,13 @@ export function OptionsBar() {
               ))}
             </div>
           )}
-          {tool !== 'text' && (
+          <button
+            onClick={() => tool === 'text' ? ui.setTextOutline(!ui.textOutline) : ui.setDrawOutline(!ui.drawOutline)}
+            className={`rounded border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${(tool === 'text' ? ui.textOutline : ui.drawOutline) ? 'border-amber-400/60 bg-amber-400/10 text-amber-300' : 'border-white/10 text-slate-500 hover:text-slate-300'}`}
+          >
+            Outline
+          </button>
+          {!['pen', 'text'].includes(tool) && (
             <button
               onClick={() => ui.setDash(!ui.dash)}
               className={`rounded border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${ui.dash ? 'border-amber-400/60 bg-amber-400/10 text-amber-300' : 'border-white/10 text-slate-500 hover:text-slate-300'}`}

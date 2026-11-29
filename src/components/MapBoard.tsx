@@ -414,6 +414,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       width: state.width,
       opacity: state.opacity,
       dash: state.dash,
+      outline: state.drawOutline,
       fillOpacity: state.fillOpacity,
     }
   }, [])
@@ -779,6 +780,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       bold: ui.textBold,
       italic: ui.textItalic,
       underline: ui.textUnderline,
+      outline: ui.textOutline,
     } as DrawElement)
     setTextAt(null)
     setTextValue('')
@@ -1097,11 +1099,16 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     const selected = !preview && ui.selectedIds.includes(el.id)
     const color = selected ? '#fbbf24' : el.color
     const sw = Math.max(0.25, el.width * strokeScale)
+    const outline = el.type === 'text' ? el.outline !== false : el.outline === true
     const common = {
       id: el.id,
       draggable: ui.tool === 'select',
       listening: ui.tool === 'select' || ui.tool === 'erase' || (isMarkerTool(ui.tool) && el.type === 'icon'),
       opacity: el.opacity,
+      shadowColor: '#000000',
+      shadowBlur: outline && el.type !== 'text' ? Math.max(1.5, sw * 1.15) : 0,
+      shadowOpacity: outline && el.type !== 'text' ? 1 : 0,
+      shadowForStrokeEnabled: outline && el.type !== 'text',
       onMouseDown: (e: KonvaEventObject<MouseEvent>) => {
         if (isMarkerTool(ui.tool) && el.type === 'icon') e.cancelBubble = true
       },
@@ -1331,6 +1338,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 textDecoration={el.underline ? 'underline' : undefined}
                 lineHeight={1.25}
                 fill={el.color}
+                stroke={outline ? 'rgba(3,7,5,0.85)' : undefined}
+                strokeWidth={outline ? Math.max(1.5, fontSize * 0.09) : 0}
+                fillAfterStrokeEnabled
                 offsetY={(lineHeight * lines.length) / 2}
                 perfectDrawEnabled={false}
               />
@@ -1349,8 +1359,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             fontStyle={fontStyle}
             textDecoration={el.underline ? 'underline' : undefined}
             fill={color}
-            stroke="rgba(3,7,5,0.85)"
-            strokeWidth={Math.max(2, el.fontSize * mapW * 0.12)}
+            stroke={outline ? 'rgba(3,7,5,0.85)' : undefined}
+            strokeWidth={outline ? Math.max(2, el.fontSize * mapW * 0.12) : 0}
             fillAfterStrokeEnabled
             offsetY={(el.fontSize * mapW) / 2}
             scaleX={el.scaleX ?? 1}

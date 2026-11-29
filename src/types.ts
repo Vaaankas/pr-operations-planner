@@ -162,6 +162,7 @@ export interface ElementBase {
   color: string
   width: number
   dash?: boolean
+  outline?: boolean
   fillOpacity?: number
   rotation?: number
 }
@@ -321,6 +322,8 @@ export interface UIState {
   textBold: boolean
   textItalic: boolean
   textUnderline: boolean
+  drawOutline: boolean
+  textOutline: boolean
   arrowBoth: boolean
   fillShapes: boolean
   visibleRoutes: string[]
