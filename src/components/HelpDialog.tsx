@@ -64,8 +64,9 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
           <section>
             <h3 className="mb-1 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400/90"><Download className="h-3 w-3" /> Export</h3>
             <p className="text-slate-400">
+              Preview the roster and stage slides at the export layout before generating files.
               Export a 16:9 PowerPoint, a matching PDF, a ZIP of stage PNGs, or a roster-only brief.
-              The amber frame sets the crop. Stage notes become slide notes; map PNGs render at 2048 or 3072 px.
+              The amber frame sets the crop; stage notes become slide notes; map PNGs render at 2048 or 3072 px.
             </p>
           </section>
 
