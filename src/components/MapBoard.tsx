@@ -2637,14 +2637,14 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               <Text
                 key={`flag-label-${cp.id}`}
                 text={cp.name}
-                fontSize={11 * iconScale * iconSize}
+                fontSize={12 * iconScale * iconSize}
                 fontFamily="Inter, Segoe UI, sans-serif"
                 fontStyle="bold"
                 fill={MAP_TEXT_FILL}
                 stroke={MAP_TEXT_OUTLINE}
                 strokeWidth={MAP_TEXT_OUTLINE_PX * iconScale * iconSize}
                 fillAfterStrokeEnabled
-                y={p.y * mapH + w * 0.55 - 11 * iconScale * iconSize}
+                y={p.y * mapH + w * 0.55 - 12 * iconScale * iconSize}
                 width={180 * iconScale * iconSize}
                 align="center"
                 x={p.x * mapW - 90 * iconScale * iconSize}
