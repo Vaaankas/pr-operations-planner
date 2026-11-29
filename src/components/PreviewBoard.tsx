@@ -133,18 +133,15 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
   return (
     <div className="relative h-full w-full bg-white">
       <div className="absolute inset-x-0 top-0 h-[0.8%] bg-amber-400" />
-      <div className="absolute left-[3.4%] top-[3%] w-[64%]">
-        <div className="font-semibold leading-none text-[#0f172a]" style={{ fontSize: 'clamp(20px, 2.1vw, 30px)' }}>Roster</div>
-        <div className="mt-[2%] text-[#64748b]" style={{ fontSize: 'clamp(8px, 0.72vw, 10px)' }}>{view.meta}</div>
-      </div>
-      <div className="absolute bottom-[6%] left-[76.5%] right-[3.4%] top-[3%] grid" style={{ gridTemplateRows: '14.3% minmax(0, 1fr)' }}>
-        <div className="flex justify-end text-right font-mono leading-none text-[#475569]">
-          <div className="whitespace-nowrap leading-none" style={{ fontSize: 'clamp(10px, 0.9vw, 12px)' }}>
-            <span className="font-bold text-[#0f172a]" style={{ fontSize: 'clamp(12px, 1.05vw, 14px)' }}>{view.total}</span>
-            <span className="text-[#64748b]">/50 players</span>
-          </div>
+      <div className="absolute left-[3.4%] right-[3.4%] top-[3%] flex items-baseline gap-4">
+        <div className="shrink-0 font-semibold leading-none text-[#0f172a]" style={{ fontSize: 'clamp(20px, 2.1vw, 30px)' }}>Roster</div>
+        <div className="min-w-0 flex-1 truncate text-[#64748b]" style={{ fontSize: 'clamp(8px, 0.72vw, 10px)' }}>{view.meta}</div>
+        <div className="shrink-0 whitespace-nowrap font-mono leading-none text-[#475569]" style={{ fontSize: 'clamp(10px, 0.9vw, 12px)' }}>
+          <span className="font-bold text-[#0f172a]" style={{ fontSize: 'clamp(12px, 1.05vw, 14px)' }}>{view.total}</span>
+          <span className="text-[#64748b]">/50 players</span>
         </div>
-        <div className="flex min-h-0 flex-col gap-1.5">
+      </div>
+      <div className="absolute bottom-[6%] left-[76.5%] right-[3.4%] top-[16%] flex min-h-0 flex-col gap-1.5">
         <div className="shrink-0 border border-[#cbd5e1] bg-white">
           <div className="bg-[#111827] px-1.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fde68a]">Commander</div>
           {view.commander ? (
@@ -195,7 +192,6 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
               </div>
             )}
           </div>
-        </div>
         </div>
       </div>
 
