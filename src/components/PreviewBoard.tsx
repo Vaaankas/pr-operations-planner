@@ -145,7 +145,7 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
       <div
         className="absolute bottom-[6%] left-[3.4%] right-[26%] top-[16%] grid gap-1.5"
         style={{
-          gridTemplateColumns: `repeat(${Math.max(1, Math.min(5, Math.ceil(view.squads.length / 2)))}, minmax(0, 1fr))`,
+          gridTemplateColumns: `repeat(${Math.max(4, Math.min(5, Math.ceil(view.squads.length / 2)))}, minmax(0, 1fr))`,
           gridTemplateRows: 'repeat(2, minmax(0, 1fr))',
         }}
       >
