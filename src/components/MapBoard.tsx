@@ -1200,7 +1200,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             stroke={color}
             fill={color}
             strokeWidth={sw}
-            lineCap={outlineOnly ? 'round' : undefined}
+            lineCap={outlineOnly ? 'square' : undefined}
             pointerLength={el.arrow === 'none' ? 0 : el.width * 5 * strokeScale}
             pointerWidth={el.arrow === 'none' ? 0 : el.width * 4.4 * strokeScale}
             pointerAtBeginning={el.arrow === 'both'}
@@ -1225,7 +1225,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               points={[a.x, a.y, b.x, b.y]}
               stroke={color}
               strokeWidth={Math.max(1, sw * 0.8)}
-              lineCap={outlineOnly ? 'round' : undefined}
+              lineCap={outlineOnly ? 'square' : undefined}
               dash={el.dash ? [sw * 3, sw * 2.4] : undefined}
             />
             <Line points={[a.x - nx, a.y - ny, a.x + nx, a.y + ny]} stroke={color} strokeWidth={sw} />
