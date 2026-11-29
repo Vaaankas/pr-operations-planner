@@ -105,6 +105,22 @@ function withAlpha(color: string, alpha: number): string {
 }
 
 
+function restrictedHoles(areas: LayerData['restrictedAreas'] | undefined, world: number): number {
+  let count = 0
+  for (const area of areas ?? []) {
+    if (area.points.length < 3) continue
+    const points = area.points.map((point) => worldToDisplayNorm(point.x, point.z, world))
+    const minX = Math.min(...points.map((point) => point.x))
+    const maxX = Math.max(...points.map((point) => point.x))
+    const minY = Math.min(...points.map((point) => point.y))
+    const maxY = Math.max(...points.map((point) => point.y))
+    const fullMap = area.points.length === 4 && minX <= 0.001 && maxX >= 0.999 && minY <= 0.001 && maxY >= 0.999
+    if (fullMap && (areas ?? []).length > 1) continue
+    if (maxX > 0 && minX < 1 && maxY > 0 && minY < 1) count += 1
+  }
+  return count
+}
+
 function restrictedFrame(layer: LayerData): StageFrame {
   const points = (layer.restrictedAreas ?? []).flatMap((area) => area.points)
   if (points.length < 3) return { x: 0, y: 0, size: 1 }
@@ -1839,7 +1855,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               />
             )
           })}
-          {ui.showRestricted && (layer.restrictedAreas ?? []).length > 0 && (
+          {ui.showRestricted && restrictedHoles(layer.restrictedAreas, layer.world) > 0 && (
             <Shape
               listening={false}
               sceneFunc={(context) => {
