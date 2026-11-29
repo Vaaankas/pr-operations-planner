@@ -2276,8 +2276,16 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                       ui.setPrimarySelected(nodeId, 'vehicle')
                     }
                   }}
-                  onDragStart={() => {
+                  onDragStart={(e) => {
                     planner.checkpoint()
+                    if (e.evt.shiftKey) {
+                      const start = vehiclePosition(v)
+                      const existingTurns = stage.turns?.[v.id] ?? []
+                      planner.setVehicleTurns(v.id, [
+                        ...existingTurns,
+                        { x: start.x, z: start.z },
+                      ])
+                    }
                     const ids = ui.selectedIds.filter((id) => id.startsWith('veh_'))
                     if (ids.includes(nodeId) && ids.length > 1) {
                       const starts = ids.flatMap((id) => {
