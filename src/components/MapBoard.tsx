@@ -2105,13 +2105,11 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const nodeId = `veh_${v.id}`
               const selected = !preview && ui.selectedIds.includes(nodeId)
               if (isDepotVehicle(v.template)) return null
-              // Selected/hovered vehicles get one upright label in the top overlay.
-              if (selected || hoverVehicleId === v.id) return null
+              const activeLabel = selected || hoverVehicleId === v.id
               // Crate and static-asset labels are map clutter; reveal them only
               // on hover or selection instead of stacking them at dense spawns.
-              if ((v.category === 'crate' || v.category === 'asset') && !selected && hoverVehicleId !== v.id) return null
-              const baseShowName = hoverVehicleId === v.id
-                || selected
+              if ((v.category === 'crate' || v.category === 'asset') && !activeLabel) return null
+              const baseShowName = activeLabel
                 || (ui.showVehicleNames && (preview || view.scale >= 0.55) && (!denseLabels || Boolean(plan.claims[v.id])))
               if (!baseShowName) return null
               const s = vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1) * (v.template.startsWith('rallypoint_') ? 0.5 : 1) * (v.category === 'crate' ? 0.75 : 1)
@@ -2136,7 +2134,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const ready = vehicleReady(v, stage.time, clockOn)
               const delayRemaining = vehicleDelayRemaining(v, stage.time, clockOn)
               const labelColor = selected || (ui.hoveredVehicleSource === 'assets' && hoverVehicleId === v.id) ? (ready ? '#fbbf24' : '#94a3b8') : vehicleColor(v, plan, squadColors)
-              const node = (
+              const node = activeLabel ? null : (
                 <Group key={`vehicle-label-${v.id}`} listening={false}>
                   {!ready && (
                     <Text
