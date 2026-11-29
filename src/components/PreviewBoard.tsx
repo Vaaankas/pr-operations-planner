@@ -128,6 +128,8 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
   const visibleReserves = hiddenReserves > 0
     ? view.reserves.slice(0, reserveLimit - 1)
     : view.reserves
+  const squadColumns = Math.max(4, Math.min(5, Math.ceil(view.squads.length / 2)))
+  const squadRows = Math.max(1, Math.ceil(view.squads.length / squadColumns))
   return (
     <div className="relative h-full w-full bg-white">
       <div className="absolute inset-x-0 top-0 h-[0.8%] bg-amber-400" />
@@ -145,8 +147,8 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
       <div
         className="absolute bottom-[6%] left-[3.4%] right-[26%] top-[16%] grid gap-1.5"
         style={{
-          gridTemplateColumns: `repeat(${Math.max(4, Math.min(5, Math.ceil(view.squads.length / 2)))}, minmax(0, 1fr))`,
-          gridTemplateRows: 'repeat(2, minmax(0, 1fr))',
+          gridTemplateColumns: `repeat(${squadColumns}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${squadRows}, minmax(0, 1fr))`,
         }}
       >
         {view.squads.map((squad) => <RosterSquadCard key={squad.id} squad={squad} />)}
