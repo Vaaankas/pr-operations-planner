@@ -202,17 +202,17 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       cancelVehicleDrag()
     }
     for (const target of [window, document]) {
-      target.addEventListener('contextmenu', suppressContextMenu, true)
-      target.addEventListener('mousedown', suppressRightDown, true)
+      target.addEventListener('contextmenu', suppressContextMenu as EventListener, true)
+      target.addEventListener('mousedown', suppressRightDown as EventListener, true)
       target.addEventListener('pointerdown', suppressRightDown as EventListener, true)
-      target.addEventListener('mouseup', suppressRightDown, true)
+      target.addEventListener('mouseup', suppressRightDown as EventListener, true)
     }
     return () => {
       for (const target of [window, document]) {
-        target.removeEventListener('contextmenu', suppressContextMenu, true)
-        target.removeEventListener('mousedown', suppressRightDown, true)
+        target.removeEventListener('contextmenu', suppressContextMenu as EventListener, true)
+        target.removeEventListener('mousedown', suppressRightDown as EventListener, true)
         target.removeEventListener('pointerdown', suppressRightDown as EventListener, true)
-        target.removeEventListener('mouseup', suppressRightDown, true)
+        target.removeEventListener('mouseup', suppressRightDown as EventListener, true)
       }
     }
   }, [])
