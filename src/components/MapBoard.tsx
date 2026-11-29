@@ -186,32 +186,34 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     multiDragRef.current = null
     setDragVehicle(null)
     vehicleDragActive.current = false
-    suppressContextMenuUntil.current = Date.now() + 1000
+    suppressContextMenuUntil.current = Date.now() + 3000
   }
 
   useEffect(() => {
     const suppressContextMenu = (event: MouseEvent) => {
-      if (event.button === 2 && !event.shiftKey) return
-      if (vehicleDragActive.current || Date.now() < suppressContextMenuUntil.current) {
-        event.preventDefault()
-      }
+      if (!(vehicleDragActive.current || Date.now() < suppressContextMenuUntil.current)) return
+      event.preventDefault()
     }
     const suppressRightDown = (event: MouseEvent) => {
-      if (event.button !== 2 || !event.shiftKey) return
+      if (event.button !== 2) return
       if (!(vehicleDragActive.current || Date.now() < suppressContextMenuUntil.current)) return
       event.preventDefault()
       event.stopImmediatePropagation()
       cancelVehicleDrag()
     }
-    window.addEventListener('contextmenu', suppressContextMenu, true)
-    window.addEventListener('mousedown', suppressRightDown, true)
-    window.addEventListener('pointerdown', suppressRightDown as EventListener, true)
-    window.addEventListener('mouseup', suppressRightDown, true)
+    for (const target of [window, document]) {
+      target.addEventListener('contextmenu', suppressContextMenu, true)
+      target.addEventListener('mousedown', suppressRightDown, true)
+      target.addEventListener('pointerdown', suppressRightDown as EventListener, true)
+      target.addEventListener('mouseup', suppressRightDown, true)
+    }
     return () => {
-      window.removeEventListener('contextmenu', suppressContextMenu, true)
-      window.removeEventListener('mousedown', suppressRightDown, true)
-      window.removeEventListener('pointerdown', suppressRightDown as EventListener, true)
-      window.removeEventListener('mouseup', suppressRightDown, true)
+      for (const target of [window, document]) {
+        target.removeEventListener('contextmenu', suppressContextMenu, true)
+        target.removeEventListener('mousedown', suppressRightDown, true)
+        target.removeEventListener('pointerdown', suppressRightDown as EventListener, true)
+        target.removeEventListener('mouseup', suppressRightDown, true)
+      }
     }
   }, [])
 
@@ -2307,7 +2309,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     multiDragRef.current = null
                     setDragVehicle(null)
                     vehicleDragActive.current = false
-                    suppressContextMenuUntil.current = Date.now() + 1000
+                    suppressContextMenuUntil.current = Date.now() + 3000
                     ;(e.target as Konva.Node).stopDrag()
                     return
                   }
@@ -2471,7 +2473,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     }
                     setDragVehicle(null)
                     vehicleDragActive.current = false
-                    suppressContextMenuUntil.current = Date.now() + 1000
+                    suppressContextMenuUntil.current = Date.now() + 3000
                   }}
                   onTransformEnd={(e) => {
                     const node = e.target
