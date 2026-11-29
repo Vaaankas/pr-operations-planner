@@ -28,28 +28,31 @@ function slideTextColor(color: string): string {
   return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#0f172a' : '#f8fafc'
 }
 
-function RosterMemberLine({ member }: { member: RosterViewMember }) {
+function RosterMemberLine({ member, dense = false }: { member: RosterViewMember; dense?: boolean }) {
   const status = member.state === 'confirmed'
     ? <span className="text-[9px] font-bold text-emerald-600">✓</span>
     : member.state === 'uncertain'
       ? <span className="text-[9px] font-bold text-amber-600">?</span>
       : null
   return (
-    <div className="flex min-w-0 items-center gap-1 border-t border-[#e2e8f0] px-1 py-[3px] text-[11px] leading-[1.3]">
+    <div className={`flex min-w-0 items-center border-t border-[#e2e8f0] leading-[1.3] ${dense ? 'gap-0.5 px-0.5 py-[1.5px] text-[9px]' : 'gap-1 px-1 py-[3px] text-[11px]'}`}>
       <span className="min-w-0 flex-1 truncate font-medium text-[#0f172a]" title={member.name}>{member.name}</span>
       {member.role && (
-        <span className="shrink-0 border border-[#cbd5e1] px-0.5 font-mono text-[7.5px] font-bold text-[#475569]">
+        <span className={`shrink-0 border border-[#cbd5e1] px-0.5 font-mono font-bold text-[#475569] ${dense ? 'text-[6.5px]' : 'text-[7.5px]'}`}>
           {member.role}
         </span>
       )}
-      {member.kit && <span className="shrink-0 border border-[#cbd5e1] px-0.5 font-mono text-[7.5px] font-bold text-[#475569]" title={member.kitName}>{member.kit}</span>}
+      {member.kit && <span className={`shrink-0 border border-[#cbd5e1] px-0.5 font-mono font-bold text-[#475569] ${dense ? 'text-[6.5px]' : 'text-[7.5px]'}`} title={member.kitName}>{member.kit}</span>}
       {status}
     </div>
   )
 }
 
 function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
-  const totalPlayers = squad.members.length + squad.extraMembers.length
+  const allMembers = [...squad.members, ...squad.extraMembers]
+  const totalPlayers = allMembers.length
+  const dense = totalPlayers > 8
+  const memberColumns = totalPlayers > 16 ? 3 : dense ? 2 : 1
   return (
     <div className="flex min-h-0 flex-col overflow-hidden border border-[#cbd5e1] bg-white">
       <div
@@ -63,9 +66,10 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
         </span>
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        {squad.members.map((member) => <RosterMemberLine key={member.id} member={member} />)}
-        {squad.members.length === 0 && <div className="px-1 py-1 text-[9px] italic text-[#94a3b8]">Empty squad</div>}
-        {squad.extraMembers.map((member) => <RosterMemberLine key={member.id} member={member} />)}
+        {allMembers.length === 0 && <div className="px-1 py-1 text-[9px] italic text-[#94a3b8]">Empty squad</div>}
+        <div className={dense ? 'grid gap-x-1' : 'flex flex-col'} style={dense ? { gridTemplateColumns: `repeat(${memberColumns}, minmax(0, 1fr))` } : undefined}>
+          {allMembers.map((member) => <RosterMemberLine key={member.id} member={member} dense={dense} />)}
+        </div>
         {squad.vehicles.slice(0, 3).map((vehicle) => (
           <div key={vehicle.id} className="border-t border-[#e2e8f0] px-1 py-[2px] text-[8.5px] text-[#475569]">
             <div className="flex min-w-0 items-center gap-1">
