@@ -174,10 +174,12 @@ function addPptxRoster(pptx: any, src: Source): void {
   const x0 = 0.45
   const top = 1.04
   const gap = 0.08
-  const cardW = (9.15 - gap * 2) / 3
-  const cardH = (5.85 - gap * 2) / 3
+  const cols = Math.max(4, Math.min(5, Math.ceil(view.squads.length / 2)))
+  const rows = Math.max(1, Math.ceil(view.squads.length / cols))
+  const cardW = (9.15 - gap * (cols - 1)) / cols
+  const cardH = (5.85 - gap * (rows - 1)) / rows
   view.squads.forEach((squad, index) => {
-    pptxRosterCard(pptx, slide, squad, x0 + (index % 3) * (cardW + gap), top + Math.floor(index / 3) * (cardH + gap), cardW, cardH)
+    pptxRosterCard(pptx, slide, squad, x0 + (index % cols) * (cardW + gap), top + Math.floor(index / cols) * (cardH + gap), cardW, cardH)
   })
 
   const sideX = 9.78
@@ -385,10 +387,12 @@ function addPdfRoster(doc: any, src: Source): void {
   const x0 = 0.45
   const top = 1.02
   const gap = 0.08
-  const cardW = (9.15 - gap * 2) / 3
-  const cardH = (5.85 - gap * 2) / 3
+  const cols = Math.max(4, Math.min(5, Math.ceil(view.squads.length / 2)))
+  const rows = Math.max(1, Math.ceil(view.squads.length / cols))
+  const cardW = (9.15 - gap * (cols - 1)) / cols
+  const cardH = (5.85 - gap * (rows - 1)) / rows
   view.squads.forEach((squad, index) => {
-    pdfRosterCard(doc, squad, x0 + (index % 3) * (cardW + gap), top + Math.floor(index / 3) * (cardH + gap), cardW, cardH)
+    pdfRosterCard(doc, squad, x0 + (index % cols) * (cardW + gap), top + Math.floor(index / cols) * (cardH + gap), cardW, cardH)
   })
 
   const sideX = 9.78
