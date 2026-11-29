@@ -156,8 +156,13 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
             <span>Reserves</span><span className="ml-auto">{view.reserves.length}</span>
           </div>
           <div className={reservesDense ? 'grid min-h-0 flex-1 grid-cols-2 gap-x-2 overflow-hidden px-1.5 py-1' : 'min-h-0 flex-1 overflow-hidden px-1.5 py-1'}>
-            {visibleReserves.map((member) => (
-              <div key={member.id} className="flex min-w-0 items-center gap-1 border-b border-[#e2e8f0] py-[1.5px] text-[10px] text-[#334155] last:border-b-0">
+            {visibleReserves.map((member, index) => (
+              <div
+                key={member.id}
+                className={`flex min-w-0 items-center gap-1 py-[1.5px] text-[10px] text-[#334155] ${
+                  hiddenReserves > 0 && index === visibleReserves.length - 1 ? 'border-b-0' : 'border-b border-[#e2e8f0] last:border-b-0'
+                }`}
+              >
                 <span className="min-w-0 flex-1 truncate">{member.name}</span>
                 {member.kit && <span className="font-mono text-[8px] text-[#64748b]">{member.kit}</span>}
               </div>
