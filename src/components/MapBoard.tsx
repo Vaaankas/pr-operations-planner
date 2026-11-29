@@ -2334,6 +2334,10 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     }
                   }}
                   onDragStart={(e) => {
+                    if (marqueeRef.current) {
+                      marqueeRef.current = null
+                      setMarquee(null)
+                    }
                     planner.checkpoint()
                     if (e.evt.shiftKey) {
                       const ids = ui.selectedIds.filter((id) => id.startsWith('veh_'))
