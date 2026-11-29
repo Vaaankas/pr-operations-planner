@@ -114,19 +114,19 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
           <img src={dataUrl(`maps/${map.images.image}`)} alt="" className="h-full w-full object-cover opacity-90" />
         </div>
       )}
-      <div className="absolute left-[4%] top-[8%] font-mono text-[10px] font-bold tracking-[0.28em] text-slate-400">PROJECT REALITY</div>
+      <div className="absolute left-[4%] top-[8%] font-mono text-[11px] font-bold tracking-[0.28em] text-slate-400">PROJECT REALITY</div>
       <div className="absolute left-[4%] top-[17%] w-[50%] font-semibold leading-none" style={{ fontSize: 'clamp(28px, 4vw, 56px)' }}>{plan.operation}</div>
-      <div className="absolute left-[4%] top-[36%] w-[50%] font-medium text-slate-200" style={{ fontSize: 'clamp(14px, 1.5vw, 19px)' }}>{mapLayer}</div>
-      <div className="absolute left-[4%] top-[42%] flex w-[50%] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
+      <div className="absolute left-[4%] top-[36%] w-[50%] font-medium text-slate-200" style={{ fontSize: 'clamp(15px, 1.6vw, 20px)' }}>{mapLayer}</div>
+      <div className="absolute left-[4%] top-[42%] flex w-[50%] items-center gap-3 font-mono text-[12px] uppercase tracking-[0.14em] text-slate-400">
         <span className="text-slate-300">{faction}</span>
-        {sideFlag && <img src={dataUrl(sideFlag)} alt="" className="h-4 w-6 object-fill" />}
+        {sideFlag && <img src={dataUrl(sideFlag)} alt="" className="h-[18px] w-[26px] object-fill" />}
         {enemy && <span className="text-slate-600">vs</span>}
-        {enemyFlag && <img src={dataUrl(enemyFlag)} alt="" className="h-4 w-6 object-fill" />}
+        {enemyFlag && <img src={dataUrl(enemyFlag)} alt="" className="h-[18px] w-[26px] object-fill" />}
         {enemy && <span className="text-slate-300">{enemy.name}</span>}
       </div>
       {conditions.length > 0 && (
-        <div className="absolute left-[4%] top-[47%] flex flex-col gap-[2px] font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400">
-          <span className="text-[9px] font-bold text-amber-400">SPECIAL CONDITIONS</span>
+        <div className="absolute left-[4%] top-[48%] flex flex-col gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">
+          <span className="text-[10px] font-bold text-amber-400">SPECIAL CONDITIONS</span>
           {conditions.map((condition) => (
             <span key={condition} className="text-slate-300">
               {condition === 'NIGHT' ? 'NIGHT - reduced visibility' : condition}
@@ -134,16 +134,16 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
           ))}
         </div>
       )}
-      <div className="absolute left-[4%] top-[64%] font-mono text-[9px] font-bold tracking-[0.18em] text-amber-400">STAGES</div>
-      <div className="absolute left-[4%] top-[69%] flex flex-col gap-[1.2%] text-slate-300" style={{ fontSize: 'clamp(10px, 0.95vw, 13px)' }}>
+      <div className="absolute left-[4%] top-[64%] font-mono text-[10px] font-bold tracking-[0.18em] text-amber-400">STAGES</div>
+      <div className="absolute left-[4%] top-[69%] flex flex-col gap-[1.6%] text-slate-300" style={{ fontSize: 'clamp(11px, 1.05vw, 14px)' }}>
         {plan.stages.map((candidate) => (
           <div key={candidate.id} className="flex items-baseline gap-3">
-            <span className="w-12 shrink-0 font-mono text-[9px] text-amber-400">{candidate.timeEnabled !== false ? stageTimeLabel(candidate) : ''}</span>
+            <span className="w-14 shrink-0 font-mono text-[10px] text-amber-400">{candidate.timeEnabled !== false ? stageTimeLabel(candidate) : ''}</span>
             <span>{candidate.name}</span>
           </div>
         ))}
       </div>
-      <div className="absolute bottom-[7%] left-[4%] flex items-center gap-2 font-mono text-[9px] text-slate-500">
+      <div className="absolute bottom-[7%] left-[4%] flex items-center gap-3 font-mono text-[10px] text-slate-500">
         <span>{new Date(plan.createdAt).toLocaleDateString()}</span>
         <span>PR OPERATIONS PLANNER</span>
       </div>
