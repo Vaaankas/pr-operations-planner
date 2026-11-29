@@ -10,6 +10,7 @@ import { stageSlideData } from '../lib/slide'
 import { buildRosterView, type RosterViewMember, type RosterViewSquad } from '../lib/rosterView'
 import { parseOrders } from '../lib/orders'
 import { getStagePreview, setStagePreview, stagePreviewKey } from '../lib/previewCache'
+import { MapBoard } from './MapBoard'
 import { captureStageDataUrl } from '../lib/konvaExport'
 
 interface Props {
@@ -109,9 +110,30 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
   ])]
   return (
     <div className="relative h-full w-full bg-[#0b110d] text-[#f8fafc]">
-      {map.images && (
-        <div className="absolute right-[4%] top-[16%] aspect-square w-[42%] overflow-hidden rounded-sm border border-white/10">
-          <img src={dataUrl(`maps/${map.images.image}`)} alt="" className="h-full w-full object-cover opacity-90" />
+      {plan.stages[0] && (
+        <div className="absolute right-[4%] top-[16%] aspect-square w-[42%] overflow-hidden rounded-sm border border-white/10 bg-[#080c0a]">
+          <MapBoard
+            preview
+            map={map}
+            layer={layer}
+            plan={plan}
+            stage={plan.stages[0]}
+            uiOverride={{
+              showVehicles: false,
+              showAssets: false,
+              showLabels: false,
+              showMarkers: false,
+              showDrawings: false,
+              showVehiclePaths: false,
+              showFlags: true,
+              showProtection: true,
+              showRestricted: true,
+              visibleRoutes: (layer.routes ?? []).map((route) => route.id),
+              hiddenCps: [],
+              hiddenVehicleIds: [],
+              startingOnly: false,
+            }}
+          />
         </div>
       )}
       <div className="absolute left-[4%] top-[8%] font-mono text-[11px] font-bold tracking-[0.28em] text-slate-400">PROJECT REALITY</div>
