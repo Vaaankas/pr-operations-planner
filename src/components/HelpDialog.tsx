@@ -16,6 +16,8 @@ const CONTROL_ROWS: Array<[string, string]> = [
   ['Shift + drag selected', 'Start a route point from the move-start position'],
   ['Shift + rotate handle', 'Rotate selected vehicles individually'],
   ['Drag selected group', 'Move all movable, spawned vehicles together'],
+  ['Amber frame', 'Click once to select; drag inside to move; drag handles to resize the export crop'],
+  ['Frame reset', 'Stage panel frame button restores the full-map crop'],
 ]
 
 export function HelpDialog({ onClose }: { onClose: () => void }) {
@@ -67,6 +69,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
               Preview the roster and stage slides at the export layout before generating files.
               Export a 16:9 PowerPoint, a matching PDF, a ZIP of stage PNGs, or a roster-only brief.
               The amber frame sets the crop; stage notes become slide notes; map PNGs render at 2048 or 3072 px.
+              The frame is per stage and is used by both the preview and the exported map.
             </p>
           </section>
 
