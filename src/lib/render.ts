@@ -1,5 +1,5 @@
 import type { AssetManifest, ControlPoint, DrawElement, LayerData, MapMeta, Plan, Stage, StageFrame, VehicleSpawn } from '../types'
-import { affiliationColor, dataUrl, formatTime, isDepotVehicle, isHiddenVehicle, isStaticAssetVehicle, isVehicleHiddenByBounds, vehicleDelayRemaining, vehicleReady } from './utils'
+import { affiliationColor, dataUrl, formatTime, isDepotVehicle, isHiddenVehicle, isRallyExpired, isStaticAssetVehicle, isVehicleHiddenByBounds, vehicleDelayRemaining, vehicleReady } from './utils'
 import { layerDisplayName } from './layerLabels'
 import { iconImage, glyphFor } from '../icons'
 import { cpFlag, vehicleIconPath } from './assets'
@@ -465,6 +465,7 @@ export async function renderStageCanvas(
     for (const v of layer.vehicles) {
       if (isHiddenVehicle(v.template)) continue
       if ((opts.hiddenVehicleIds ?? []).includes(v.id)) continue
+      if (isRallyExpired(v, stage.time)) continue
       if (isVehicleHiddenByBounds(v, layer.world)) continue
       if (v.team === null) {
         if (!opts.showAssets) continue

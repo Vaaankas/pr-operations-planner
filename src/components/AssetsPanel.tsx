@@ -3,7 +3,7 @@ import { Fragment } from 'react'
 import { Eye, EyeOff, RotateCcw, Search } from 'lucide-react'
 import type { LayerData, Plan, Stage, VehicleSpawn } from '../types'
 import { usePlanner, useUI } from '../store'
-import { dataUrl, formatRespawn, formatTime, isDepotVehicle, isHiddenVehicle, isStaticAssetVehicle, isSupportAsset, isVehicleHiddenByBounds } from '../lib/utils'
+import { dataUrl, formatRespawn, formatTime, isDepotVehicle, isHiddenVehicle, isRallyExpired, isStaticAssetVehicle, isSupportAsset, isVehicleHiddenByBounds } from '../lib/utils'
 import { vehicleColor } from '../lib/render'
 import { factionFlag, useAssets, vehicleIconPath } from '../lib/assets'
 import { GameIcon } from '../lib/gameIcons'
@@ -39,10 +39,11 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
       .filter((v) => !isDepotVehicle(v.template))
       .filter((v) => !isVehicleHiddenByBounds(v, layer.world))
       .filter((v) => (ui.startingOnly ? v.atStart : true))
+      .filter((v) => !isRallyExpired(v, stage.time))
       .filter((v) => (ui.showAssets ? true : !isStaticAssetVehicle(v)))
       .filter((v) => !q || `${v.label} ${v.template} ${v.category}`.toLowerCase().includes(q))
       .sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category))
-  }, [layer.vehicles, query, ui.startingOnly, ui.showAssets, plan.side])
+  }, [layer.vehicles, query, ui.startingOnly, ui.showAssets, plan.side, stage.time])
 
   const teamGroups = useMemo(() => {
     const order = [plan.side, null, plan.side === 1 ? 2 : 1] as (number | null)[]

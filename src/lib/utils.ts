@@ -8,6 +8,14 @@ export const isHiddenVehicle = (template: string): boolean =>
 
 export const isDepotVehicle = (template: string): boolean => /^vehicle_depot(_|$)/i.test(template)
 
+export function isRallyExpired(v: { template: string; ttl?: number | null }, time: number): boolean {
+  return v.template.startsWith('rallypoint_')
+    && typeof v.ttl === 'number'
+    && v.ttl > 0
+    && v.ttl < 99999
+    && time >= v.ttl
+}
+
 export function isStaticAssetVehicle(v: { template: string; category: string; static?: boolean }): boolean {
   if (['asset', 'crate', 'emplacement', 'kit'].includes(v.category)) return true
   if (v.static && (v.category === 'aa' || v.category === 'artillery')) return true
