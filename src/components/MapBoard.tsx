@@ -417,6 +417,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
 
   const onWheel = (e: KonvaEventObject<WheelEvent>) => {
     e.evt.preventDefault()
+    suppressClick.current = true
     const st = stageRef.current
     if (!st) return
     const pointer = st.getPointerPosition()
