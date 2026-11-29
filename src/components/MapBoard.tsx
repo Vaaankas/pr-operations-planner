@@ -776,7 +776,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       type: 'text',
       at: textAt,
       text: textValue.trim(),
-      fontSize: 0.021,
+      fontSize: ui.textSize / mapW,
       bold: ui.textBold,
       italic: ui.textItalic,
       underline: ui.textUnderline,

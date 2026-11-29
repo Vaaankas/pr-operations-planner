@@ -533,6 +533,7 @@ export const useUI = create<UIState & {
   setTextBold: (value: boolean) => void
   setTextItalic: (value: boolean) => void
   setTextUnderline: (value: boolean) => void
+  setTextSize: (value: number) => void
   setDrawOutline: (value: boolean) => void
   setTextOutline: (value: boolean) => void
   setArrowBoth: (value: boolean) => void
@@ -572,6 +573,7 @@ export const useUI = create<UIState & {
   textBold: true,
   textItalic: false,
   textUnderline: false,
+  textSize: 43,
   drawOutline: false,
   textOutline: true,
   arrowBoth: false,
@@ -620,6 +622,7 @@ export const useUI = create<UIState & {
   setTextBold: (textBold) => set({ textBold }),
   setTextItalic: (textItalic) => set({ textItalic }),
   setTextUnderline: (textUnderline) => set({ textUnderline }),
+  setTextSize: (textSize) => set({ textSize: clamp(textSize, 8, 200) }),
   setDrawOutline: (drawOutline) => set({ drawOutline }),
   setTextOutline: (textOutline) => set({ textOutline }),
   setArrowBoth: (arrowBoth) => set({ arrowBoth }),

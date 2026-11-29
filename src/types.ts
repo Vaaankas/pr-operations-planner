@@ -322,6 +322,7 @@ export interface UIState {
   textBold: boolean
   textItalic: boolean
   textUnderline: boolean
+  textSize: number
   drawOutline: boolean
   textOutline: boolean
   arrowBoth: boolean

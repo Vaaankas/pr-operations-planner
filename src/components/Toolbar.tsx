@@ -213,6 +213,21 @@ export function OptionsBar() {
               ))}
             </div>
           )}
+          {tool === 'text' && (
+            <label className="flex items-center gap-2 text-[10px] text-slate-400">
+              SIZE
+              <input
+                type="range"
+                min={8}
+                max={120}
+                step={1}
+                value={ui.textSize}
+                onChange={(e) => ui.setTextSize(Number(e.target.value))}
+                className="h-1 w-20 accent-amber-400"
+              />
+              <span className="w-7 font-mono text-slate-300">{Math.round(ui.textSize)}</span>
+            </label>
+          )}
           <button
             onClick={() => tool === 'text' ? ui.setTextOutline(!ui.textOutline) : ui.setDrawOutline(!ui.drawOutline)}
             className={`rounded border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${(tool === 'text' ? ui.textOutline : ui.drawOutline) ? 'border-amber-400/60 bg-amber-400/10 text-amber-300' : 'border-white/10 text-slate-500 hover:text-slate-300'}`}
