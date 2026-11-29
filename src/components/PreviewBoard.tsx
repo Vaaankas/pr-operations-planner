@@ -4,7 +4,7 @@ import type { LayerData, MapMeta, Plan, Stage } from '../types'
 import { usePlanner, useUI } from '../store'
 import { factionFlag, useAssets } from '../lib/assets'
 import { GameIcon } from '../lib/gameIcons'
-import { dataUrl, stageTimeLabel } from '../lib/utils'
+import { dataUrl, playerCount, stageTimeLabel } from '../lib/utils'
 import { layerDisplayName } from '../lib/layerLabels'
 import { stageSlideData } from '../lib/slide'
 import { buildRosterView, type RosterViewMember, type RosterViewSquad } from '../lib/rosterView'
@@ -314,8 +314,10 @@ export function PreviewBoard({ map, layer, plan, stage, previewEntry = 'stage' }
   const assets = useAssets()
   const stages = plan.stages
   const stageIndex = stages.findIndex((item) => item.id === stage.id)
-  const stagePage = stageIndex + 2
-  const [page, setPage] = useState(previewEntry === 'roster' ? 1 : stagePage)
+  const hasRoster = playerCount(plan) > 0
+  const stageOffset = hasRoster ? 2 : 1
+  const stagePage = stageIndex + stageOffset
+  const [page, setPage] = useState(previewEntry === 'roster' && hasRoster ? 1 : stagePage)
   const previousStageId = useRef(stage.id)
   const cacheKey = stagePreviewKey(plan, map, layer, stage, ui)
   const [preview, setPreview] = useState<{ key: string; data: string } | null>(null)
@@ -325,7 +327,7 @@ export function PreviewBoard({ map, layer, plan, stage, previewEntry = 'stage' }
   useEffect(() => {
     if (previousStageId.current === stage.id) return
     previousStageId.current = stage.id
-    setPage(stageIndex + 2)
+    setPage(stageIndex + stageOffset)
   }, [stage.id, stageIndex])
 
   useEffect(() => {
@@ -349,12 +351,12 @@ export function PreviewBoard({ map, layer, plan, stage, previewEntry = 'stage' }
 
   const src = preview?.key === cacheKey ? preview.data : getStagePreview(cacheKey)
   const slide = stageSlideData(plan, map, layer, stage)
-  const pageCount = stages.length + 2
+  const pageCount = stages.length + 1 + (hasRoster ? 1 : 0)
 
   const switchPage = (direction: -1 | 1) => {
     const next = Math.max(0, Math.min(pageCount - 1, page + direction))
     setPage(next)
-    if (next >= 2) planner.setActiveStage(stages[next - 2].id)
+    if (next >= stageOffset) planner.setActiveStage(stages[next - stageOffset].id)
   }
 
   useEffect(() => {
@@ -369,8 +371,12 @@ export function PreviewBoard({ map, layer, plan, stage, previewEntry = 'stage' }
     return () => window.removeEventListener('keydown', onKey)
   }, [page, stages])
 
-  const pageName = page === 0 ? 'Title' : page === 1 ? 'Roster' : stages[page - 2]?.name ?? stage.name
-  const pageSub = `${page + 1} / ${pageCount}${page >= 2 && stageTimeLabel(stages[page - 2] ?? stage) ? ` - ${stageTimeLabel(stages[page - 2] ?? stage)}` : ''}`
+  const pageName = page === 0
+    ? 'Title'
+    : hasRoster && page === 1
+      ? 'Roster'
+      : stages[page - stageOffset]?.name ?? stage.name
+  const pageSub = `${page + 1} / ${pageCount}${page >= stageOffset && stageTimeLabel(stages[page - stageOffset] ?? stage) ? ` - ${stageTimeLabel(stages[page - stageOffset] ?? stage)}` : ''}`
 
   return (
     <div
@@ -387,7 +393,7 @@ export function PreviewBoard({ map, layer, plan, stage, previewEntry = 'stage' }
       <div className="relative aspect-video w-full max-w-[1280px] overflow-hidden bg-[#f8fafc] shadow-2xl">
         {page === 0 ? (
           <TitleSlide plan={plan} map={map} layer={layer} />
-        ) : page === 1 ? (
+        ) : hasRoster && page === 1 ? (
           <RosterSlide plan={plan} map={map} layer={layer} />
         ) : (
           <StageSlideType slide={slide} src={src} plan={plan} assets={assets} />
