@@ -270,7 +270,6 @@ export async function buildPptx(src: Source, opts: ExportOptions, onProgress?: (
     slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: PAGE_W, h: 0.07, fill: { color: amber } })
     slide.addText(slideData.title, { x: 0.45, y: 0.32, w: 4.6, h: 0.55, fontFace: 'Segoe UI', fontSize: 24, bold: true, color: ink })
     if (stage.timeEnabled !== false) slide.addText(slideData.timeLabel, { x: 0.45, y: 0.9, w: 3, h: 0.3, fontFace: 'Consolas', fontSize: 12, bold: true, color: 'B45309' })
-    slide.addText(slideData.meta, { x: 0.45, y: 1.2, w: 4.7, h: 0.45, fontFace: 'Segoe UI', fontSize: 9, color: '64748B' })
 
     const notes = slideData.notes
     const tokenizedOrders = Boolean(notes && hasOrderTokens(notes))
@@ -291,7 +290,7 @@ export async function buildPptx(src: Source, opts: ExportOptions, onProgress?: (
     const mapSize = 7.0
     slide.addImage({ data, x: PAGE_W - mapSize - 0.28, y: 0.25, w: mapSize, h: mapSize })
     slide.addText(slideData.footer, {
-      x: 0.45, y: 7.12, w: 4.6, h: 0.2, fontFace: 'Segoe UI', fontSize: 8, color: '94A3B8',
+      x: 0.45, y: 7.12, w: 8.0, h: 0.2, fontFace: 'Segoe UI', fontSize: 8, color: '94A3B8',
     })
     if (notes) slide.addNotes(ordersPlainText(notes, src.plan))
   }
@@ -552,7 +551,6 @@ export async function buildPdf(src: Source, opts: ExportOptions, onProgress?: (d
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(8)
     doc.setTextColor(100, 116, 139)
-    doc.text(slideData.meta, 0.45, 1.25, { maxWidth: 4.7 })
 
     if (slideData.notes) {
       if (hasOrderTokens(slideData.notes)) {

@@ -314,12 +314,11 @@ function StageSlideType({ slide, src, plan, assets }: {
       <div className="absolute left-[3.4%] top-[4.3%] w-[35%]">
         <div className="font-semibold leading-none text-[#0f172a]" style={{ fontSize: 'clamp(18px, 2.4vw, 32px)' }}>{slide.title}</div>
         {slide.timeLabel && <div className="mt-[4%] font-mono font-bold text-[#b45309]" style={{ fontSize: 'clamp(10px, 1.05vw, 15px)' }}>{slide.timeLabel}</div>}
-        <div className="mt-[3%] text-[#64748b]" style={{ fontSize: 'clamp(8px, 0.8vw, 12px)' }}>{slide.meta}</div>
       </div>
       <div className="absolute left-[3.4%] top-[24%] max-h-[64%] w-[35%] overflow-hidden whitespace-pre-wrap break-words pr-2 text-[#334155]" style={{ fontSize: 'clamp(10px, 0.98vw, 15px)', lineHeight: 1.55 }}>
         {slide.notes ? <OrdersText text={slide.notes} plan={plan} assets={assets} /> : <span className="italic text-slate-400">No stage notes.</span>}
       </div>
-      <div className="absolute bottom-[2.5%] left-[3.4%] font-mono text-[#94a3b8]" style={{ fontSize: 'clamp(7px, 0.62vw, 9px)' }}>{slide.footer}</div>
+      <div className="absolute bottom-[2%] left-[3.4%] right-[3.4%] font-mono text-[#94a3b8]" style={{ fontSize: 'clamp(7px, 0.62vw, 9px)' }}>{slide.footer}</div>
       {src ? (
         <img src={src} alt={`${slide.title} preview`} draggable={false} className="pointer-events-none absolute right-[1.3%] top-[2%] aspect-square w-[53%] select-none object-contain" />
       ) : (

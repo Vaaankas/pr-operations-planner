@@ -23,11 +23,12 @@ export interface StageSlideData {
 export function stageSlideData(plan: Plan, map: MapMeta, layer: LayerData, stage: Stage): StageSlideData {
   const side = layer.factions[String(plan.side)]
   const timed = stage.timeEnabled !== false
+  const meta = `${map.name} · ${layerDisplayName(layer)} · ${side?.name ?? `Team ${plan.side}`}`
   return {
     title: stage.name,
     timeLabel: timed ? `T+${formatTime(stage.time)}  |  ${formatCountdown(stage.time)}` : '',
-    meta: `${map.name} · ${layerDisplayName(layer)} · ${side?.name ?? `Team ${plan.side}`}`,
+    meta,
     notes: stage.notes.trim(),
-    footer: plan.operation,
+    footer: `${plan.operation} · ${meta}`,
   }
 }
