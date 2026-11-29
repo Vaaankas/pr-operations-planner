@@ -877,6 +877,13 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
     except (zipfile.BadZipFile, FileNotFoundError):
         return None
 
+    cp_teams_by_id: dict[int, int] = {}
+    for inst in parsed["instances"]:
+        if inst["type"] != "ControlPoint" or not inst["pos"]:
+            continue
+        tpl = parsed["controlTemplates"].get(inst["name"], {})
+        cp_teams_by_id[int(tpl.get("cpId", -1))] = int(tpl.get("team", 0))
+
     vehicles = []
     used_vehicle_ids: set[str] = set()
     for inst in parsed["instances"]:
@@ -885,9 +892,13 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         tpl = parsed["spawners"].get(inst["name"], {})
         variant_team = tpl.get("team")
         variants = tpl.get("variants", {})
+        cp_team = cp_teams_by_id.get(inst.get("cp") or -1)
         if variant_team in variants:
             obj = variants[variant_team]
             team = variant_team
+        elif cp_team in variants:
+            obj = variants[cp_team]
+            team = cp_team
         else:
             obj = tpl.get("template")
             team = tpl.get("templateTeam", variant_team)
