@@ -2029,8 +2029,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 {radius > 0 && (
                   <Circle
                     radius={radius}
-                    fill={withAlpha(color, 0.16)}
-                    stroke={withAlpha(color, 0.85)}
+                    fill={withAlpha(color, 0.08)}
+                    stroke={withAlpha(color, 0.45)}
                     strokeWidth={1.5 * iconScale}
                     listening={false}
                   />
@@ -2491,7 +2491,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             const index = routes.findIndex((route) => route.cps.includes(cp.id))
             const color = routeColor(Math.max(0, index))
             return (
-              <Group key={`top-flag-${cp.id}`} x={p.x * mapW} y={p.y * mapH} opacity={0.65} listening={false}>
+              <Group key={`top-flag-${cp.id}`} x={p.x * mapW} y={p.y * mapH} listening={false}>
                 {img ? (
                   <KonvaImage
                     image={img}
