@@ -2255,8 +2255,23 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 onContextMenu={(e) => {
                   e.evt.preventDefault()
                   e.cancelBubble = true
-                  if (!move) return
-                  planner.clearVehicleMove(v.id)
+                  const multi = multiDragRef.current
+                  if (multi) {
+                    for (const start of multi.starts) {
+                      planner.moveVehicle(start.id, { x: start.x, z: start.z, rotation: start.rotation })
+                    }
+                    multiDragRef.current = null
+                    setDragVehicle(null)
+                    ;(e.target as Konva.Node).stopDrag()
+                    return
+                  }
+                  const selectedVehicleIds = ui.selectedIds.filter((id) => id.startsWith('veh_'))
+                  const targetIds = selectedVehicleIds.length > 1 && selectedVehicleIds.includes(`veh_${v.id}`)
+                    ? selectedVehicleIds
+                    : [`veh_${v.id}`]
+                  for (const targetId of targetIds) {
+                    planner.clearVehicleMove(targetId.slice(4))
+                  }
                 }}
               >
                 {route.length > 1 && ui.showVehiclePaths && !ui.hiddenVehiclePaths.includes(v.id) && (
