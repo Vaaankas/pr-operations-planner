@@ -3077,7 +3077,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               </div>
             )}
             {vehicle.category === 'objective' && (
-              <div className="mt-1 text-[9px] text-rose-300/80">Destructible missile objective</div>
+              <div className="mt-1 text-[9px] text-rose-300/80">Russian Iskander missile — destructible objective</div>
             )}
             {rallyExpiry && (
               <>

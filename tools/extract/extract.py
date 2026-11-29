@@ -327,7 +327,7 @@ TEMPLATE_LABEL_OVERRIDES = {
     "insrg_bipod": "PKM Bipod",
     "gb_bipod": "L108A1 Bipod",
     "us_bipod": "M249 Bipod",
-    "iskander_obj_objective": "Destroyable Missile",
+    "iskander_obj_objective": "Iskander Missile",
 }
 
 TOKEN_NAMES = {
