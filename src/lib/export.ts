@@ -49,6 +49,27 @@ async function imageDataUrl(path: string | undefined): Promise<string | undefine
   }
 }
 
+function wrapText(text: string, maxChars: number): string[] {
+  const words = text.split(/\s+/).filter(Boolean)
+  const lines: string[] = []
+  let line = ''
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word
+    if (next.length > maxChars && line) {
+      lines.push(line)
+      line = word
+    } else {
+      line = next
+    }
+  }
+  if (line) lines.push(line)
+  return lines.length ? lines : ['']
+}
+
+function clipText(text: string, maxChars: number): string {
+  return text.length > maxChars ? `${text.slice(0, maxChars - 3)}...` : text
+}
+
 function layerConditions(layer: LayerData): string[] {
   return [...new Set([
     ...(layer.night ? ['NIGHT - reduced visibility'] : []),
@@ -197,7 +218,7 @@ function pptxRosterCard(pptx: any, slide: any, squad: RosterViewSquad, x: number
   }
   const vehicle = squad.vehicles[0]
   if (vehicle) {
-    slide.addText(`${vehicle.label}${vehicle.crew.length ? `  ·  ${vehicle.crew.join(', ')}` : ''}`, {
+    slide.addText(`${vehicle.label}${vehicle.crew.length ? `  -  ${vehicle.crew.join(', ')}` : ''}`, {
       x: x + 0.05, y: y + h - 0.21, w: w - 0.1, h: 0.16,
       fontFace: 'Segoe UI', fontSize: 6, color: '475569', margin: 0, fit: 'shrink',
     })
@@ -383,11 +404,11 @@ function pdfRosterCard(doc: any, squad: RosterViewSquad, x: number, y: number, w
   doc.text(String(squad.number), x + 0.06, y + 0.18)
   doc.setFont('SegoeUI', 'bold')
   doc.setFontSize(8.8)
-  doc.text(squad.name, x + 0.27, y + 0.18, { maxWidth: w - 1.02 })
+  doc.text(clipText(squad.name, 24), x + 0.27, y + 0.18)
   doc.setFont('Consolas', 'bold')
   doc.setFontSize(5.8)
   const kitText = squad.kits.length ? `${squad.kits.join(' ')} ` : ''
-  doc.text(`${kitText}${squad.members.length}${squad.hiddenMembers ? `+${squad.hiddenMembers}` : ''}/8`, x + w - 0.95, y + 0.18, { maxWidth: 0.9 })
+  doc.text(`${kitText}${squad.members.length}${squad.hiddenMembers ? `+${squad.hiddenMembers}` : ''}/8`, x + w - 0.95, y + 0.18)
   squad.members.forEach((member, index) => {
     const rowY = y + 0.3 + index * 0.16
     doc.setDrawColor(226, 232, 240)
@@ -400,7 +421,7 @@ function pdfRosterCard(doc: any, squad: RosterViewSquad, x: number, y: number, w
     doc.setTextColor(15, 23, 42)
     doc.setFont('SegoeUI', 'normal')
     doc.setFontSize(7.4)
-    doc.text(member.name, x + 0.27, rowY + 0.11, { maxWidth: w - 0.62 })
+    doc.text(clipText(member.name, 22), x + 0.27, rowY + 0.11)
     if (member.kit) {
       doc.setTextColor(100, 116, 139)
       doc.setFont('Consolas', 'bold')
@@ -424,7 +445,7 @@ function pdfRosterCard(doc: any, squad: RosterViewSquad, x: number, y: number, w
     doc.setTextColor(71, 85, 105)
     doc.setFont('SegoeUI', 'normal')
     doc.setFontSize(5.7)
-    doc.text(`${vehicle.label}${vehicle.crew.length ? `  ·  ${vehicle.crew.join(', ')}` : ''}`, x + 0.05, y + h - 0.1, { maxWidth: w - 0.1 })
+    doc.text(clipText(`${vehicle.label}${vehicle.crew.length ? `  -  ${vehicle.crew.join(', ')}` : ''}`, 32), x + 0.05, y + h - 0.1)
   }
   if (squad.hiddenMembers) {
     doc.setTextColor(148, 163, 184)
@@ -447,7 +468,7 @@ function addPdfRoster(doc: any, src: Source): void {
   doc.setFont('Consolas', 'bold')
   doc.setFontSize(7)
   doc.setTextColor(71, 85, 105)
-  doc.text(`${view.total}/50 players`, 9.15, 0.58, { maxWidth: 3.72, align: 'right' })
+  doc.text(`${view.total}/50 players`, 9.15, 0.58, { align: 'right' })
 
   const x0 = 0.45
   const top = 1.02
@@ -477,11 +498,11 @@ function addPdfRoster(doc: any, src: Source): void {
   doc.setTextColor(15, 23, 42)
   doc.setFont('SegoeUI', view.commander ? 'bold' : 'italic')
   doc.setFontSize(9)
-  doc.text(view.commander?.name ?? 'Not assigned', sideX + 0.06, commanderY + 0.46, { maxWidth: sideW - 0.12 })
+  doc.text(clipText(view.commander?.name ?? 'Not assigned', 22), sideX + 0.06, commanderY + 0.46)
   doc.setTextColor(100, 116, 139)
   doc.setFont('Consolas', 'normal')
   doc.setFontSize(6)
-  doc.text(view.commander?.kit ? `${view.commander.kit}  ·  CMD` : 'CMD', sideX + 0.06, commanderY + 0.65)
+  doc.text(view.commander?.kit ? `${view.commander.kit}  -  CMD` : 'CMD', sideX + 0.06, commanderY + 0.65)
   if (view.commander?.state === 'confirmed' || view.commander?.state === 'uncertain') {
     const [cr, cg, cb] = view.commander.state === 'confirmed' ? [5, 150, 105] : [217, 119, 6]
     doc.setFillColor(cr, cg, cb)
@@ -504,7 +525,7 @@ function addPdfRoster(doc: any, src: Source): void {
     doc.setTextColor(51, 65, 85)
     doc.setFont('SegoeUI', 'normal')
     doc.setFontSize(6.8)
-    doc.text(`${kit.short}  ${kit.name}`, sideX + 0.06, y, { maxWidth: sideW - 0.6 })
+    doc.text(clipText(`${kit.short}  ${kit.name}`, 26), sideX + 0.06, y)
     doc.setFont('Consolas', 'bold')
     doc.setFontSize(6.5)
     const [cr, cg, cb] = kit.count > kit.limit ? [225, 29, 72] : kit.count ? [180, 83, 9] : [148, 163, 184]
@@ -528,7 +549,7 @@ function addPdfRoster(doc: any, src: Source): void {
     doc.setTextColor(51, 65, 85)
     doc.setFont('SegoeUI', 'normal')
     doc.setFontSize(7)
-    doc.text(member.name, sideX + 0.06, reserveY + 0.45 + index * 0.17, { maxWidth: sideW - 0.12 })
+    doc.text(clipText(member.name, 20), sideX + 0.06, reserveY + 0.45 + index * 0.17)
   })
   if (view.reserves.length === 0) {
     doc.setTextColor(148, 163, 184)
@@ -544,8 +565,8 @@ function addPdfRoster(doc: any, src: Source): void {
   doc.setTextColor(148, 163, 184)
   doc.setFont('SegoeUI', 'normal')
   doc.setFontSize(6.5)
-  doc.text(`${src.plan.operation} · ${view.meta}`, 0.45, 7.22, { maxWidth: 9 })
-  if (view.extraSquads) doc.text(`+${view.extraSquads} squads not shown`, 9.78, 7.22, { maxWidth: 3.1, align: 'right' })
+  doc.text(clipText(`${src.plan.operation} - ${view.meta}`, 80), 0.45, 7.22)
+  if (view.extraSquads) doc.text(`+${view.extraSquads} squads not shown`, 9.78, 7.22, { align: 'right' })
 }
 
 function toBase64(buffer: ArrayBuffer): string {
@@ -568,7 +589,7 @@ async function registerPdfFonts(doc: any): Promise<void> {
     ['fonts/consolai.ttf', 'ConsolasItalic.ttf', 'italic'],
   ]
   for (const [path, vfsName, style] of files) {
-    const response = await fetch(dataUrl(path))
+    const response = await fetch(`${import.meta.env.BASE_URL}${path}`)
     const buffer = await response.arrayBuffer()
     doc.addFileToVFS(vfsName, toBase64(buffer))
     const family = vfsName.startsWith('Segoe') ? 'SegoeUI' : 'Consolas'
@@ -603,12 +624,11 @@ export async function buildPdf(src: Source, opts: ExportOptions, onProgress?: (d
     doc.setTextColor(248, 250, 252)
     doc.setFont('SegoeUI', 'bold')
     doc.setFontSize(28)
-    const titleLines = doc.splitTextToSize(src.plan.operation, 6.2)
-    doc.text(titleLines, 0.55, 1.55)
+    doc.text(wrapText(src.plan.operation, 26), 0.55, 1.55)
     doc.setTextColor(226, 232, 240)
     doc.setFont('SegoeUI', 'normal')
     doc.setFontSize(13)
-    doc.text(`${src.map.name} - ${layerDisplayName(src.layer)}`, 0.55, 3.25, { maxWidth: 6.2 })
+    doc.text(clipText(`${src.map.name} - ${layerDisplayName(src.layer)}`, 44), 0.55, 3.25)
     doc.setFont('Consolas', 'bold')
     doc.setFontSize(9)
     doc.setTextColor(203, 213, 225)
@@ -631,7 +651,7 @@ export async function buildPdf(src: Source, opts: ExportOptions, onProgress?: (d
       doc.setTextColor(203, 213, 225)
       doc.setFontSize(9)
       for (const condition of conditions) {
-        doc.text(condition, 0.55, cursor, { maxWidth: 6.0 })
+        doc.text(clipText(condition, 40), 0.55, cursor)
         cursor += 0.22
       }
     }
@@ -644,7 +664,7 @@ export async function buildPdf(src: Source, opts: ExportOptions, onProgress?: (d
     doc.setFontSize(9)
     orderedStages(src.plan).forEach((stage, index) => {
       const time = stage.timeEnabled !== false ? `${formatTime(stage.time)}  ` : ''
-      doc.text(`${time}${stage.name}`, 0.55, 5.62 + index * 0.24, { maxWidth: 6.0 })
+      doc.text(clipText(`${time}${stage.name}`, 42), 0.55, 5.62 + index * 0.24)
     })
     doc.setTextColor(100, 116, 139)
     doc.setFont('Consolas', 'normal')
@@ -683,7 +703,7 @@ export async function buildPdf(src: Source, opts: ExportOptions, onProgress?: (d
       } else {
         doc.setFontSize(10)
         doc.setTextColor(51, 65, 85)
-        const lines = doc.splitTextToSize(slideData.notes, 4.55)
+        const lines = wrapText(slideData.notes, 56)
         doc.text(lines, 0.45, 1.65, { lineHeightFactor: 1.35 })
       }
     }
@@ -691,7 +711,7 @@ export async function buildPdf(src: Source, opts: ExportOptions, onProgress?: (d
     doc.addImage(data, 'JPEG', PAGE_W - mapSize - 0.28, 0.25, mapSize, mapSize)
     doc.setFontSize(7)
     doc.setTextColor(148, 163, 184)
-    doc.text(slideData.footer, 0.45, 7.32)
+    doc.text(slideData.footer.replace(/·/g, '-'), 0.45, 7.32)
   }
 
   return doc.output('blob')
