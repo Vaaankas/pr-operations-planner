@@ -3079,8 +3079,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             {vehicle.category === 'objective' && (
               <>
                 <div className="mt-1 text-[9px] text-rose-300/80">Destructible objective</div>
-                <div className="mt-0.5 text-[9px] text-slate-500">
-                  Destroying each missile deducts 50 tickets from Russia.
+                <div className="mt-1 text-slate-300">
+                  Ticket loss on destruction: <span className="font-mono text-amber-300">50</span>{' '}
+                  <span className="font-mono uppercase tracking-wider text-slate-500">Russia</span>
                 </div>
               </>
             )}
