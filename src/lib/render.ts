@@ -23,7 +23,7 @@ export function normToWorld(p: { x: number; y: number }, world: number): { x: nu
 }
 
 export function vehicleColor(v: VehicleSpawn, plan: Plan, squads: { id: string; color: string }[]): string {
-  if (v.category === 'objective') return '#ef4444'
+  if (v.category === 'objective') return '#ff1a1a'
   if (isDepotVehicle(v.template)) return '#94a3b8'
   if (v.team === null) return '#f8fafc'
   if (v.team !== plan.side) return '#ff0000'

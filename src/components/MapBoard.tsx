@@ -2435,26 +2435,15 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                       return <IconGlyph icon={glyphFor('vehicle', v.category)} color={selectedColor} size={s} x={0} y={0} />
                     }
                     if (v.category === 'objective') {
-                      const outline = s + 4 * iconScale
                       return (
-                        <>
-                          <KonvaImage
-                            image={tintedAssetImage(iconPath, '#07110a')}
-                            x={-outline / 2}
-                            y={-outline / 2}
-                            width={outline}
-                            height={outline}
-                            listening={false}
-                          />
-                          <KonvaImage
-                            image={tintedAssetImage(iconPath, selectedColor)}
-                            x={-s / 2}
-                            y={-s / 2}
-                            width={s}
-                            height={s}
-                            listening={false}
-                          />
-                        </>
+                        <KonvaImage
+                          image={tintedAssetImage(iconPath, '#ff1a1a')}
+                          x={-s / 2}
+                          y={-s / 2}
+                          width={s}
+                          height={s}
+                          listening={false}
+                        />
                       )
                     }
                     return (
