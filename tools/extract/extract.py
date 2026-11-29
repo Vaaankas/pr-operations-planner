@@ -917,6 +917,10 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
             else:
                 obj = tpl.get("template")
                 team = tpl.get("templateTeam", variant_team)
+                # Neutral spawners whose variants are identical have no
+                # meaningful team ownership; keep generic crates/boats neutral.
+                if variant_team is None and cp_team not in (1, 2) and len(set(variants.values())) == 1:
+                    team = None
             if obj:
                 targets.append((obj, team, None))
 
