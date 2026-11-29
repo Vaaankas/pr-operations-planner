@@ -4,7 +4,7 @@ import type { LayerData, MapMeta, Plan, Stage } from '../types'
 import { usePlanner, useUI } from '../store'
 import { factionFlag, useAssets } from '../lib/assets'
 import { GameIcon } from '../lib/gameIcons'
-import { dataUrl, playerCount, stageTimeLabel } from '../lib/utils'
+import { dataUrl, stageTimeLabel } from '../lib/utils'
 import { layerDisplayName } from '../lib/layerLabels'
 import { stageSlideData } from '../lib/slide'
 import { buildRosterView, type RosterViewMember, type RosterViewSquad } from '../lib/rosterView'
@@ -103,7 +103,6 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
   const enemyFlag = enemy ? factionFlag(assets, enemy.key) : undefined
   const mapLayer = `${map.name} - ${layerDisplayName(layer)}`
   const faction = side?.name ?? `Team ${plan.side}`
-  const players = playerCount(plan)
   const conditions = [...new Set([
     ...(layer.night ? ['NIGHT'] : []),
     ...(layer.conditions ?? []).map((condition) => condition.toUpperCase()),
@@ -133,15 +132,6 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
               {condition === 'NIGHT' ? 'NIGHT - reduced visibility' : condition}
             </span>
           ))}
-        </div>
-      )}
-      {players > 0 && (
-        <div
-          className="absolute left-[4%] flex items-center gap-5 font-mono text-slate-400"
-          style={{ top: conditions.length > 0 ? `${55 + (conditions.length - 1) * 4}%` : '53%' }}
-        >
-          <span><span className="text-amber-400" style={{ fontSize: 'clamp(13px, 1.2vw, 16px)' }}>{players}</span> <span className="text-[10px] uppercase tracking-wider">players</span></span>
-          <span><span className="text-amber-400" style={{ fontSize: 'clamp(13px, 1.2vw, 16px)' }}>{plan.roster.squads.length}</span> <span className="text-[10px] uppercase tracking-wider">squads</span></span>
         </div>
       )}
       <div className="absolute left-[4%] top-[64%] font-mono text-[9px] font-bold tracking-[0.18em] text-amber-400">STAGES</div>
