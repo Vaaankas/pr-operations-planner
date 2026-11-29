@@ -323,7 +323,7 @@ function drawFlag(
     ctx.drawImage(img, x - w / 2, y - h / 2, w, h)
     ctx.restore()
   }
-  if (showLabel) label(ctx, cp.name, x, y + h / 2 + ui * 0.003, exportPx(size, 10.5, detailScale), MAP_TEXT_FILL, exportPx(size, MAP_TEXT_OUTLINE_PX, detailScale))
+  if (showLabel) label(ctx, cp.name, x, y + h / 2 + ui * 0.003, exportPx(size, 11, detailScale), MAP_TEXT_FILL, exportPx(size, MAP_TEXT_OUTLINE_PX, detailScale))
 }
 
 export async function renderStageCanvas(
