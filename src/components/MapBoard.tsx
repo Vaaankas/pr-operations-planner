@@ -3080,8 +3080,9 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               <>
                 <div className="mt-1 text-[9px] text-rose-300/80">Destructible objective</div>
                 <div className="mt-1 text-slate-300">
-                  Ticket loss on destruction: <span className="font-mono text-amber-300">50</span>{' '}
-                  <span className="font-mono uppercase tracking-wider text-slate-500">Russia</span>
+                  Ticket loss on destruction:{' '}
+                  <span className="font-mono uppercase tracking-wider text-slate-400">Russia</span>{' '}
+                  <span className="font-mono text-amber-300">50</span>
                 </div>
               </>
             )}
