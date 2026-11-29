@@ -2629,7 +2629,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               .filter(vehicleVisible)
               .filter((v) => ui.selectedIds.includes(`veh_${v.id}`) || hoverVehicleId === v.id)
             return active.map((v) => {
-              const pos = vehiclePosition(v)
+              const pos = dragVehicle?.id === v.id ? dragVehicle : vehiclePosition(v)
               const p = worldToDisplayNorm(pos.x, pos.z, layer.world)
               const iconPath = vehicleIconPath(assets, v)
               if (!iconPath) return null
