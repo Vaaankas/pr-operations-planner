@@ -165,6 +165,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const panStart = useRef<{ px: number; py: number; wx: number; wy: number } | null>(null)
   const panMoved = useRef(false)
   const panMiddle = useRef(false)
+  const suppressClick = useRef(false)
   const [panning, setPanning] = useState(false)
   const [marquee, setMarquee] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
   const marqueeRef = useRef<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
@@ -504,6 +505,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
 
   const onStageDown = (e: KonvaEventObject<MouseEvent>) => {
     if (e.evt.button === 2) return
+    suppressClick.current = false
     const st = stageRef.current
     if (!st) return
     if (e.evt.button === 1) {
@@ -634,6 +636,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       const dy = p.y - panStart.current.py
       if (Math.abs(dx) + Math.abs(dy) > 2) {
         panMoved.current = true
+        suppressClick.current = true
         setPanning(true)
       }
       setView((v) => ({
@@ -1721,6 +1724,10 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         onMouseUp={onStageUp}
         onClick={(e) => {
           if (preview || ui.tool !== 'select' || e.evt.shiftKey) return
+          if (suppressClick.current) {
+            suppressClick.current = false
+            return
+          }
           const st = stageRef.current
           let node: Konva.Node | null = e.target
           let vehicleNode = false
