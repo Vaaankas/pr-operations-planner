@@ -79,13 +79,19 @@ function MarkerGlyph({ icon, size, color }: { icon: string; size: number; color:
   return <IconGlyph icon={glyphFor('marker', icon)} color={color} size={size} x={0} y={0} />
 }
 
-const PARADROP_REFERENCE_DISTANCE = 2500
-const PARADROP_REFERENCE_TIME = 45
-const PARADROP_ACCELERATION = (2 * PARADROP_REFERENCE_DISTANCE) / (PARADROP_REFERENCE_TIME * PARADROP_REFERENCE_TIME)
+// Measured paradrop lifetimes, used to interpolate rather than hardcode a map.
+const PARADROP_LIFETIME_SAMPLES = [
+  { distance: 2500, seconds: 45 }, // Korbach AAS Large
+  { distance: 3400, seconds: 56 }, // Silent Eagle AAS Alternative, RU
+]
 
 function paradropTravelSeconds(distance: number | null | undefined): number | null {
   if (typeof distance !== 'number' || distance <= 0) return null
-  return Math.sqrt((2 * distance) / PARADROP_ACCELERATION)
+  if (PARADROP_LIFETIME_SAMPLES.length === 1) return PARADROP_LIFETIME_SAMPLES[0].seconds
+  const first = PARADROP_LIFETIME_SAMPLES[0]
+  const last = PARADROP_LIFETIME_SAMPLES[PARADROP_LIFETIME_SAMPLES.length - 1]
+  const slope = (last.seconds - first.seconds) / (last.distance - first.distance)
+  return first.seconds + (distance - first.distance) * slope
 }
 
 const PENCIL = '#f8fafc'
@@ -3225,7 +3231,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               return (
                 <>
                   <div className="mt-1 font-mono text-[10px] text-slate-400">
-                    Travel time: {travel == null ? 'unknown' : formatTime(travel)}
+                    Lifetime: {travel == null ? 'unknown' : formatTime(travel)}
                   </div>
                   <div className="mt-0.5 text-[9px] text-slate-500">
                     {waveCount} wave{waveCount === 1 ? '' : 's'}
