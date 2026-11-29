@@ -982,6 +982,10 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
                 "paradropMax": tpl.get("maxNr"),
                 "cp": inst["cp"],
             }
+            # Supply crates belong to the flag that hosts them; the spawner's
+            # team field is sometimes stale, especially on carrier/main decks.
+            if cat == "crate" and cp_team in (1, 2):
+                row["team"] = cp_team
             if required_team is not None:
                 row["requiredTeam"] = required_team
             if neutral_crate:
