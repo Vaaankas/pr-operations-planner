@@ -164,6 +164,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const panMoved = useRef(false)
   const panMiddle = useRef(false)
   const [panning, setPanning] = useState(false)
+  const [marquee, setMarquee] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
+  const marqueeRef = useRef<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
   const stopPanning = useCallback(() => {
     if (!panStart.current) return
     panStart.current = null
@@ -514,6 +516,14 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
     }
     const state = useUI.getState()
     const tool = state.tool
+    if (tool === 'select' && e.evt.shiftKey && e.evt.button === 0) {
+      const p = st.getPointerPosition()
+      if (!p) return
+      const box = { x1: p.x, y1: p.y, x2: p.x, y2: p.y }
+      marqueeRef.current = box
+      setMarquee(box)
+      return
+    }
     if (tool === 'select') {
       if (e.target !== st) return
       const p = st.getPointerPosition()
@@ -587,6 +597,15 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   }
 
   const onStageMove = (e: KonvaEventObject<MouseEvent>) => {
+    if (marqueeRef.current) {
+      const st = stageRef.current
+      const p = st?.getPointerPosition()
+      if (!st || !p) return
+      const box = { ...marqueeRef.current, x2: p.x, y2: p.y }
+      marqueeRef.current = box
+      setMarquee(box)
+      return
+    }
     if (!preview && ui.tool === 'select' && !panStart.current && !pendingRef.current && !draft) {
       const hit = vehicleAt(e.evt.clientX, e.evt.clientY)
       const nextId = hit?.id ?? null
@@ -657,6 +676,28 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       return
     }
     erasing.current = false
+    if (marqueeRef.current) {
+      const box = marqueeRef.current
+      marqueeRef.current = null
+      setMarquee(null)
+      const width = Math.abs(box.x2 - box.x1)
+      const height = Math.abs(box.y2 - box.y1)
+      if (width < 3 || height < 3) return
+      const left = Math.min(box.x1, box.x2)
+      const right = Math.max(box.x1, box.x2)
+      const top = Math.min(box.y1, box.y2)
+      const bottom = Math.max(box.y1, box.y2)
+      const ids: string[] = []
+      for (const vehicle of layer.vehicles.filter(vehicleVisible)) {
+        const pos = vehiclePosition(vehicle)
+        const point = worldToDisplayNorm(pos.x, pos.z, layer.world)
+        const x = point.x * mapW * view.scale + view.x
+        const y = point.y * mapH * view.scale + view.y
+        if (x >= left && x <= right && y >= top && y <= bottom) ids.push(`veh_${vehicle.id}`)
+      }
+      useUI.getState().selectMany(ids, 'vehicle')
+      return
+    }
     if (panStart.current) {
       const moved = panMoved.current
       const middle = panMiddle.current
@@ -1007,7 +1048,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   }
 
   const drawElementNode = (el: DrawElement) => {
-    const selected = !preview && ui.selectedId === el.id
+    const selected = !preview && ui.selectedIds.includes(el.id)
     const color = selected ? '#fbbf24' : el.color
     const sw = Math.max(0.25, el.width * strokeScale)
     const common = {
@@ -1031,6 +1072,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         if (ui.tool === 'erase') {
           planner.removeElement(el.id)
           useUI.getState().setSelected(null, null)
+        } else if (e.evt.ctrlKey || e.evt.metaKey) {
+          useUI.getState().toggleSelected(el.id, 'element')
         } else {
           useUI.getState().setSelected(el.id, 'element')
         }
@@ -1648,7 +1691,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
           if (vehicleNode) {
             const hit = vehicleAt(e.evt.clientX, e.evt.clientY)
             if (hit) {
-              useUI.getState().setSelected(`veh_${hit.id}`, 'vehicle')
+              if (e.evt.ctrlKey || e.evt.metaKey) useUI.getState().toggleSelected(`veh_${hit.id}`, 'vehicle')
+              else useUI.getState().setSelected(`veh_${hit.id}`, 'vehicle')
               useUI.getState().setRightTab('assets')
               return
             }
@@ -1658,6 +1702,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         onMouseLeave={() => {
           erasing.current = false
           stopPanning()
+          marqueeRef.current = null
+          setMarquee(null)
           ui.setHoveredVehicle(null, null)
         }}
         onContextMenu={(e) => {
@@ -1964,7 +2010,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const dragged = dragVehicle?.id === v.id
               const dp = dragged ? worldToDisplayNorm(dragVehicle.x, dragVehicle.z, layer.world) : p
               const nodeId = `veh_${v.id}`
-              const selected = !preview && ui.selectedId === nodeId
+              const selected = !preview && ui.selectedIds.includes(nodeId)
               if (isDepotVehicle(v.template)) return null
               // Crate and static-asset labels are map clutter; reveal them only
               // on hover or selection instead of stacking them at dense spawns.
@@ -2073,7 +2119,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             const color = vehicleColor(v, plan, squadColors)
             const s = vehicleIconPx(v.category) * iconScale * iconSize * VEHICLE_ICON_SCALE * (v.category === 'kit' ? 0.5 : 1) * (v.template.startsWith('rallypoint_') ? 0.5 : 1) * (v.category === 'crate' ? 0.75 : 1)
             const nodeId = `veh_${v.id}`
-            const selected = !preview && ui.selectedId === nodeId
+            const selected = !preview && ui.selectedIds.includes(nodeId)
             const commanderClaim = plan.claims[v.id] === 'commander'
             const claimIndex = plan.roster.squads.findIndex((q) => q.id === plan.claims[v.id])
             const claimPrefix = commanderClaim ? '[★] ' : claimIndex >= 0 ? `[${claimIndex + 1}] ` : ''
@@ -2356,6 +2402,18 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         </Layer>
 
       </Stage>
+
+      {marquee && (
+        <div
+          className="pointer-events-none absolute z-20 border border-sky-400 bg-sky-400/10"
+          style={{
+            left: Math.min(marquee.x1, marquee.x2),
+            top: Math.min(marquee.y1, marquee.y2),
+            width: Math.abs(marquee.x2 - marquee.x1),
+            height: Math.abs(marquee.y2 - marquee.y1),
+          }}
+        />
+      )}
 
       {!preview && (() => {
         const fx = frameDraft.x * mapW * view.scale + view.x

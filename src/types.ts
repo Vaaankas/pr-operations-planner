@@ -335,6 +335,7 @@ export interface UIState {
   unitAffiliation: 'friend' | 'hostile' | 'neutral'
   selectedId: string | null
   selectedKind: 'element' | 'vehicle' | null
+  selectedIds: string[]
   rightTab: 'assets' | 'stage' | 'routes'
   showVehicles: boolean
   showEnemy: boolean

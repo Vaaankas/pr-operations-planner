@@ -545,6 +545,8 @@ export const useUI = create<UIState & {
   setUnit: (unit: string) => void
   setAffiliation: (a: UIState['unitAffiliation']) => void
   setSelected: (id: string | null, kind: UIState['selectedKind']) => void
+  toggleSelected: (id: string, kind: UIState['selectedKind']) => void
+  selectMany: (ids: string[], kind: UIState['selectedKind']) => void
   setRightTab: (tab: UIState['rightTab']) => void
   setHoveredCp: (id: number | null, source?: 'map' | 'routes' | null) => void
   setHoveredVehicle: (id: string | null, source?: 'map' | 'assets' | null) => void
@@ -581,6 +583,7 @@ export const useUI = create<UIState & {
   unitAffiliation: 'hostile',
   selectedId: null,
   selectedKind: null,
+  selectedIds: [],
   rightTab: 'stage',
   showVehicles: true,
   showEnemy: true,
@@ -603,7 +606,7 @@ export const useUI = create<UIState & {
   setView: (view) => set({ view }),
   setMode: (mode) => set({ mode }),
   setIconSize: (iconSize) => set({ iconSize: clamp(iconSize, 0.5, 2.5) }),
-  setTool: (tool) => set({ tool, selectedId: null, selectedKind: null }),
+  setTool: (tool) => set({ tool, selectedId: null, selectedKind: null, selectedIds: [] }),
   setColor: (color) => set({ color }),
   setWidth: (width) => set({ width: clamp(width, 1, 24) }),
   setOpacity: (opacity) => set({ opacity: clamp(opacity, 0.1, 1) }),
@@ -647,7 +650,22 @@ export const useUI = create<UIState & {
   setEnemyMarker: (enemyMarkerIcon) => set({ enemyMarkerIcon }),
   setUnit: (unitKind) => set({ unitKind }),
   setAffiliation: (unitAffiliation) => set({ unitAffiliation }),
-  setSelected: (selectedId, selectedKind) => set({ selectedId, selectedKind }),
+  setSelected: (selectedId, selectedKind) => set({ selectedId, selectedKind, selectedIds: selectedId ? [selectedId] : [] }),
+  toggleSelected: (id, selectedKind) => set((state) => {
+    const selectedIds = state.selectedIds.includes(id)
+      ? state.selectedIds.filter((current) => current !== id)
+      : [...state.selectedIds, id]
+    return {
+      selectedIds,
+      selectedId: selectedIds.includes(state.selectedId ?? '') ? state.selectedId : (selectedIds[selectedIds.length - 1] ?? null),
+      selectedKind: selectedIds.length ? selectedKind : null,
+    }
+  }),
+  selectMany: (selectedIds, selectedKind) => set({
+    selectedIds,
+    selectedId: selectedIds[selectedIds.length - 1] ?? null,
+    selectedKind: selectedIds.length ? selectedKind : null,
+  }),
   setRightTab: (rightTab) => set({ rightTab }),
   toggle: (key) => set((s) => ({ [key]: !s[key] }) as Partial<UIState>),
   setHoveredCp: (hoveredCpId, hoveredCpSource = null) => set({ hoveredCpId, hoveredCpSource }),

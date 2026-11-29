@@ -95,7 +95,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
               {list.map((v, index) => {
                 const support = isSupportAsset(v)
                 const previousSupport = index > 0 ? isSupportAsset(list[index - 1]) : null
-                const selected = ui.selectedId === `veh_${v.id}`
+                const selected = ui.selectedIds.includes(`veh_${v.id}`)
                 const hovered = ui.hoveredVehicleId === v.id
                 const moved = Boolean(stage.moves[v.id])
                 const squadId = plan.claims[v.id] ?? ''
@@ -114,9 +114,10 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                     ref={selected ? selectedRowRef : undefined}
                     onMouseEnter={() => ui.setHoveredVehicle(v.id, 'assets')}
                     onMouseLeave={() => ui.setHoveredVehicle(null, null)}
-                    onClick={() => {
+                    onClick={(e) => {
                       if (ui.tool !== 'select') ui.setTool('select')
-                      ui.setSelected(`veh_${v.id}`, 'vehicle')
+                      if (e.ctrlKey || e.metaKey) ui.toggleSelected(`veh_${v.id}`, 'vehicle')
+                      else ui.setSelected(`veh_${v.id}`, 'vehicle')
                       ui.setRightTab('assets')
                     }}
                     className={`group flex cursor-pointer items-center gap-1.5 rounded border px-1.5 py-1 ${selected ? 'border-amber-400 bg-amber-400/15 shadow-[0_0_0_1px_rgba(251,191,36,0.25)]' : hovered ? 'border-amber-400/50 bg-amber-400/10' : 'border-transparent hover:border-white/10 hover:bg-white/5'}`}
