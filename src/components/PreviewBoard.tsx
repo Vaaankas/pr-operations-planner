@@ -49,6 +49,7 @@ function RosterMemberLine({ member }: { member: RosterViewMember }) {
 }
 
 function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
+  const totalPlayers = squad.members.length + squad.extraMembers.length
   return (
     <div className="flex min-h-0 flex-col overflow-hidden border border-[#cbd5e1] bg-white">
       <div
@@ -57,8 +58,8 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
       >
         <span className="flex h-4 w-4 shrink-0 items-center justify-center border border-current/40 text-[8px]">{squad.number}</span>
         <span className="min-w-0 flex-1 truncate">{squad.name}</span>
-        <span className={`shrink-0 text-[10px] ${squad.members.length > 8 ? 'text-amber-200' : 'opacity-80'}`}>
-          {squad.members.length}{squad.hiddenMembers ? `+${squad.hiddenMembers}` : ''}/8
+        <span className={`shrink-0 text-[10px] ${totalPlayers > 8 ? 'text-amber-200' : 'opacity-80'}`}>
+          {totalPlayers}/8
         </span>
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
