@@ -2491,7 +2491,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             const index = routes.findIndex((route) => route.cps.includes(cp.id))
             const color = routeColor(Math.max(0, index))
             return (
-              <Group key={`top-flag-${cp.id}`} x={p.x * mapW} y={p.y * mapH} listening={false}>
+              <Group key={`top-flag-${cp.id}`} x={p.x * mapW} y={p.y * mapH} opacity={0.65} listening={false}>
                 {img ? (
                   <KonvaImage
                     image={img}
