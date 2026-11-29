@@ -3150,7 +3150,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             {delayed && (
               <div className="mt-1 flex items-center gap-1.5 font-mono text-[10px] text-slate-400">
                 <Lock className="h-3 w-3 shrink-0" />
-                <span>Will spawn in {formatTime(delayRemaining)}</span>
+                <span>Spawns in {formatTime(delayRemaining)}</span>
               </div>
             )}
             {vehicle.neutralCrate && (
