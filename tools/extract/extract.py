@@ -1147,6 +1147,11 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
             ]
             objectives.sort(key=lambda c: (-c["order"], c["pick"], c["name"]))
             members = start_bases + objectives + end_bases
+            deployment_flags = [
+                cp for cp in cps
+                if not cp["capturable"] and cp["id"] not in stray_base_ids
+            ]
+            members = [cp for cp in deployment_flags if cp not in members] + members
             routes.append({
                 "id": str(number),
                 "label": f"Route {route_index}",
