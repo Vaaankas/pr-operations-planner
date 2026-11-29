@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { LayerData, MapMeta, Plan, Stage } from '../types'
 import { usePlanner, useUI } from '../store'
-import { useAssets } from '../lib/assets'
+import { factionFlag, useAssets } from '../lib/assets'
 import { GameIcon } from '../lib/gameIcons'
-import { playerCount, stageTimeLabel } from '../lib/utils'
+import { dataUrl, playerCount, stageTimeLabel } from '../lib/utils'
 import { layerDisplayName } from '../lib/layerLabels'
 import { stageSlideData } from '../lib/slide'
 import { buildRosterView, type RosterViewMember, type RosterViewSquad } from '../lib/rosterView'
@@ -96,17 +96,32 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
 }
 
 function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: LayerData }) {
+  const assets = useAssets()
   const side = layer.factions[String(plan.side)]
+  const enemy = layer.factions[String(plan.side === 1 ? 2 : 1)]
+  const sideFlag = side ? factionFlag(assets, side.key) : undefined
+  const enemyFlag = enemy ? factionFlag(assets, enemy.key) : undefined
   const mapLayer = `${map.name} - ${layerDisplayName(layer)}`
   const faction = side?.name ?? `Team ${plan.side}`
   const players = playerCount(plan)
   return (
     <div className="relative h-full w-full bg-[#0b110d] text-[#f8fafc]">
       <div className="absolute inset-y-0 left-0 w-[1.2%] bg-amber-400" />
+      {map.images && (
+        <img
+          src={dataUrl(`maps/${map.images.image}`)}
+          alt=""
+          className="absolute right-[4%] top-[16%] aspect-square w-[42%] rounded-sm border border-white/10 object-cover opacity-90"
+        />
+      )}
       <div className="absolute left-[4%] top-[8%] font-mono text-[10px] font-bold tracking-[0.28em] text-slate-400">PROJECT REALITY</div>
-      <div className="absolute left-[4%] top-[17%] w-[86%] font-semibold leading-none" style={{ fontSize: 'clamp(28px, 4vw, 56px)' }}>{plan.operation}</div>
-      <div className="absolute left-[4%] top-[36%] w-[86%] font-medium text-slate-200" style={{ fontSize: 'clamp(14px, 1.5vw, 19px)' }}>{mapLayer}</div>
-      <div className="absolute left-[4%] top-[42%] w-[86%] font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">{faction}</div>
+      <div className="absolute left-[4%] top-[17%] w-[50%] font-semibold leading-none" style={{ fontSize: 'clamp(28px, 4vw, 56px)' }}>{plan.operation}</div>
+      <div className="absolute left-[4%] top-[36%] w-[50%] font-medium text-slate-200" style={{ fontSize: 'clamp(14px, 1.5vw, 19px)' }}>{mapLayer}</div>
+      <div className="absolute left-[4%] top-[42%] flex w-[50%] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
+        <span>{faction}</span>
+        {sideFlag && <img src={dataUrl(sideFlag)} alt="" className="h-4 w-6 object-fill" />}
+        {enemyFlag && <><span className="text-slate-600">vs</span><img src={dataUrl(enemyFlag)} alt="" className="h-4 w-6 object-fill" /></>}
+      </div>
       <div className="absolute left-[4%] top-[48%] h-[2px] w-[26%] bg-amber-400" />
       <div className="absolute left-[4%] top-[53%] flex items-center gap-5 font-mono text-slate-400">
         <span><span className="text-amber-400" style={{ fontSize: 'clamp(13px, 1.2vw, 16px)' }}>{players}</span> <span className="text-[10px] uppercase tracking-wider">players</span></span>
