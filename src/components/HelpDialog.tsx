@@ -29,7 +29,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-white/15 bg-[#0b110d] shadow-2xl">
+      <div onClick={(e) => e.stopPropagation()} className="flex max-h-[89vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-white/15 bg-[#0b110d] shadow-2xl">
         <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3">
           <ShieldCheck className="h-4 w-4 text-amber-400" />
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-slate-200">Field manual</span>
