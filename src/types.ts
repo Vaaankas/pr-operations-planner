@@ -348,6 +348,7 @@ export interface UIState {
   showVehiclePaths: boolean
   startingOnly: boolean
   hiddenVehiclePaths: string[]
+  hiddenVehicleIds: string[]
   exportOpen: boolean
   helpOpen: boolean
   layerPickerOpen: boolean

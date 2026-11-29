@@ -920,6 +920,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
 
   const vehicleVisible = (v: VehicleSpawn) => {
     if (isHiddenVehicle(v.template)) return false
+    if (ui.hiddenVehicleIds.includes(v.id)) return false
     if (isVehicleHiddenByBounds(v, layer.world)) return false
     if (ui.startingOnly && !v.atStart) return false
     if (v.team !== null && v.team !== plan.side && !ui.showEnemy) return false
@@ -2457,7 +2458,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 <Lock className="h-2.5 w-2.5 text-slate-300" />
               </span>
             )}
-            {vehicleReady(selectedVehicle, stage.time, clockOn) && (
+            {vehicleReady(selectedVehicle, stage.time, clockOn) && !selectedVehicle.template.startsWith('paradrop') && (
             <button
               title="Drag to rotate asset"
               onPointerDown={(e) => {

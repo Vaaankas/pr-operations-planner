@@ -549,6 +549,7 @@ export const useUI = create<UIState & {
   setHoveredVehicle: (id: string | null, source?: 'map' | 'assets' | null) => void
   toggle: (key: 'showVehicles' | 'showEnemy' | 'showFlags' | 'showAssets' | 'showProtection' | 'showRestricted' | 'showLabels' | 'showDrawings' | 'showVehicleNames' | 'showVehiclePaths') => void
   toggleVehiclePath: (vehicleId: string) => void
+  toggleVehicleVisibility: (vehicleId: string) => void
   setExportOpen: (open: boolean) => void
   setHelpOpen: (open: boolean) => void
   setLayerPickerOpen: (open: boolean) => void
@@ -593,6 +594,7 @@ export const useUI = create<UIState & {
   showVehiclePaths: true,
   startingOnly: false,
   hiddenVehiclePaths: [],
+  hiddenVehicleIds: [],
   exportOpen: false,
   helpOpen: false,
   layerPickerOpen: false,
@@ -649,6 +651,11 @@ export const useUI = create<UIState & {
   toggle: (key) => set((s) => ({ [key]: !s[key] }) as Partial<UIState>),
   setHoveredCp: (hoveredCpId, hoveredCpSource = null) => set({ hoveredCpId, hoveredCpSource }),
   setHoveredVehicle: (hoveredVehicleId, hoveredVehicleSource = null) => set({ hoveredVehicleId, hoveredVehicleSource }),
+  toggleVehicleVisibility: (vehicleId) => set((s) => ({
+    hiddenVehicleIds: s.hiddenVehicleIds.includes(vehicleId)
+      ? s.hiddenVehicleIds.filter((id) => id !== vehicleId)
+      : [...s.hiddenVehicleIds, vehicleId],
+  })),
   toggleVehiclePath: (vehicleId) => set((s) => ({
     hiddenVehiclePaths: s.hiddenVehiclePaths.includes(vehicleId)
       ? s.hiddenVehiclePaths.filter((id) => id !== vehicleId)

@@ -101,6 +101,7 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                 const squadId = plan.claims[v.id] ?? ''
                 const color = vehicleColor(v, plan, plan.roster.squads.map((s) => ({ id: s.id, color: s.color })))
                 const isRally = v.template.startsWith('rallypoint_')
+                const hidden = ui.hiddenVehicleIds.includes(v.id)
                 const rallyTime = isRally ? (v.ttl && v.ttl < 99999 ? `Expires after ${formatTime(v.ttl)}` : 'Never expires') : ''
                 return (
                   <Fragment key={v.id}>
@@ -121,7 +122,15 @@ export function AssetsPanel({ layer, plan, stage }: Props) {
                     className={`group flex cursor-pointer items-center gap-1.5 rounded border px-1.5 py-1 ${selected ? 'border-amber-400 bg-amber-400/15 shadow-[0_0_0_1px_rgba(251,191,36,0.25)]' : hovered ? 'border-amber-400/50 bg-amber-400/10' : 'border-transparent hover:border-white/10 hover:bg-white/5'}`}
                     title={v.rallyCount ? `Rally Point · ${rallyTime}` : v.template}
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-black/40" style={{ border: `1px solid ${color}66` }}>
+                    <span
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        ui.toggleVehicleVisibility(v.id)
+                      }}
+                      title={hidden ? 'Show asset' : 'Hide asset'}
+                      className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded bg-black/40 ${hidden ? 'opacity-30' : ''}`}
+                      style={{ border: `1px solid ${color}66` }}
+                    >
                       <GameIcon path={vehicleIconPath(assets, v)} tint={color} size={isRally ? 14 : v.category === 'crate' ? 21 : 28} pixelated={false} />
                     </span>
                     <div className="min-w-0 flex-1">
