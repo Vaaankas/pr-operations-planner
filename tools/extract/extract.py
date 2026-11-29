@@ -532,6 +532,12 @@ def parse_gpo(text: str) -> dict:
             mm = re.match(r"ObjectTemplate\.TimeToLive\s+([\d.]+)", s)
             if mm:
                 spawners[current]["ttl"] = float(mm.group(1))
+            mm = re.match(r"ObjectTemplate\.Distance\s+([\d.]+)", s)
+            if mm:
+                spawners[current]["distance"] = float(mm.group(1))
+            mm = re.match(r"ObjectTemplate\.maxNrOfObjectSpawned\s+(\d+)", s)
+            if mm:
+                spawners[current]["maxNr"] = int(mm.group(1))
         if current_type == "ControlPoint":
             mm = re.match(r"ObjectTemplate\.setControlPointName\s+(\S+)", s)
             if mm:
@@ -915,6 +921,8 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
             "static": bool(tpl.get("static", False)),
             "respawn": tpl.get("minDelay"),
             "ttl": tpl.get("ttl"),
+            "paradropDistance": tpl.get("distance"),
+            "paradropMax": tpl.get("maxNr"),
             "cp": inst["cp"],
         })
 

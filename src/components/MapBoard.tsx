@@ -2184,7 +2184,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                   id={nodeId}
                   x={p.x * mapW}
                   y={p.y * mapH}
-                  rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.template.startsWith('rallypoint_') ? 0 : vehicleSpriteRotation(pos.rotation)}
+                  rotation={isDepotVehicle(v.template) || v.category === 'crate' || v.template.startsWith('rallypoint_') || v.template.startsWith('paradrop') ? 0 : vehicleSpriteRotation(pos.rotation)}
                   draggable={ui.tool === 'select' && ready && !isStaticAssetVehicle(v)}
                   listening={ui.tool === 'select' || ui.tool === 'erase'}
                   opacity={1}
@@ -2221,6 +2221,20 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                     planner.moveVehicle(v.id, { x: pos.x, z: pos.z, rotation: (rotation + 360) % 360 })
                   }}
                 >
+                  {v.template.startsWith('paradrop') && v.paradropDistance ? (
+                    <Arrow
+                      points={[0, 0, 0, -(v.paradropDistance / layer.world) * mapH * view.scale]}
+                      rotation={vehicleSpriteRotation(pos.rotation)}
+                      stroke={color}
+                      fill={color}
+                      strokeWidth={1.5 * iconScale}
+                      dash={[6 * iconScale, 6 * iconScale]}
+                      pointerLength={7 * iconScale}
+                      pointerWidth={6 * iconScale}
+                      opacity={0.8}
+                      listening={false}
+                    />
+                  ) : null}
                   <Circle radius={s * 0.42} fill="rgba(0,0,0,0.001)" />
                   {(() => {
                     const iconPath = vehicleIconPath(assets, v)

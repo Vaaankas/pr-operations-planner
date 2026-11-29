@@ -69,6 +69,8 @@ export interface VehicleSpawn {
   respawn: number | null
   ttl?: number | null
   rallyCount?: number
+  paradropDistance?: number | null
+  paradropMax?: number | null
   cp: number | null
 }
 
