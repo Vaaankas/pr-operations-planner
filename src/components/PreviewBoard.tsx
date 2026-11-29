@@ -109,7 +109,7 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
         <div className="font-semibold leading-none text-[#0f172a]" style={{ fontSize: 'clamp(20px, 2.1vw, 30px)' }}>Roster</div>
         <div className="mt-[2%] text-[#64748b]" style={{ fontSize: 'clamp(8px, 0.72vw, 10px)' }}>{view.meta}</div>
       </div>
-      <div className="absolute right-[3.4%] top-[3.2%] text-right font-mono text-[#475569]" style={{ fontSize: 'clamp(8px, 0.72vw, 10px)' }}>
+      <div className="absolute left-[76.5%] right-[3.4%] top-[3.2%] text-right font-mono text-[#475569]" style={{ fontSize: 'clamp(8px, 0.72vw, 10px)' }}>
         <div><span className="font-bold text-[#0f172a]">{view.total}</span>/50 players</div>
       </div>
 
