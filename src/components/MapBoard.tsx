@@ -1987,14 +1987,15 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               const nameWidth = Math.max(1, measureLabel(v.label, labelSize))
               const prefixWidth = prefix ? measureLabel(prefix, labelSize) : 0
               const labelLeft = (dp.x * mapW - (nameWidth + prefixWidth) / 2) * view.scale
-              const labelTop = (dp.y * mapH + s * 0.56 - labelSize) * view.scale
+              const labelLift = v.template.startsWith('paradrop') ? s * 0.2 : 0
+              const labelTop = (dp.y * mapH + s * 0.56 - labelSize - labelLift) * view.scale
               const labelRight = labelLeft + (nameWidth + prefixWidth + 3 * iconScale) * view.scale
               const labelBottom = labelTop + labelSize * 1.35 * view.scale
                 + (!vehicleReady(v, stage.time, clockOn) ? 14 * iconScale * view.scale : 0)
               const centerX = dp.x * mapW * view.scale
               const centerY = dp.y * mapH * view.scale
               const iconHalf = (s / 2) * view.scale
-              const labelY = dp.y * mapH + s * 0.56
+              const labelY = dp.y * mapH + s * 0.56 - labelLift
               const nameX = dp.x * mapW - nameWidth / 2
               const prefixX = nameX - prefixWidth - 2 * iconScale * VEHICLE_TEXT_SCALE * iconSize
               const ready = vehicleReady(v, stage.time, clockOn)
