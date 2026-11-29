@@ -52,7 +52,7 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
   const allMembers = [...squad.members, ...squad.extraMembers]
   const totalPlayers = allMembers.length
   const dense = totalPlayers > 8
-  const memberColumns = totalPlayers > 16 ? 3 : dense ? 2 : 1
+  const memberColumns = dense ? 2 : 1
   return (
     <div className="flex min-h-0 flex-col overflow-hidden border border-[#cbd5e1] bg-white">
       <div
@@ -70,7 +70,7 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
         <div className={dense ? 'grid gap-x-1' : 'flex flex-col'} style={dense ? { gridTemplateColumns: `repeat(${memberColumns}, minmax(0, 1fr))` } : undefined}>
           {allMembers.map((member) => <RosterMemberLine key={member.id} member={member} dense={dense} />)}
         </div>
-        {squad.vehicles.slice(0, 3).map((vehicle) => (
+        {squad.vehicles.map((vehicle) => (
           <div key={vehicle.id} className="border-t border-[#e2e8f0] px-1 py-[2px] text-[8.5px] text-[#475569]">
             <div className="flex min-w-0 items-center gap-1">
               <span className="shrink-0 font-bold">{'\u25a0'}</span>
@@ -83,7 +83,6 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
             )}
           </div>
         ))}
-        {squad.vehicles.length > 3 && <div className="px-1 text-[8px] text-[#64748b]">+{squad.vehicles.length - 3} more assets</div>}
       </div>
     </div>
   )
