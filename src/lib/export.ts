@@ -1,5 +1,6 @@
 import type { AssetManifest, LayerData, MapMeta, Plan, Stage } from '../types'
-import { formatTime, hasRoster, safeName } from './utils'
+import { dataUrl, formatTime, hasRoster, safeName } from './utils'
+import { factionFlag } from './assets'
 import { layerDisplayName } from './layerLabels'
 import { buildRosterView, type RosterViewSquad } from './rosterView'
 import { captureStageDataUrl } from './konvaExport'
@@ -30,6 +31,59 @@ const PAGE_H = 7.5
 
 function orderedStages(plan: Plan): Stage[] {
   return plan.stages
+}
+
+async function imageDataUrl(path: string | undefined): Promise<string | undefined> {
+  if (!path) return undefined
+  try {
+    const response = await fetch(dataUrl(path))
+    const blob = await response.blob()
+    return await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result))
+      reader.onerror = reject
+      reader.readAsDataURL(blob)
+    })
+  } catch {
+    return undefined
+  }
+}
+
+function layerConditions(layer: LayerData): string[] {
+  return [...new Set([
+    ...(layer.night ? ['NIGHT - reduced visibility'] : []),
+    ...(layer.conditions ?? []).map((condition) => condition === 'night' ? 'NIGHT - reduced visibility' : condition.toUpperCase()),
+  ])]
+}
+
+async function titleImages(src: Source) {
+  const side = src.layer.factions[String(src.plan.side)]
+  const enemy = src.layer.factions[String(src.plan.side === 1 ? 2 : 1)]
+  const firstStage = src.plan.stages[0]
+  const mapData = firstStage
+    ? await captureStageDataUrl(src, firstStage, 1024, 'jpeg', {
+        showVehicles: false,
+        showAssets: false,
+        showLabels: false,
+        showMarkers: false,
+        showDrawings: false,
+        showVehiclePaths: false,
+        showFlags: true,
+        showProtection: true,
+        showRestricted: true,
+        visibleRoutes: firstStage.visibleRoutes ?? (src.layer.routes ?? []).map((route) => route.id),
+        hiddenCps: firstStage.hiddenCps ?? [],
+        hiddenVehicleIds: firstStage.hiddenVehicleIds ?? [],
+        startingOnly: firstStage.startingOnly ?? false,
+      })
+    : undefined
+  return {
+    side,
+    enemy,
+    mapData,
+    sideFlag: await imageDataUrl(side ? factionFlag(src.assets, side.key) : undefined),
+    enemyFlag: await imageDataUrl(enemy ? factionFlag(src.assets, enemy.key) : undefined),
+  }
 }
 
 function stageList(src: Source, opts: ExportOptions): Stage[] {
@@ -240,22 +294,38 @@ export async function buildPptx(src: Source, opts: ExportOptions, onProgress?: (
   if (!opts.rosterOnly) {
     const title = pptx.addSlide()
     title.background = { color: dark }
-    title.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.16, h: PAGE_H, fill: { color: amber } })
-    title.addText('PROJECT REALITY', { x: 0.7, y: 0.55, w: 6, h: 0.3, fontFace: 'Segoe UI', fontSize: 11, color: '94A3B8', bold: true, charSpacing: 4 })
-    title.addText(src.plan.operation, { x: 0.7, y: 1.25, w: 12, h: 1.7, fontFace: 'Segoe UI', fontSize: 38, bold: true, color: 'F8FAFC' })
-    title.addText(subtitle(src), { x: 0.7, y: 3.1, w: 12, h: 0.45, fontFace: 'Segoe UI', fontSize: 16, color: 'CBD5E1' })
-    title.addShape(pptx.ShapeType.rect, { x: 0.7, y: 3.85, w: 3.2, h: 0.02, fill: { color: amber } })
-    title.addText(
-      [
-        { text: 'OPERATION ORDER', options: { fontSize: 10, color: 'FBBF24', bold: true, breakLine: true } },
-        { text: `${src.plan.roster.squads.length} squads · ${src.plan.stages.length} stages · ${src.layer.controlPoints.length} control points`, options: { fontSize: 12, color: '94A3B8' } },
-      ],
-      { x: 0.7, y: 4.2, w: 8, h: 0.8, fontFace: 'Segoe UI' },
-    )
-    const stageLine = orderedStages(src.plan).map((s) => `${s.timeEnabled !== false ? `${formatTime(s.time)} ` : ''}${s.name}`).join('   ·   ')
-    title.addText('STAGES', { x: 0.7, y: 5.1, w: 2, h: 0.25, fontFace: 'Segoe UI', fontSize: 9, bold: true, color: 'FBBF24', charSpacing: 2 })
-    title.addText(stageLine, { x: 0.7, y: 5.4, w: 11.8, h: 0.7, fontFace: 'Segoe UI', fontSize: 11, color: '94A3B8' })
-    title.addText(new Date(src.plan.createdAt).toLocaleDateString(), { x: 0.7, y: 6.6, w: 4, h: 0.3, fontFace: 'Segoe UI', fontSize: 10, color: '64748B' })
+    const images = await titleImages(src)
+    const sideName = images.side?.name ?? `Team ${src.plan.side}`
+    const enemyName = images.enemy?.name ?? ''
+    if (images.mapData) {
+      title.addImage({ data: images.mapData, x: 7.15, y: 1.2, w: 5.6, h: 5.6 })
+    }
+    title.addText('PROJECT REALITY', { x: 0.55, y: 0.52, w: 5.5, h: 0.22, fontFace: 'Consolas', fontSize: 10, bold: true, color: '94A3B8', charSpacing: 3, margin: 0 })
+    title.addText(src.plan.operation, { x: 0.55, y: 1.15, w: 6.25, h: 1.45, fontFace: 'Segoe UI', fontSize: 36, bold: true, color: 'F8FAFC', margin: 0, fit: 'shrink' })
+    title.addText(`${src.map.name} - ${layerDisplayName(src.layer)}`, { x: 0.55, y: 3.15, w: 6.25, h: 0.34, fontFace: 'Segoe UI', fontSize: 14, color: 'E2E8F0', margin: 0, fit: 'shrink' })
+    title.addText(sideName, { x: 0.55, y: 3.55, w: 2.0, h: 0.28, fontFace: 'Consolas', fontSize: 10, bold: true, color: 'CBD5E1', margin: 0 })
+    if (images.sideFlag) title.addImage({ data: images.sideFlag, x: 2.55, y: 3.53, w: 0.3, h: 0.22 })
+    if (images.enemy) {
+      title.addText('vs', { x: 2.95, y: 3.55, w: 0.3, h: 0.28, fontFace: 'Consolas', fontSize: 10, bold: true, color: '64748B', margin: 0 })
+      if (images.enemyFlag) title.addImage({ data: images.enemyFlag, x: 3.3, y: 3.53, w: 0.3, h: 0.22 })
+      title.addText(enemyName, { x: 3.7, y: 3.55, w: 2.6, h: 0.28, fontFace: 'Consolas', fontSize: 10, bold: true, color: 'CBD5E1', margin: 0 })
+    }
+    const conditions = layerConditions(src.layer)
+    let cursor = 4.05
+    if (conditions.length > 0) {
+      title.addText('SPECIAL CONDITIONS', { x: 0.55, y: cursor, w: 3.5, h: 0.18, fontFace: 'Consolas', fontSize: 8, bold: true, color: 'FBBF24', charSpacing: 1, margin: 0 })
+      cursor += 0.24
+      for (const condition of conditions) {
+        title.addText(condition, { x: 0.55, y: cursor, w: 5.5, h: 0.2, fontFace: 'Consolas', fontSize: 9, color: 'CBD5E1', margin: 0 })
+        cursor += 0.22
+      }
+    }
+    title.addText('STAGES', { x: 0.55, y: 5.32, w: 2, h: 0.2, fontFace: 'Consolas', fontSize: 8, bold: true, color: 'FBBF24', charSpacing: 1, margin: 0 })
+    orderedStages(src.plan).forEach((stage, index) => {
+      const dot = stage.timeEnabled !== false ? `${formatTime(stage.time)}  ` : ''
+      title.addText(`${dot}${stage.name}`, { x: 0.55, y: 5.62 + index * 0.24, w: 6.1, h: 0.2, fontFace: 'Consolas', fontSize: 9, color: 'CBD5E1', margin: 0, fit: 'shrink' })
+    })
+    title.addText(`${new Date(src.plan.createdAt).toLocaleDateString()}  PR OPERATIONS PLANNER`, { x: 0.55, y: 7.02, w: 6.5, h: 0.2, fontFace: 'Consolas', fontSize: 8, color: '64748B', margin: 0 })
   }
 
   // roster
@@ -496,35 +566,64 @@ export async function buildPdf(src: Source, opts: ExportOptions, onProgress?: (d
     newPage()
     doc.setFillColor(11, 17, 13)
     doc.rect(0, 0, PAGE_W, PAGE_H, 'F')
-    doc.setFillColor(251, 191, 36)
-    doc.rect(0, 0, 0.16, PAGE_H, 'F')
+    const images = await titleImages(src)
+    const sideName = images.side?.name ?? `Team ${src.plan.side}`
+    const enemyName = images.enemy?.name ?? ''
+    if (images.mapData) doc.addImage(images.mapData, 'JPEG', 7.15, 1.2, 5.6, 5.6)
     doc.setTextColor(148, 163, 184)
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(9)
-    doc.text('PROJECT REALITY', 0.7, 0.75)
-    doc.setTextColor(248, 250, 252)
-    doc.setFontSize(32)
-    const titleLines = doc.splitTextToSize(src.plan.operation, 11.5)
-    doc.text(titleLines, 0.7, 1.7)
-    doc.setTextColor(203, 213, 225)
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(14)
-    doc.text(subtitle(src), 0.7, 3.4)
-    doc.setDrawColor(251, 191, 36)
-    doc.setLineWidth(0.02)
-    doc.line(0.7, 3.75, 3.6, 3.75)
-    doc.setFontSize(10)
-    doc.setTextColor(148, 163, 184)
-    doc.text(`${src.plan.roster.squads.length} squads · ${src.plan.stages.length} stages · ${src.layer.controlPoints.length} control points`, 0.7, 4.1)
-    doc.setFont('helvetica', 'bold')
-    doc.setTextColor(251, 191, 36)
+    doc.setFont('courier', 'bold')
     doc.setFontSize(8)
-    doc.text('STAGES', 0.7, 5.0)
+    doc.text('PROJECT REALITY', 0.55, 0.65)
+    doc.setTextColor(248, 250, 252)
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(28)
+    const titleLines = doc.splitTextToSize(src.plan.operation, 6.2)
+    doc.text(titleLines, 0.55, 1.55)
+    doc.setTextColor(226, 232, 240)
     doc.setFont('helvetica', 'normal')
-    doc.setTextColor(148, 163, 184)
-    doc.setFontSize(10)
-    doc.text(orderedStages(src.plan).map((s) => `${s.timeEnabled !== false ? `${formatTime(s.time)}  ` : ''}${s.name}`).join('    ·    '), 0.7, 5.35, { maxWidth: 11.8 })
-    doc.text(new Date(src.plan.createdAt).toLocaleDateString(), 0.7, 7.05)
+    doc.setFontSize(13)
+    doc.text(`${src.map.name} - ${layerDisplayName(src.layer)}`, 0.55, 3.25, { maxWidth: 6.2 })
+    doc.setFont('courier', 'bold')
+    doc.setFontSize(9)
+    doc.setTextColor(203, 213, 225)
+    doc.text(sideName, 0.55, 3.65)
+    if (images.sideFlag) doc.addImage(images.sideFlag, 'PNG', 2.55, 3.52, 0.3, 0.22)
+    if (images.enemy) {
+      doc.setTextColor(100, 116, 139)
+      doc.text('vs', 2.95, 3.65)
+      if (images.enemyFlag) doc.addImage(images.enemyFlag, 'PNG', 3.3, 3.52, 0.3, 0.22)
+      doc.setTextColor(203, 213, 225)
+      doc.text(enemyName, 3.7, 3.65)
+    }
+    const conditions = layerConditions(src.layer)
+    let cursor = 4.1
+    if (conditions.length > 0) {
+      doc.setTextColor(251, 191, 36)
+      doc.setFontSize(8)
+      doc.text('SPECIAL CONDITIONS', 0.55, cursor)
+      cursor += 0.24
+      doc.setTextColor(203, 213, 225)
+      doc.setFontSize(9)
+      for (const condition of conditions) {
+        doc.text(condition, 0.55, cursor, { maxWidth: 6.0 })
+        cursor += 0.22
+      }
+    }
+    doc.setTextColor(251, 191, 36)
+    doc.setFont('courier', 'bold')
+    doc.setFontSize(8)
+    doc.text('STAGES', 0.55, 5.32)
+    doc.setFont('courier', 'normal')
+    doc.setTextColor(203, 213, 225)
+    doc.setFontSize(9)
+    orderedStages(src.plan).forEach((stage, index) => {
+      const time = stage.timeEnabled !== false ? `${formatTime(stage.time)}  ` : ''
+      doc.text(`${time}${stage.name}`, 0.55, 5.62 + index * 0.24, { maxWidth: 6.0 })
+    })
+    doc.setTextColor(100, 116, 139)
+    doc.setFont('courier', 'normal')
+    doc.setFontSize(8)
+    doc.text(`${new Date(src.plan.createdAt).toLocaleDateString()}  PR OPERATIONS PLANNER`, 0.55, 7.02)
   }
 
   if ((opts.includeRoster || opts.rosterOnly) && hasRoster(src.plan)) {

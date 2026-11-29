@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import type { AssetManifest, LayerData, MapMeta, Plan, Stage } from '../types'
+import type { AssetManifest, LayerData, MapMeta, Plan, Stage, UIState } from '../types'
 import { AssetProvider } from './assets'
 import { DEFAULT_STAGE_VISIBILITY } from './utils'
 import { MapBoard } from '../components/MapBoard'
@@ -19,6 +19,7 @@ export async function captureStageDataUrl(
   stage: Stage,
   resolution: number,
   format: 'png' | 'jpeg',
+  uiOverride?: Partial<UIState>,
 ): Promise<string> {
   const host = document.createElement('div')
   host.style.position = 'fixed'
@@ -47,6 +48,7 @@ export async function captureStageDataUrl(
         hiddenCps: stage.hiddenCps ?? [],
         hiddenVehicleIds: stage.hiddenVehicleIds ?? [],
         startingOnly: stage.startingOnly ?? false,
+        ...uiOverride,
       },
     })
     root.render(createElement(AssetProvider, { value: src.assets, children: board }))
