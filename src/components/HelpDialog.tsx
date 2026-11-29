@@ -40,12 +40,12 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
           <section>
             <h3 className="mb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400/90">Build the plan</h3>
             <div className="space-y-1.5 text-slate-400">
-              <p><span className="text-slate-200">Roster</span> - commander, up to nine squads; reorder or drop a squad/CMD row on the map.</p>
+              <p><span className="text-slate-200">Roster</span> - commander, up to nine squads; reorder or drop a squad/CMD icon on the map.</p>
               <p><span className="text-slate-200">Routes</span> - show lanes and flags; multiple lanes can be visible.</p>
               <p><span className="text-slate-200">Assets and vehicles</span> - move, claim and route vehicles; click icons to hide/show; locked assets cannot move.</p>
               <p><span className="text-slate-200">Draw</span> - freehand, shapes, labels and markers.</p>
               <p><span className="text-slate-200">Stages</span> - reorder cards; new stages inherit drawings and positions; clocks optional; visibility is per stage.</p>
-              <p><span className="text-slate-200">Orders</span> - drop squad or CMD rows into the Stage Orders box.</p>
+              <p><span className="text-slate-200">Orders</span> - drop squad or CMD icons into the Stage Orders box.</p>
             </div>
           </section>
 
