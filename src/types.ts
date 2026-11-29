@@ -128,6 +128,8 @@ export interface LayerData {
   layerTypeLabel: string
   displayName: string
   name: string
+  night?: boolean
+  conditions?: string[]
   sizeKm: number
   world: number
   factions: Record<string, Faction>

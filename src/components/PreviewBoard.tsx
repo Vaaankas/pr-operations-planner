@@ -104,6 +104,10 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
   const mapLayer = `${map.name} - ${layerDisplayName(layer)}`
   const faction = side?.name ?? `Team ${plan.side}`
   const players = playerCount(plan)
+  const conditions = [...new Set([
+    ...(layer.night ? ['NIGHT'] : []),
+    ...(layer.conditions ?? []).map((condition) => condition.toUpperCase()),
+  ])]
   return (
     <div className="relative h-full w-full bg-[#0b110d] text-[#f8fafc]">
       {map.images && (
@@ -120,6 +124,10 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
         {enemy && <span className="text-slate-600">vs</span>}
         {enemyFlag && <img src={dataUrl(enemyFlag)} alt="" className="h-4 w-6 object-fill" />}
         {enemy && <span className="text-slate-300">{enemy.name}</span>}
+      </div>
+      <div className="absolute left-[4%] top-[47%] flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400">
+        <span className="text-[9px] font-bold text-amber-400">CONDITIONS</span>
+        <span className="text-slate-300">{conditions.length > 0 ? conditions.join(' / ') : 'NONE'}</span>
       </div>
       <div className="absolute left-[4%] top-[53%] flex items-center gap-5 font-mono text-slate-400">
         <span><span className="text-amber-400" style={{ fontSize: 'clamp(13px, 1.2vw, 16px)' }}>{players}</span> <span className="text-[10px] uppercase tracking-wider">players</span></span>
