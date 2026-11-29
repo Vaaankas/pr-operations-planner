@@ -51,7 +51,9 @@ function RosterMemberLine({ member, dense = false }: { member: RosterViewMember;
 function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
   const allMembers = [...squad.members, ...squad.extraMembers]
   const totalPlayers = allMembers.length
-  const dense = totalPlayers > 8
+  const assetColumns = squad.vehicles.length > 1 ? 2 : 1
+  const assetRows = Math.ceil(squad.vehicles.length / assetColumns)
+  const dense = totalPlayers + assetRows > 11
   const memberColumns = dense ? 2 : 1
   return (
     <div className="flex min-h-0 flex-col overflow-hidden border border-[#cbd5e1] bg-white">
@@ -70,19 +72,23 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
         <div className={dense ? 'grid gap-x-1' : 'flex flex-col'} style={dense ? { gridTemplateColumns: `repeat(${memberColumns}, minmax(0, 1fr))` } : undefined}>
           {allMembers.map((member) => <RosterMemberLine key={member.id} member={member} dense={dense} />)}
         </div>
-        {squad.vehicles.map((vehicle) => (
-          <div key={vehicle.id} className="border-t border-[#e2e8f0] px-1 py-[2px] text-[8.5px] text-[#475569]">
-            <div className="flex min-w-0 items-center gap-1">
-              <span className="shrink-0 font-bold">{'\u25a0'}</span>
-              <span className="min-w-0 flex-1 truncate" title={vehicle.label}>{vehicle.label}</span>
-            </div>
-            {vehicle.crew.length > 0 && (
-              <div className="mt-[1px] truncate pl-[13px] text-[8px] text-[#64748b]" title={vehicle.crew.join(', ')}>
-                {vehicle.crew.join(', ')}
+        {squad.vehicles.length > 0 && (
+          <div className="grid gap-x-1" style={{ gridTemplateColumns: `repeat(${assetColumns}, minmax(0, 1fr))` }}>
+            {squad.vehicles.map((vehicle) => (
+              <div key={vehicle.id} className="min-w-0 border-t border-[#e2e8f0] px-1 py-[2px] text-[8.5px] text-[#475569]">
+                <div className="flex min-w-0 items-center gap-1">
+                  <span className="shrink-0 font-bold">{'\u25a0'}</span>
+                  <span className="min-w-0 flex-1 truncate" title={vehicle.label}>{vehicle.label}</span>
+                </div>
+                {vehicle.crew.length > 0 && (
+                  <div className="mt-[1px] truncate pl-[13px] text-[8px] text-[#64748b]" title={vehicle.crew.join(', ')}>
+                    {vehicle.crew.join(', ')}
+                  </div>
+                )}
               </div>
-            )}
+            ))}
           </div>
-        ))}
+        )}
       </div>
     </div>
   )
