@@ -28,6 +28,6 @@ export function stageSlideData(plan: Plan, map: MapMeta, layer: LayerData, stage
     timeLabel: timed ? `T+${formatTime(stage.time)}  |  ${formatCountdown(stage.time)}` : '',
     meta: `${map.name} · ${layerDisplayName(layer)} · ${side?.name ?? `Team ${plan.side}`}`,
     notes: stage.notes.trim(),
-    footer: [plan.operation, stage.name, timed ? formatTime(stage.time) : null].filter(Boolean).join(' · '),
+    footer: plan.operation,
   }
 }
