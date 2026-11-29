@@ -35,12 +35,12 @@ function RosterMemberLine({ member }: { member: RosterViewMember }) {
       ? <span className="text-[9px] font-bold text-amber-600">?</span>
       : <span className="w-[8px]" />
   return (
-    <div className="flex min-w-0 items-center gap-1 border-t border-[#e2e8f0] px-1 py-[2px] text-[10px] leading-[1.3]">
-      <span className="flex w-[19px] shrink-0 justify-center border border-[#cbd5e1] font-mono text-[7px] font-bold text-[#475569]">
+    <div className="flex min-w-0 items-center gap-1 border-t border-[#e2e8f0] px-1 py-[3px] text-[11px] leading-[1.3]">
+      <span className="flex w-[21px] shrink-0 justify-center border border-[#cbd5e1] font-mono text-[7.5px] font-bold text-[#475569]">
         {member.role ?? ''}
       </span>
       <span className="min-w-0 flex-1 truncate font-medium text-[#0f172a]" title={member.name}>{member.name}</span>
-      {member.kit && <span className="shrink-0 border border-[#cbd5e1] px-0.5 font-mono text-[7px] font-bold text-[#475569]" title={member.kitName}>{member.kit}</span>}
+      {member.kit && <span className="shrink-0 border border-[#cbd5e1] px-0.5 font-mono text-[7.5px] font-bold text-[#475569]" title={member.kitName}>{member.kit}</span>}
       {status}
     </div>
   )
@@ -50,13 +50,13 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
   return (
     <div className="flex min-h-0 flex-col overflow-hidden border border-[#cbd5e1] bg-white">
       <div
-        className="flex items-center gap-1 px-1 py-1.5 font-mono text-[10px] font-bold"
+        className="flex items-center gap-1 px-1.5 py-1.5 font-mono text-[11px] font-bold"
         style={{ background: squad.color, color: slideTextColor(squad.color) }}
       >
         <span className="flex h-4 w-4 shrink-0 items-center justify-center border border-current/40 text-[8px]">{squad.number}</span>
         <span className="min-w-0 flex-1 truncate">{squad.name}</span>
         {squad.kits.length > 0 && <span className="shrink-0 text-[7px] opacity-75">{squad.kits.join(" ")}</span>}
-        <span className={`shrink-0 text-[9px] ${squad.members.length > 8 ? 'text-amber-200' : 'opacity-80'}`}>
+        <span className={`shrink-0 text-[10px] ${squad.members.length > 8 ? 'text-amber-200' : 'opacity-80'}`}>
           {squad.members.length}{squad.hiddenMembers ? `+${squad.hiddenMembers}` : ''}/8
         </span>
       </div>
@@ -91,7 +91,10 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
         <div className="mt-0.5"><span className="font-bold text-emerald-600">{view.confirmed}</span> confirmed · <span className="font-bold text-amber-600">{view.uncertain}</span> uncertain</div>
       </div>
 
-      <div className="absolute bottom-[6%] left-[3.4%] right-[30.5%] top-[16%] grid grid-cols-3 grid-rows-3 gap-1.5">
+      <div
+        className="absolute bottom-[6%] left-[3.4%] right-[30.5%] top-[16%] grid grid-cols-3 gap-1.5"
+        style={{ gridTemplateRows: `repeat(${view.squads.length <= 6 ? 2 : 3}, minmax(0, 1fr))` }}
+      >
         {view.squads.map((squad) => <RosterSquadCard key={squad.id} squad={squad} />)}
       </div>
 
