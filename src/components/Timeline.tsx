@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, GripVertical, Plus } from 'lucide-react'
 import type { Plan, Stage } from '../types'
 import { usePlanner, useUI } from '../store'
@@ -10,6 +10,26 @@ export function Timeline({ plan, stage }: { plan: Plan; stage: Stage }) {
   const index = stages.findIndex((s) => s.id === stage.id)
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [overId, setOverId] = useState<string | null>(null)
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!hoveredId) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Delete') return
+      const target = event.target as HTMLElement | null
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+      const hoveredStage = stages.find((candidate) => candidate.id === hoveredId)
+      if (!hoveredStage) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (stages.length <= 1) return
+      if (window.confirm(`Delete stage "${hoveredStage.name}"? Its drawings and vehicle moves will be removed.`)) {
+        planner.removeStage(hoveredStage.id)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [hoveredId, stages, planner])
 
   const go = (dir: number) => {
     const next = stages[Math.min(stages.length - 1, Math.max(0, index + dir))]
@@ -44,6 +64,8 @@ export function Timeline({ plan, stage }: { plan: Plan; stage: Stage }) {
                 e.dataTransfer.dropEffect = 'move'
                 setOverId(s.id)
               }}
+              onMouseEnter={() => setHoveredId(s.id)}
+              onMouseLeave={() => setHoveredId((current) => current === s.id ? null : current)}
               onDragLeave={() => setOverId((current) => current === s.id ? null : current)}
               onDrop={(e) => {
                 e.preventDefault()
@@ -52,7 +74,7 @@ export function Timeline({ plan, stage }: { plan: Plan; stage: Stage }) {
                 setDraggingId(null)
                 setOverId(null)
               }}
-              title="Click to edit"
+              title={stages.length > 1 ? 'Click to edit · Delete to remove' : 'Click to edit'}
               className={`relative z-10 h-10 w-auto min-w-[120px] max-w-[280px] shrink-0 cursor-default rounded border px-2 py-0 text-left transition ${
                 active ? 'border-amber-400/70 bg-[#221b07]' : overId === s.id ? 'border-amber-400/60 bg-amber-400/10' : 'border-white/10 bg-[#0c130f] hover:border-white/25'
               } ${draggingId === s.id ? 'opacity-50' : ''}`}
