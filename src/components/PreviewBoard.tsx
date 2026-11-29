@@ -97,6 +97,11 @@ function RosterSquadCard({ squad }: { squad: RosterViewSquad }) {
 function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: LayerData }) {
   const view = buildRosterView(plan, map, layer)
   const reservesDense = view.reserves.length > 14
+  const reserveLimit = reservesDense ? 24 : 14
+  const hiddenReserves = Math.max(0, view.reserves.length - reserveLimit)
+  const visibleReserves = hiddenReserves > 0
+    ? view.reserves.slice(0, reserveLimit - 1)
+    : view.reserves
   return (
     <div className="relative h-full w-full bg-white">
       <div className="absolute inset-x-0 top-0 h-[0.8%] bg-amber-400" />
@@ -152,13 +157,18 @@ function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: La
             <span>Reserves</span><span className="ml-auto">{view.reserves.length}</span>
           </div>
           <div className={reservesDense ? 'grid min-h-0 flex-1 grid-cols-2 gap-x-2 overflow-hidden px-1.5 py-1' : 'min-h-0 flex-1 overflow-hidden px-1.5 py-1'}>
-            {view.reserves.map((member) => (
+            {visibleReserves.map((member) => (
               <div key={member.id} className="flex min-w-0 items-center gap-1 border-b border-[#e2e8f0] py-[1.5px] text-[10px] text-[#334155]">
                 <span className="min-w-0 flex-1 truncate">{member.name}</span>
                 {member.kit && <span className="font-mono text-[8px] text-[#64748b]">{member.kit}</span>}
               </div>
             ))}
             {view.reserves.length === 0 && <div className="py-1 text-[9px] italic text-[#94a3b8]">None</div>}
+            {hiddenReserves > 0 && (
+              <div className="flex items-center border-b border-[#e2e8f0] py-[1.5px] font-mono text-[9px] font-bold text-[#64748b]">
+                +{hiddenReserves} players
+              </div>
+            )}
           </div>
         </div>
       </div>
