@@ -242,7 +242,7 @@ function addPptxRoster(pptx: any, src: Source): void {
     [
       { text: `${view.total}/50 players`, options: { bold: true, color: '0F172A' } },
     ],
-    { x: 9.2, y: 0.34, w: 3.68, h: 0.22, fontFace: 'Consolas', fontSize: 8, align: 'right', margin: 0 },
+    { x: 9.2, y: 0.34, w: 3.68, h: 0.22, fontFace: 'Consolas', fontSize: 9, align: 'right', margin: 0 },
   )
 
   const x0 = 0.45
@@ -250,21 +250,20 @@ function addPptxRoster(pptx: any, src: Source): void {
   const gap = 0.08
   const cols = Math.max(4, Math.min(5, Math.ceil(view.squads.length / 2)))
   const rows = Math.max(1, Math.ceil(view.squads.length / cols))
-  const cardW = (9.15 - gap * (cols - 1)) / cols
+  const cardW = (9.87 - gap * (cols - 1)) / cols
   const cardH = (5.85 - gap * (rows - 1)) / rows
   view.squads.forEach((squad, index) => {
     pptxRosterCard(pptx, slide, squad, x0 + (index % cols) * (cardW + gap), top + Math.floor(index / cols) * (cardH + gap), cardW, cardH)
   })
 
-  const sideX = 9.78
-  const sideW = 3.1
+  const sideX = 10.2
+  const sideW = 2.68
   const commanderY = top
   const commanderH = 0.82
   slide.addShape(pptx.ShapeType.rect, { x: sideX, y: commanderY, w: sideW, h: commanderH, fill: { color: 'FFFFFF' }, line: { color: 'CBD5E1', width: 0.5 } })
   slide.addShape(pptx.ShapeType.rect, { x: sideX, y: commanderY, w: sideW, h: 0.24, fill: { color: '111827' }, line: { color: '111827', width: 0 } })
   slide.addText('COMMANDER', { x: sideX + 0.06, y: commanderY + 0.055, w: sideW - 0.12, h: 0.14, fontFace: 'Consolas', fontSize: 7.5, bold: true, color: 'FDE68A', margin: 0 })
   slide.addText(view.commander?.name ?? 'Not assigned', { x: sideX + 0.06, y: commanderY + 0.32, w: sideW - 0.12, h: 0.2, fontFace: 'Segoe UI', fontSize: 10, bold: Boolean(view.commander), color: view.commander ? '0F172A' : '94A3B8', margin: 0, fit: 'shrink' })
-  slide.addText(view.commander?.kit ? `${view.commander.kit}  ·  CMD` : 'CMD', { x: sideX + 0.06, y: commanderY + 0.55, w: sideW - 0.3, h: 0.16, fontFace: 'Consolas', fontSize: 6.5, color: '64748B', margin: 0 })
   if (view.commander && view.commander.state !== 'unknown') slide.addText(view.commander.state === 'confirmed' ? '✓' : '?', { x: sideX + sideW - 0.22, y: commanderY + 0.33, w: 0.14, h: 0.16, fontFace: 'Segoe UI', fontSize: 7, bold: true, color: view.commander.state === 'confirmed' ? '059669' : 'D97706', align: 'right', margin: 0 })
 
   const specY = commanderY + commanderH + 0.1
@@ -413,7 +412,7 @@ function pdfRosterCard(doc: any, squad: RosterViewSquad, x: number, y: number, w
   doc.setFont('Consolas', 'bold')
   doc.setFontSize(5.8)
   const kitText = squad.kits.length ? `${squad.kits.join(' ')} ` : ''
-  doc.text(`${kitText}${squad.members.length}${squad.hiddenMembers ? `+${squad.hiddenMembers}` : ''}/8`, x + w - 0.95, y + 0.18)
+  doc.text(`${kitText}${squad.members.length}${squad.hiddenMembers ? `+${squad.hiddenMembers}` : ''}/8`, x + w - 0.08, y + 0.18, { align: 'right' })
   squad.members.forEach((member, index) => {
     const rowY = y + 0.3 + index * 0.16
     doc.setDrawColor(226, 232, 240)
@@ -471,23 +470,23 @@ function addPdfRoster(doc: any, src: Source): void {
   doc.text('Roster', 0.45, 0.58)
   doc.setFont('SegoeUI', 'normal')
   doc.setFont('Consolas', 'bold')
-  doc.setFontSize(7)
+  doc.setFontSize(9)
   doc.setTextColor(71, 85, 105)
-  doc.text(`${view.total}/50 players`, 9.15, 0.58, { align: 'right' })
+  doc.text(`${view.total}/50 players`, 12.88, 0.6, { align: 'right' })
 
   const x0 = 0.45
   const top = 1.02
   const gap = 0.08
   const cols = Math.max(4, Math.min(5, Math.ceil(view.squads.length / 2)))
   const rows = Math.max(1, Math.ceil(view.squads.length / cols))
-  const cardW = (9.15 - gap * (cols - 1)) / cols
+  const cardW = (9.87 - gap * (cols - 1)) / cols
   const cardH = (5.85 - gap * (rows - 1)) / rows
   view.squads.forEach((squad, index) => {
     pdfRosterCard(doc, squad, x0 + (index % cols) * (cardW + gap), top + Math.floor(index / cols) * (cardH + gap), cardW, cardH)
   })
 
-  const sideX = 9.78
-  const sideW = 3.1
+  const sideX = 10.2
+  const sideW = 2.68
   const commanderY = top
   const commanderH = 0.82
   doc.setDrawColor(203, 213, 225)
@@ -507,7 +506,6 @@ function addPdfRoster(doc: any, src: Source): void {
   doc.setTextColor(100, 116, 139)
   doc.setFont('Consolas', 'normal')
   doc.setFontSize(6)
-  doc.text(view.commander?.kit ? `${view.commander.kit}  -  CMD` : 'CMD', sideX + 0.06, commanderY + 0.65)
   if (view.commander?.state === 'confirmed' || view.commander?.state === 'uncertain') {
     const [cr, cg, cb] = view.commander.state === 'confirmed' ? [5, 150, 105] : [217, 119, 6]
     doc.setFillColor(cr, cg, cb)

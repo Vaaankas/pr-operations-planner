@@ -213,7 +213,6 @@ export function RosterSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; la
                 {view.commander.state === 'confirmed' && <span className="text-[9px] font-bold text-emerald-600">✓</span>}
                 {view.commander.state === 'uncertain' && <span className="text-[9px] font-bold text-amber-600">?</span>}
               </div>
-              <div className="mt-0.5 font-mono text-[8px] text-[#64748b]">CMD</div>
             </div>
           ) : <div className="px-1.5 py-2 text-[9px] italic text-[#94a3b8]">Not assigned</div>}
         </div>
