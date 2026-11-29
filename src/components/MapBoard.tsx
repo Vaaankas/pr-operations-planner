@@ -1228,12 +1228,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
               dash={el.dash ? [sw * 3, sw * 2.4] : undefined}
               hitStrokeWidth={16}
             />
-            {outlineOnly && el.arrow === 'none' && (
-              <>
-                {cap(a.x, a.y, -1)}
-                {cap(b.x, b.y, 1)}
-              </>
-            )}
+            {outlineOnly && el.arrow !== 'both' && cap(a.x, a.y, -1)}
+            {outlineOnly && el.arrow === 'none' && cap(b.x, b.y, 1)}
           </Group>
         )
       }
