@@ -1200,6 +1200,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
             stroke={color}
             fill={color}
             strokeWidth={sw}
+            lineCap={outlineOnly ? 'round' : undefined}
             pointerLength={el.arrow === 'none' ? 0 : el.width * 5 * strokeScale}
             pointerWidth={el.arrow === 'none' ? 0 : el.width * 4.4 * strokeScale}
             pointerAtBeginning={el.arrow === 'both'}
