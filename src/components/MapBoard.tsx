@@ -1192,22 +1192,49 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       case 'line': {
         const a = normToScreen(el.a)
         const b = normToScreen(el.b)
+        const dx = b.x - a.x
+        const dy = b.y - a.y
+        const len = Math.hypot(dx, dy) || 1
+        const ux = dx / len
+        const uy = dy / len
+        const px = -uy
+        const py = ux
+        const capThickness = 1.2 * strokeScale
+        const cap = (x: number, y: number, direction: number) => {
+          const cx = x + ux * direction * capThickness / 2
+          const cy = y + uy * direction * capThickness / 2
+          return (
+            <Line
+              points={[cx - px * sw / 2, cy - py * sw / 2, cx + px * sw / 2, cy + py * sw / 2]}
+              stroke="#000000"
+              strokeWidth={capThickness}
+              lineCap="butt"
+              listening={false}
+            />
+          )
+        }
         return (
-          <Arrow
-            key={el.id}
-            {...common}
-            points={[a.x, a.y, b.x, b.y]}
-            stroke={color}
-            fill={color}
-            strokeWidth={sw}
-            lineCap={outlineOnly ? 'square' : undefined}
-            pointerLength={el.arrow === 'none' ? 0 : el.width * 5 * strokeScale}
-            pointerWidth={el.arrow === 'none' ? 0 : el.width * 4.4 * strokeScale}
-            pointerAtBeginning={el.arrow === 'both'}
-            pointerAtEnding={el.arrow !== 'none'}
-            dash={el.dash ? [sw * 3, sw * 2.4] : undefined}
-            hitStrokeWidth={16}
-          />
+          <Group key={el.id} {...common}>
+            <Arrow
+              points={[a.x, a.y, b.x, b.y]}
+              stroke={color}
+              fill={color}
+              strokeWidth={sw}
+              lineCap={outlineOnly ? 'butt' : undefined}
+              pointerLength={el.arrow === 'none' ? 0 : el.width * 5 * strokeScale}
+              pointerWidth={el.arrow === 'none' ? 0 : el.width * 4.4 * strokeScale}
+              pointerAtBeginning={el.arrow === 'both'}
+              pointerAtEnding={el.arrow !== 'none'}
+              dash={el.dash ? [sw * 3, sw * 2.4] : undefined}
+              hitStrokeWidth={16}
+            />
+            {outlineOnly && el.arrow === 'none' && (
+              <>
+                {cap(a.x, a.y, -1)}
+                {cap(b.x, b.y, 1)}
+              </>
+            )}
+          </Group>
         )
       }
       case 'ruler': {
