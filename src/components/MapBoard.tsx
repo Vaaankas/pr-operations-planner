@@ -262,7 +262,12 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const visibleRoutes = routes.filter((r) => ui.visibleRoutes.includes(r.id))
   const cpsById = new Map(layer.controlPoints.map((cp) => [cp.id, cp]))
   const visibleCps = visibleRoutes.flatMap((r) => r.cps)
-  const activeCps = [...new Set(visibleCps)].map((id) => cpsById.get(id)).filter(Boolean)
+  const deploymentCps = layer.controlPoints
+    .filter((cp) => cp.radius <= 5)
+    .map((cp) => cp.id)
+  const activeCps = [...new Set([...visibleCps, ...deploymentCps])]
+    .map((id) => cpsById.get(id))
+    .filter(Boolean)
 
   const imageUrl = map.images ? dataUrl(`maps/${map.images.image}`) : null
   const image = useMapImage(imageUrl)
