@@ -174,6 +174,21 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
   const [panning, setPanning] = useState(false)
   const [marquee, setMarquee] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
   const marqueeRef = useRef<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
+  const cancelVehicleDrag = () => {
+    const multi = multiDragRef.current
+    if (multi) {
+      for (const start of multi.starts) {
+        planner.moveVehicle(start.id, { x: start.x, z: start.z, rotation: start.rotation })
+      }
+      const primary = stageRef.current?.findOne(`#veh_${multi.primaryId}`)
+      primary?.stopDrag()
+    }
+    multiDragRef.current = null
+    setDragVehicle(null)
+    vehicleDragActive.current = false
+    suppressContextMenuUntil.current = Date.now() + 1000
+  }
+
   useEffect(() => {
     const suppressContextMenu = (event: MouseEvent) => {
       if (event.button === 2 && !event.shiftKey) return
@@ -185,6 +200,8 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
       if (event.button !== 2 || !event.shiftKey) return
       if (!(vehicleDragActive.current || Date.now() < suppressContextMenuUntil.current)) return
       event.preventDefault()
+      event.stopImmediatePropagation()
+      cancelVehicleDrag()
     }
     window.addEventListener('contextmenu', suppressContextMenu, true)
     window.addEventListener('mousedown', suppressRightDown, true)
