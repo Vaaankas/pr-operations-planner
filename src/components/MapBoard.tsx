@@ -1680,7 +1680,7 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
         onMouseMove={(e) => onStageMove(e)}
         onMouseUp={onStageUp}
         onClick={(e) => {
-          if (preview || ui.tool !== 'select') return
+          if (preview || ui.tool !== 'select' || e.evt.shiftKey) return
           const st = stageRef.current
           let node: Konva.Node | null = e.target
           let vehicleNode = false
