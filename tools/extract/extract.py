@@ -904,14 +904,15 @@ def build_layer(level: str, level_dir: Path, mode: str, players: int, maptype: d
         suffix = obj.lower()[len("fixed_supply_crate"):].strip("_")
         if not suffix:
             return True
-        faction_key = (factions.get(str(cp_team)) or {}).get("key", "").lower()
+        faction = factions.get(cp_team) or factions.get(str(cp_team)) or {}
+        faction_key = faction.get("key", "").lower()
         aliases = {
             "us": {"usa", "usmc", "usa_para"},
             "ru": {"ru90", "ru_iron", "ru_ziptie_iron"},
             "ww2usa": {"ww2usa"},
             "ww2rus": {"ww2rus", "ww2rusearly"},
         }
-        if suffix == faction_key or suffix in aliases.get(faction_key, set()):
+        if suffix == faction_key or faction_key in aliases.get(suffix, set()):
             return True
         if faction_key.startswith(suffix + "_") or suffix.startswith(faction_key + "_"):
             return True
