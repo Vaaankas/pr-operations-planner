@@ -79,7 +79,9 @@ function MarkerGlyph({ icon, size, color }: { icon: string; size: number; color:
   return <IconGlyph icon={glyphFor('marker', icon)} color={color} size={size} x={0} y={0} />
 }
 
-const PARADROP_ACCELERATION = 20 // paradrop_forwardforce constantForce
+const PARADROP_REFERENCE_DISTANCE = 2500
+const PARADROP_REFERENCE_TIME = 45
+const PARADROP_ACCELERATION = (2 * PARADROP_REFERENCE_DISTANCE) / (PARADROP_REFERENCE_TIME * PARADROP_REFERENCE_TIME)
 
 function paradropTravelSeconds(distance: number | null | undefined): number | null {
   if (typeof distance !== 'number' || distance <= 0) return null
@@ -3218,15 +3220,16 @@ export function MapBoard({ map, layer, plan, stage, preview = false, screenScale
                 && other.cp === vehicle.cp
                 && other.team === vehicle.team,
               )
-              const wave = waves.findIndex((other) => other.id === vehicle.id) + 1
               const travel = paradropTravelSeconds(vehicle.paradropDistance)
+              const waveSize = waves.length
+              const waveCount = Math.max(1, ...waves.map((other) => other.paradropMax ?? 1))
               return (
                 <>
                   <div className="mt-1 font-mono text-[10px] text-slate-400">
                     Travel time: {travel == null ? 'unknown' : formatTime(travel)}
                   </div>
                   <div className="mt-0.5 text-[9px] text-slate-500">
-                    Wave {wave} of {waves.length}{vehicle.paradropMax ? ` · ${vehicle.paradropMax} drops per wave` : ''}
+                    {waveSize} spawn points per wave · {waveCount} waves
                   </div>
                 </>
               )
