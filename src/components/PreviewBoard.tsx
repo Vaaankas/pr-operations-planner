@@ -137,7 +137,6 @@ function TitleSlide({ plan, map, layer }: { plan: Plan; map: MapMeta; layer: Lay
       </div>
       <div className="absolute bottom-[7%] left-[4%] flex items-center gap-2 font-mono text-[9px] text-slate-500">
         <span>{new Date(plan.createdAt).toLocaleDateString()}</span>
-        <span className="text-slate-700">/</span>
         <span>PR OPERATIONS PLANNER</span>
       </div>
     </div>
